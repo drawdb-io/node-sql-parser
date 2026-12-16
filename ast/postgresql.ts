@@ -669,7 +669,7 @@ export type check_constraint_definition = {
 
 
 export type reference_definition = {
-        definition: cte_column_definition;
+        definition?: cte_column_definition;
         table: table_ref_list;
         keyword: 'references';
         match: 'match full' | 'match partial' | 'match simple';

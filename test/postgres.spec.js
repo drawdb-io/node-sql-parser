@@ -2701,4 +2701,9 @@ describe('Postgres', () => {
     expect(getParsedSql(`COMMENT ON TYPE "address" IS 'postal';`, opt)).to.equal(`COMMENT ON TYPE "address" IS 'postal'`)
     expect(getParsedSql(`COMMENT ON MATERIALIZED VIEW "v_left" IS 'mv';`, opt)).to.equal(`COMMENT ON MATERIALIZED VIEW "v_left" IS 'mv'`)
   })
+
+  it('should parse column REFERENCES without a column list', () => {
+    expect(getParsedSql('create table t2 (id uuid not null primary key, ref_id uuid references table1, other_id uuid references test.table1 on delete cascade)', opt)).to.equal('CREATE TABLE "t2" (id UUID NOT NULL PRIMARY KEY, ref_id UUID REFERENCES "table1", other_id UUID REFERENCES "test"."table1" ON DELETE CASCADE)')
+    expect(getParsedSql('ALTER TABLE a ADD CONSTRAINT f FOREIGN KEY (b) REFERENCES c', opt)).to.equal('ALTER TABLE "a" ADD CONSTRAINT "f" FOREIGN KEY (b) REFERENCES "c"')
+  })
 })
