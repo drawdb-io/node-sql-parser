@@ -672,6 +672,10 @@ create_func_opt
     // => { type: 'as'; symbol: string; raw: string; }
     return { type: 'as', ...r }
   }
+  / 'BEGIN'i __ 'ATOMIC'i raw:$((!(';' __ 'END'i !ident_part) .)* ';' __ / __) 'END'i !ident_part __ {
+    // => { type: 'begin atomic'; raw: string; }
+    return { type: 'begin atomic', raw }
+  }
   / p:('COST'i / 'ROWS'i) __ n:literal_numeric __ {
     // => literal_numeric
     n.prefix = p

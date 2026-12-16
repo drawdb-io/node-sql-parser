@@ -2929,4 +2929,9 @@ describe('Postgres', () => {
   it('should support SET NULL and SET DEFAULT with a column list on foreign keys', () => {
     expect(getParsedSql('CREATE TABLE t (a int, b int, FOREIGN KEY (a, b) REFERENCES u (a, b) ON DELETE SET NULL (b))', opt)).to.equal('CREATE TABLE "t" (a INT, b INT, FOREIGN KEY (a, b) REFERENCES "u" (a, b) ON DELETE SET NULL (b))')
   })
+
+  it('should keep BEGIN ATOMIC routine bodies verbatim', () => {
+    expect(getParsedSql('CREATE PROCEDURE public.p() LANGUAGE sql BEGIN ATOMIC SELECT 1; END', opt)).to.equal('CREATE PROCEDURE public.p() LANGUAGE sql BEGIN ATOMIC SELECT 1; END')
+    expect(getParsedSql('CREATE FUNCTION f(x int) RETURNS int LANGUAGE sql BEGIN ATOMIC SELECT CASE WHEN x > 0 THEN 1 ELSE 0 END; INSERT INTO t VALUES (x); END', opt)).to.equal('CREATE FUNCTION f(x INT) RETURNS INT LANGUAGE sql BEGIN ATOMIC SELECT CASE WHEN x > 0 THEN 1 ELSE 0 END; INSERT INTO t VALUES (x); END')
+  })
 })

@@ -379,6 +379,8 @@ function createFunctionOptionToSQL(stmt) {
     case 'as':
       if (typeof stmt.raw === 'string') return [toUpper(type), `${stmt.symbol}${stmt.raw}${stmt.symbol}`].join(' ')
       return [toUpper(type), stmt.symbol, unionToSQL(stmt.declare), toUpper(stmt.begin), multipleToSQL(stmt.expr), toUpper(stmt.end), stmt.symbol].filter(hasVal).join(' ')
+    case 'begin atomic':
+      return `BEGIN ATOMIC${stmt.raw}END`
     case 'set':
       return [toUpper(type), stmt.parameter, toUpper(stmt.value && stmt.value.prefix), stmt.value && stmt.value.expr.map(exprToSQL).join(', ')].filter(hasVal).join(' ')
     case 'return':

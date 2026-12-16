@@ -138,7 +138,7 @@ export type dollar_quote_tag = string;
 
 export type raw_routine_body = { symbol: string; raw: string; };
 
-export type create_func_opt = literal_string | { type: 'as'; begin?: string; declare?: declare_stmt; expr: multiple_stmt; end?: string; symbol: string; } | { type: 'as'; symbol: string; raw: string; } | literal_numeric | { type: "set"; parameter: ident_name; value?: { prefix: string; expr: expr }} | return_stmt;
+export type create_func_opt = literal_string | { type: 'as'; begin?: string; declare?: declare_stmt; expr: multiple_stmt; end?: string; symbol: string; } | { type: 'as'; symbol: string; raw: string; } | { type: 'begin atomic'; raw: string; } | literal_numeric | { type: "set"; parameter: ident_name; value?: { prefix: string; expr: expr }} | return_stmt;
 
 export type func_set_value_list = (literal_string | ident)[];
 
