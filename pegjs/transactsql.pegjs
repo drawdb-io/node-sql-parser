@@ -252,11 +252,12 @@ create_index_stmt
   = a:KW_CREATE __
   u:KW_UNIQUE? __
   ct:(KW_CLUSTERED / KW_NONCLUSTERED)? __
+  cs:'COLUMNSTORE'i? __
   t:KW_INDEX __
   n:ident __
   on:KW_ON __
   ta:table_name __
-  LPAREN __ cols:column_order_list __ RPAREN __
+  cols:(LPAREN __ l:column_order_list __ RPAREN { return l })? &{ return cols || cs } __
   i:include_column? __
   w:where_clause? __
   wr:(KW_WITH __ LPAREN __ index_options_list __ RPAREN)? __
@@ -269,11 +270,12 @@ create_index_stmt
           type: a[0].toLowerCase(),
           index_type: (u || ct) && (u || ct).toLowerCase(),
           clustered: u && ct ? ct.toLowerCase() : undefined,
+          columnstore: cs ? 'columnstore' : undefined,
           keyword: t.toLowerCase(),
           index: n,
           on_kw: on[0].toLowerCase(),
           table: ta,
-          index_columns: cols,
+          index_columns: cols || [],
           include: i,
           where: w,
           with: wr && wr[4],

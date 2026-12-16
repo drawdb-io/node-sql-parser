@@ -182,7 +182,7 @@ function createExtensionToSQL(stmt) {
 
 function createIndexToSQL(stmt) {
   const {
-    clustered, concurrently, filestream_on: fileStream, keyword, if_not_exists: ifNotExists, include, index_columns: indexColumns,
+    clustered, columnstore, concurrently, filestream_on: fileStream, keyword, if_not_exists: ifNotExists, include, index_columns: indexColumns,
     index_type: indexType, index_using: indexUsing, index, on, index_options: indexOpt, algorithm_option: algorithmOpt, lock_option: lockOpt, on_kw: onKw, table, tablespace, type, where,
     with: withExpr, with_before_where: withBeforeWhere,
   } = stmt
@@ -193,9 +193,9 @@ function createIndexToSQL(stmt) {
     indexName = typeof index === 'string' ? identifierToSql(index) : [identifierToSql(index.schema), identifierToSql(index.name)].filter(hasVal).join('.')
   }
   const sql = [
-    toUpper(type), toUpper(indexType), toUpper(clustered), toUpper(keyword), toUpper(ifNotExists), toUpper(concurrently),
+    toUpper(type), toUpper(indexType), toUpper(clustered), toUpper(columnstore), toUpper(keyword), toUpper(ifNotExists), toUpper(concurrently),
     indexName, toUpper(onKw), tableToSQL(table), ...indexTypeToSQL(indexUsing),
-    `(${columnOrderListToSQL(indexColumns)})`, includeColumns, indexOptionListToSQL(indexOpt).join(' '), alterExprToSQL(algorithmOpt), alterExprToSQL(lockOpt),
+    indexColumns && indexColumns.length > 0 && `(${columnOrderListToSQL(indexColumns)})`, includeColumns, indexOptionListToSQL(indexOpt).join(' '), alterExprToSQL(algorithmOpt), alterExprToSQL(lockOpt),
     commonOptionConnector('TABLESPACE', literalToSQL, tablespace),
   ]
   if (withBeforeWhere) {

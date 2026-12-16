@@ -845,4 +845,14 @@ describe('transactsql', () => {
     expect(parser.astify(sql, tsqlOpt).create_definitions[0].masked.function.value).to.equal('default()')
     expect(getParsedSql(sql)).to.equal("CREATE TABLE [t] ([a] VARCHAR(max) MASKED WITH (FUNCTION = 'default()') NULL)")
   })
+
+  it('should support columnstore indexes', () => {
+    let sql = 'CREATE CLUSTERED COLUMNSTORE INDEX cci ON dbo.Fact'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.columnstore).to.equal('columnstore')
+    expect(ast.index_columns).to.eql([])
+    expect(getParsedSql(sql)).to.equal('CREATE CLUSTERED COLUMNSTORE INDEX [cci] ON [dbo].[Fact]')
+    sql = 'CREATE NONCLUSTERED COLUMNSTORE INDEX ncci ON dbo.Fact (a, b) WITH (DROP_EXISTING = OFF)'
+    expect(getParsedSql(sql)).to.equal('CREATE NONCLUSTERED COLUMNSTORE INDEX [ncci] ON [dbo].[Fact] ([a], [b]) WITH (DROP_EXISTING = OFF)')
+  })
 })
