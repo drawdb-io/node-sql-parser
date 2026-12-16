@@ -525,4 +525,8 @@ describe('sqlite', () => {
   it("should support numbers with a leading decimal point", () => {
     expect(getParsedSql("CREATE TABLE t (a REAL DEFAULT .5, b REAL CHECK (b > .25e1))")).to.equal("CREATE TABLE \"t\" (\"a\" REAL DEFAULT 0.5, \"b\" REAL CHECK (\"b\" > 0.25e1))")
   })
+
+  it("should support collation and order in table constraint columns", () => {
+    expect(getParsedSql("CREATE TABLE ic (a TEXT, b INT, UNIQUE (a COLLATE NOCASE, b DESC), PRIMARY KEY (b ASC))")).to.equal("CREATE TABLE \"ic\" (\"a\" TEXT, \"b\" INT, UNIQUE (\"a\" COLLATE NOCASE, \"b\" DESC), PRIMARY KEY (\"b\" ASC))")
+  })
 })

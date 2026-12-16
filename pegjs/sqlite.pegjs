@@ -1182,7 +1182,7 @@ create_constraint_unique
   p:(KW_INDEX / KW_KEY)? __
   i:column? __
   t:index_type? __
-  de:cte_column_definition __
+  de:indexed_column_definition __
   id:index_options? __
   oc:on_conflict_clause? {
     return {
@@ -1566,8 +1566,25 @@ cte_definition
     return { name, stmt, columns };
   }
 
+indexed_column
+  = c:column_ref __ ce:collate_expr? __ o:(KW_ASC / KW_DESC)? {
+    if (ce) c.collate = ce
+    if (o) c.order_by = o.toLowerCase()
+    return c
+  }
+
+indexed_column_list
+  = head:indexed_column tail:(__ COMMA __ indexed_column)* {
+    return createList(head, tail)
+  }
+
+indexed_column_definition
+  = LPAREN __ l:indexed_column_list __ RPAREN {
+    return l
+  }
+
 primary_key_column_definition
-  = LPAREN __ l:column_ref_index __ a:('AUTOINCREMENT'i !ident_part)? __ RPAREN {
+  = LPAREN __ l:indexed_column_list __ a:('AUTOINCREMENT'i !ident_part)? __ RPAREN {
       if (a) {
         l[l.length - 1].suffix = 'autoincrement'
         l.auto_increment = 'autoincrement'
