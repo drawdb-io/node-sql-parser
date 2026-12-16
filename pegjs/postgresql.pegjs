@@ -4533,8 +4533,8 @@ table_to_item
     }
 
 index_type
-  = KW_USING __ t:("BTREE"i / "HASH"i / "GIST"i / "GIN"i / "SPGIST"i / "BRIN"i) !ident_part {
-    // => { keyword: 'using'; type: 'btree' | 'hash' | 'gist' | 'gin' | 'spgist' | 'brin' }
+  = KW_USING __ t:("BTREE"i / "HASH"i / "GIST"i / "GIN"i / "SPGIST"i / "BRIN"i / "HNSW"i / "IVFFLAT"i / "BLOOM"i / "RUM"i / "BM25"i) !ident_part {
+    // => { keyword: 'using'; type: 'btree' | 'hash' | 'gist' | 'gin' | 'spgist' | 'brin' | 'hnsw' | 'ivfflat' | 'bloom' | 'rum' | 'bm25' }
     return {
       keyword: 'using',
       type: t.toLowerCase(),

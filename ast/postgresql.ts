@@ -1285,7 +1285,7 @@ export type table_to_list = table_to_item[];
 
 export type table_to_item = table_name[];
 
-export type index_type = { keyword: 'using'; type: 'btree' | 'hash' | 'gist' | 'gin' | 'spgist' | 'brin' };
+export type index_type = { keyword: 'using'; type: 'btree' | 'hash' | 'gist' | 'gin' | 'spgist' | 'brin' | 'hnsw' | 'ivfflat' | 'bloom' | 'rum' | 'bm25' };
 
 export type index_options_list = index_option[];
 

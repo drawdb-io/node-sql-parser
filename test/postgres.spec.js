@@ -2934,4 +2934,9 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE PROCEDURE public.p() LANGUAGE sql BEGIN ATOMIC SELECT 1; END', opt)).to.equal('CREATE PROCEDURE public.p() LANGUAGE sql BEGIN ATOMIC SELECT 1; END')
     expect(getParsedSql('CREATE FUNCTION f(x int) RETURNS int LANGUAGE sql BEGIN ATOMIC SELECT CASE WHEN x > 0 THEN 1 ELSE 0 END; INSERT INTO t VALUES (x); END', opt)).to.equal('CREATE FUNCTION f(x INT) RETURNS INT LANGUAGE sql BEGIN ATOMIC SELECT CASE WHEN x > 0 THEN 1 ELSE 0 END; INSERT INTO t VALUES (x); END')
   })
+
+  it('should support pgvector and other extension index access methods', () => {
+    expect(getParsedSql('CREATE INDEX idx ON t USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)', opt)).to.equal('CREATE INDEX "idx" ON "t" USING HNSW (embedding vector_cosine_ops) WITH (M = 16, EF_CONSTRUCTION = 64)')
+    expect(getParsedSql('CREATE INDEX ON public.documents USING ivfflat (embedding vector_l2_ops) WITH (lists = 100)', opt)).to.equal('CREATE INDEX ON "public"."documents" USING IVFFLAT (embedding vector_l2_ops) WITH (LISTS = 100)')
+  })
 })
