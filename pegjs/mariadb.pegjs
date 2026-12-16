@@ -2690,7 +2690,7 @@ replace_insert
   / KW_REPLACE  { return 'replace'; }
 
 value_clause
-  = KW_VALUES __ l:value_list  { return { type: 'values', values: l } }
+  = (KW_VALUES / 'VALUE'i !ident_start) __ l:value_list  { return { type: 'values', values: l } }
 
 value_list
   = head:value_item tail:(__ COMMA __ value_item)* {
@@ -2698,9 +2698,20 @@ value_list
     }
 
 value_item
-  = r:'ROW'i? __ LPAREN __ l:expr_list  __ RPAREN {
+  = r:'ROW'i? __ LPAREN __ l:value_expr_list  __ RPAREN {
       l.prefix = r && r.toLowerCase();
       return l;
+    }
+
+value_expr
+  = KW_DEFAULT !(__ LPAREN) { return { type: 'origin', value: 'DEFAULT' } }
+  / expr
+
+value_expr_list
+  = head:value_expr tail:(__ COMMA __ value_expr)* {
+      const el = { type: 'expr_list' };
+      el.value = createList(head, tail);
+      return el;
     }
 
 expr_list

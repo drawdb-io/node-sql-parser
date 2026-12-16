@@ -1577,4 +1577,13 @@ describe('mysql', () => {
       })
     })
   })
+
+  describe('insert default values', () => {
+    it('should support DEFAULT as a value in insert values', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql("INSERT INTO `users` VALUES (1,'a',DEFAULT,NULL)", opt)).to.equal("INSERT INTO `users` VALUES (1,'a',DEFAULT,NULL)")
+        expect(getParsedSql('INSERT INTO t (a, b) VALUE (DEFAULT, 2), (3, DEFAULT)', opt)).to.equal('INSERT INTO `t` (a, b) VALUES (DEFAULT,2), (3,DEFAULT)')
+      })
+    })
+  })
 })

@@ -27,7 +27,7 @@ describe('MariaDB Command SQL', () => {
   describe('returning', () => {
     it('insert returning', () => {
       const sql = 'INSERT INTO `user`(`firstName`, `lastName`, `creationDate`) VALUES (?, ?, DEFAULT) RETURNING `firstName`, `lastName`, `creationDate`';
-      expect(getParsedSql(sql)).to.equal('INSERT INTO `user` (firstName, lastName, creationDate) VALUES (?,?,`DEFAULT`) RETURNING `firstName`, `lastName`, `creationDate`');
+      expect(getParsedSql(sql)).to.equal('INSERT INTO `user` (firstName, lastName, creationDate) VALUES (?,?,DEFAULT) RETURNING `firstName`, `lastName`, `creationDate`');
     })
     
     it('replace returning', () => {
