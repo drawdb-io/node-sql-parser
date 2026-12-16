@@ -5089,6 +5089,13 @@ conflict_target
       parentheses: true,
     }
   }
+  / KW_ON __ KW_CONSTRAINT __ n:ident {
+    // => { type: 'constraint'; expr: ident; }
+    return {
+      type: 'constraint',
+      expr: n,
+    }
+  }
 
 conflict_action
   = 'DO'i __ 'NOTHING'i {
@@ -5181,6 +5188,7 @@ insert_no_columns_stmt
     t:table_name  __
     p:insert_partition? __
     v:insert_value_clause __
+    oc:on_conflict? __
     r:returning_stmt? {
      // => AstStatement<replace_insert_stmt_node>
       if (t) {
@@ -5199,6 +5207,7 @@ insert_no_columns_stmt
           values: v,
           partition: p,
           prefix,
+          conflict: oc,
           returning: r,
         }
       };

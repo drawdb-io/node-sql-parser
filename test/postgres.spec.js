@@ -2939,4 +2939,9 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE INDEX idx ON t USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)', opt)).to.equal('CREATE INDEX "idx" ON "t" USING HNSW (embedding vector_cosine_ops) WITH (M = 16, EF_CONSTRUCTION = 64)')
     expect(getParsedSql('CREATE INDEX ON public.documents USING ivfflat (embedding vector_l2_ops) WITH (lists = 100)', opt)).to.equal('CREATE INDEX ON "public"."documents" USING IVFFLAT (embedding vector_l2_ops) WITH (LISTS = 100)')
   })
+
+  it('should support ON CONFLICT without a column list and ON CONSTRAINT targets', () => {
+    expect(getParsedSql('INSERT INTO t VALUES (1) ON CONFLICT DO NOTHING', opt)).to.equal('INSERT INTO "t" VALUES (1) ON CONFLICT DO NOTHING')
+    expect(getParsedSql('INSERT INTO t (a) VALUES (1) ON CONFLICT ON CONSTRAINT t_pkey DO NOTHING', opt)).to.equal('INSERT INTO "t" (a) VALUES (1) ON CONFLICT ON CONSTRAINT "t_pkey" DO NOTHING')
+  })
 })

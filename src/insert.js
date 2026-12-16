@@ -39,6 +39,8 @@ function conflictTargetToSQL(conflictTarget) {
   switch (type) {
     case 'column':
       return `(${conflictTarget.expr.map(columnRefToSQL).join(', ')})`
+    case 'constraint':
+      return `ON CONSTRAINT ${identifierToSql(conflictTarget.expr)}`
   }
 }
 

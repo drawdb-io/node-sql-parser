@@ -1432,7 +1432,7 @@ export type insert_value_clause = value_clause | union_stmt_node;
 
 export type insert_partition = ident_name[] | value_item;
 
-export type conflict_target = { type: 'column'; expr: column_ref_list; parentheses: true; };
+export type conflict_target = { type: 'column'; expr: column_ref_list; parentheses: true; } | { type: 'constraint'; expr: ident; };
 
 export type conflict_action = { keyword: "do"; expr: {type: 'origin'; value: string; }; } | { keyword: "do"; expr: {type: 'update'; set: set_list; where: where_clause; }; };
 
