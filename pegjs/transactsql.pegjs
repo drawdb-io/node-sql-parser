@@ -409,6 +409,23 @@ column_definition_opt
   / d:default_expr {
     return { default_val: d }
   }
+  / cn:constraint_name __ d:default_expr {
+    return { default_val: { ...d, constraint: cn } }
+  }
+  / cn:constraint_name? __ k:('PRIMARY'i __ 'KEY'i / 'UNIQUE'i (__ 'KEY'i)?) __ ct:(KW_CLUSTERED / KW_NONCLUSTERED)? &{ return cn || ct } {
+    const options = { constraint: cn, index_type: ct && ct.toLowerCase() }
+    if (k[0].toUpperCase() === 'PRIMARY') return { primary_key: 'primary key', primary_key_options: options }
+    return { unique: k[1] ? 'unique key' : 'unique', unique_options: options }
+  }
+  / cn:constraint_name? __ fk:('FOREIGN'i __ 'KEY'i)? __ re:reference_definition &{ return cn || fk } {
+    return { reference_definition: { ...re, constraint: cn, foreign_key: fk && 'foreign key' } }
+  }
+  / 'NOT'i __ 'FOR'i __ 'REPLICATION'i {
+    return { not_for_replication: 'not for replication' }
+  }
+  / k:('ROWGUIDCOL'i / 'SPARSE'i / 'FILESTREAM'i / 'PERSISTED'i) !ident_part {
+    return { [k.toLowerCase()]: k.toLowerCase() }
+  }
   / ch:create_constraint_check {
     return { check: ch }
   }
@@ -466,11 +483,12 @@ create_column_definition
         ...(cdo || {})
       }
     }
-  / c:column_ref __ as:(KW_AS __ expr)? {
+  / c:column_ref __ as:(KW_AS __ expr)? __ cdo:column_definition_opt_list? {
     if (as) c.as = as[2]
     return {
       column: c,
-      resource: 'column'
+      resource: 'column',
+      ...(cdo || {})
     }
   }
 

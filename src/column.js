@@ -111,6 +111,16 @@ function generatedExpressionToSQL(generated) {
   return result.filter(hasVal).join(' ')
 }
 
+function namedConstraintToSQL(named) {
+  if (!named || !named.constraint) return
+  return [toUpper(named.constraint.keyword), identifierToSql(named.constraint.constraint)].filter(hasVal).join(' ')
+}
+
+function keyToSQL(key, options) {
+  if (!key) return
+  return [namedConstraintToSQL(options), toUpper(key), toUpper(options && options.index_type)].filter(hasVal).join(' ')
+}
+
 function columnOption(definition) {
   const columnOpt = []
   const {
@@ -122,23 +132,29 @@ function columnOption(definition) {
     column_format: columnFormat,
     reference_definition: referenceDefinition,
     generated_by_default: generateByDefault,
+    primary_key_options: primaryKeyOptions,
+    unique_options: uniqueOptions,
+    not_for_replication: notForReplication,
+    rowguidcol, sparse, filestream, persisted,
   } = definition
   const nullSQL = [toUpper(nullable && nullable.action), toUpper(nullable && nullable.value)].filter(hasVal).join(' ')
+  columnOpt.push(toUpper(persisted), toUpper(filestream), toUpper(rowguidcol), toUpper(sparse))
   if (!generated) columnOpt.push(nullSQL)
   if (defaultOpt) {
     const { type, value } = defaultOpt
-    columnOpt.push(type.toUpperCase(), exprToSQL(value))
+    columnOpt.push(namedConstraintToSQL(defaultOpt), type.toUpperCase(), exprToSQL(value))
   }
   const { database } = getParserOpt()
   if (constraint) columnOpt.push(toUpper(constraint.keyword), literalToSQL(constraint.constraint))
   columnOpt.push(constraintDefinitionToSQL(check))
   columnOpt.push(generatedExpressionToSQL(generated))
   if (generated) columnOpt.push(nullSQL)
-  columnOpt.push(autoIncrementToSQL(autoIncrement), toUpper(primaryKey), toUpper(uniqueKey), literalToSQL(generateByDefault), commentToSQL(comment))
+  columnOpt.push(autoIncrementToSQL(autoIncrement), toUpper(notForReplication), keyToSQL(primaryKey, primaryKeyOptions), keyToSQL(uniqueKey, uniqueOptions), literalToSQL(generateByDefault), commentToSQL(comment))
   columnOpt.push(...commonTypeValue(characterSet))
   if (database.toLowerCase() !== 'sqlite') columnOpt.push(exprToSQL(collate))
   columnOpt.push(...commonTypeValue(columnFormat))
   columnOpt.push(...commonTypeValue(storage))
+  if (referenceDefinition) columnOpt.push(namedConstraintToSQL(referenceDefinition), toUpper(referenceDefinition.foreign_key))
   columnOpt.push(...columnReferenceDefinitionToSQL(referenceDefinition))
   columnOpt.push(commonOptionConnector('USING', exprToSQL, using))
   return columnOpt.filter(hasVal).join(' ')

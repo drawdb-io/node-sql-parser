@@ -618,4 +618,21 @@ describe('transactsql', () => {
     const sql = 'CREATE TABLE "Employees" ("EmployeeID" "int" IDENTITY (1, 1) NOT NULL, "Photo" "image" NULL, "Notes" "ntext" NULL, "Name" "nvarchar" (20))'
     expect(getParsedSql(sql)).to.equal('CREATE TABLE [Employees] ([EmployeeID] INT NOT NULL IDENTITY(1, 1), [Photo] image NULL, [Notes] NTEXT NULL, [Name] nvarchar(20))')
   })
+
+  it('should support named and clustered inline column constraints', () => {
+    const sql = 'CREATE TABLE t (id int NOT NULL IDENTITY(1,1) NOT FOR REPLICATION CONSTRAINT [PK_t] PRIMARY KEY CLUSTERED, code int CONSTRAINT UQ_code UNIQUE NONCLUSTERED, active bit NOT NULL CONSTRAINT [DF_t_active] DEFAULT ((1)), parent int CONSTRAINT FK_parent FOREIGN KEY REFERENCES t(id) ON DELETE NO ACTION)'
+    const ast = parser.astify(sql, tsqlOpt)
+    const [id, code, active, parent] = ast.create_definitions
+    expect(id.primary_key).to.equal('primary key')
+    expect(id.primary_key_options).to.eql({ constraint: { keyword: 'constraint', constraint: 'PK_t' }, index_type: 'clustered' })
+    expect(code.unique).to.equal('unique')
+    expect(active.default_val.constraint.constraint).to.equal('DF_t_active')
+    expect(parent.reference_definition.constraint.constraint).to.equal('FK_parent')
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [t] ([id] INT NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION CONSTRAINT [PK_t] PRIMARY KEY CLUSTERED, [code] INT CONSTRAINT [UQ_code] UNIQUE NONCLUSTERED, [active] BIT NOT NULL CONSTRAINT [DF_t_active] DEFAULT (1), [parent] INT CONSTRAINT [FK_parent] FOREIGN KEY REFERENCES [t] ([id]) ON DELETE NO ACTION)')
+  })
+
+  it('should support column flags and persisted computed columns', () => {
+    const sql = "CREATE TABLE t ([Guid] [uniqueidentifier] ROWGUIDCOL NOT NULL, d varbinary(max) FILESTREAM NULL, s int SPARSE NULL, [Ref] AS ('C' + CONVERT([varchar](10), [id])) PERSISTED NOT NULL)"
+    expect(getParsedSql(sql)).to.equal("CREATE TABLE [t] ([Guid] UNIQUEIDENTIFIER ROWGUIDCOL NOT NULL, [d] VARBINARY(max) FILESTREAM NULL, [s] INT SPARSE NULL, [Ref] AS ('C' + CONVERT(varchar(10), [id])) PERSISTED NOT NULL)")
+  })
 })
