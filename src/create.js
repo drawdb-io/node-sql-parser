@@ -36,6 +36,8 @@ function createDefinitionToSQL(definition) {
       return constraintDefinitionToSQL(definition)
     case 'sequence':
       return [toUpper(definition.prefix), exprToSQL(definition.value)].filter(hasVal).join(' ')
+    case 'period':
+      return `${toUpper(definition.keyword)} (${definition.definition.map(exprToSQL).join(', ')})`
     default:
       throw new Error(`unknown resource = ${resource} type`)
   }

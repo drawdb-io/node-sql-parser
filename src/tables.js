@@ -194,6 +194,13 @@ function tablesToSQL(tables) {
   return clauses.filter(hasVal).join('')
 }
 
+function tableWithOptionToSQL(withOption) {
+  const { keyword, symbol, value, options } = withOption
+  const sql = [keyword.toUpperCase(), symbol, exprToSQL(value)]
+  if (options) sql.push(`(${options.map(tableWithOptionToSQL).join(', ')})`)
+  return sql.filter(hasVal).join(' ')
+}
+
 function tableOptionToSQL(tableOption) {
   const { keyword, symbol, value } = tableOption
   const sql = [keyword.toUpperCase()]
@@ -210,6 +217,9 @@ function tableOptionToSQL(tableOption) {
     case 'cluster by':
       val = value.map(exprToSQL).join(', ')
       break
+    case 'with':
+      val = `(${value.map(tableWithOptionToSQL).join(', ')})`
+      break
   }
   sql.push(val)
   return sql.filter(hasVal).join(' ')
@@ -222,5 +232,6 @@ export {
   tablesToSQL,
   tableOptionToSQL,
   tableToSQL,
+  tableWithOptionToSQL,
   unnestToSQL,
 }

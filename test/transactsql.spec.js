@@ -753,4 +753,16 @@ describe('transactsql', () => {
     expect(ixB.index_type).to.eql({ keyword: 'unique clustered' })
     expect(getParsedSql(sql)).to.equal('CREATE TABLE [t2] ([a] INT NOT NULL INDEX ix_a1, [b] INT UNIQUE INDEX ix_b1 NONCLUSTERED, INDEX ix_a NONCLUSTERED ([a] DESC, [b]), INDEX ix_b UNIQUE CLUSTERED ([b]) WITH (FILLFACTOR = 80) ON [PRIMARY])')
   })
+
+  it('should support temporal tables and table WITH options', () => {
+    let sql = 'CREATE TABLE dbo.Emp (Id int NOT NULL PRIMARY KEY CLUSTERED, ValidFrom datetime2 GENERATED ALWAYS AS ROW START HIDDEN NOT NULL, ValidTo datetime2 GENERATED ALWAYS AS ROW END NOT NULL, PERIOD FOR SYSTEM_TIME (ValidFrom, ValidTo)) WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.EmpHistory, HISTORY_RETENTION_PERIOD = 6 MONTHS))'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.create_definitions[1].generated).to.eql({ type: 'generated', value: 'generated always as row start', storage_type: 'hidden' })
+    expect(ast.create_definitions[3].resource).to.equal('period')
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [dbo].[Emp] ([Id] INT NOT NULL PRIMARY KEY CLUSTERED, [ValidFrom] DATETIME2 GENERATED ALWAYS AS ROW START HIDDEN NOT NULL, [ValidTo] DATETIME2 GENERATED ALWAYS AS ROW END NOT NULL, PERIOD FOR SYSTEM_TIME ([ValidFrom], [ValidTo])) WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [dbo].[EmpHistory], HISTORY_RETENTION_PERIOD = 6 MONTHS))')
+    sql = 'CREATE TABLE [dbo].[x] ([a] [int] NULL) ON [PRIMARY] WITH (DATA_COMPRESSION = PAGE)'
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [dbo].[x] ([a] INT NULL) ON [PRIMARY] WITH (DATA_COMPRESSION = PAGE)')
+    expect(getParsedSql('ALTER TABLE x SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.h))')).to.equal('ALTER TABLE [x] SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [dbo].[h]))')
+    expect(getParsedSql('ALTER TABLE dbo.Emp ADD PERIOD FOR SYSTEM_TIME (ValidFrom, ValidTo)')).to.equal('ALTER TABLE [dbo].[Emp] ADD PERIOD FOR SYSTEM_TIME ([ValidFrom], [ValidTo])')
+  })
 })

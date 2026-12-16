@@ -1,7 +1,7 @@
 import { columnDefinitionToSQL, columnRefToSQL, columnsToSQL } from './column'
 import { createDefinitionToSQL } from './create'
 import { indexTypeAndOptionToSQL } from './index-definition'
-import { tablesToSQL, tableToSQL } from './tables'
+import { tablesToSQL, tableToSQL, tableWithOptionToSQL } from './tables'
 import { exprToSQL } from './expr'
 import { selectToSQL } from './select'
 import { dataTypeToSQL, hasVal, toUpper, identifierToSql, literalToSQL } from './util'
@@ -60,6 +60,12 @@ function alterExprToSQL(expr) {
       break
     case 'partition':
       dataType = [alterExprPartition(action, expr.partitions)]
+      break
+    case 'period':
+      dataType = [createDefinitionToSQL(createDefinition)]
+      break
+    case 'table_with_options':
+      dataType = [`(${expr.options.map(tableWithOptionToSQL).join(', ')})`]
       break
     case 'key':
       name = identifierToSql(expr[resource])

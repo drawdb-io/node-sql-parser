@@ -527,8 +527,18 @@ create_table_definition
 create_definition
   = create_constraint_definition
   / create_index_definition
+  / create_period_definition
   / create_column_definition
   / create_fulltext_spatial_index_definition
+
+create_period_definition
+  = 'PERIOD'i __ 'FOR'i __ 'SYSTEM_TIME'i __ LPAREN __ st:column_ref __ COMMA __ en:column_ref __ RPAREN {
+    return {
+      resource: 'period',
+      keyword: 'period for system_time',
+      definition: [st, en],
+    }
+  }
 
 column_definition_opt
   = n:(literal_not_null / literal_null) {
@@ -556,6 +566,15 @@ column_definition_opt
         keyword: kc.toLowerCase(),
         index_type: ct ? { keyword: ct.toLowerCase() } : null,
         resource: 'index',
+      }
+    }
+  }
+  / 'GENERATED'i __ 'ALWAYS'i __ KW_AS __ k:('ROW'i / 'TRANSACTION_ID'i / 'SEQUENCE_NUMBER'i) __ b:('START'i / KW_END) __ h:'HIDDEN'i? {
+    return {
+      generated: {
+        type: 'generated',
+        value: `generated always as ${k.toLowerCase()} ${(Array.isArray(b) ? b[0] : b).toLowerCase()}`,
+        storage_type: h && h.toLowerCase(),
       }
     }
   }
@@ -992,7 +1011,9 @@ alter_action_list
     }
 
 alter_action
-  = ALTER_ADD_CONSTRAINT
+  = ALTER_SET_TABLE_OPTIONS
+  / ALTER_ADD_PERIOD
+  / ALTER_ADD_CONSTRAINT
   / ALTER_DROP_CONSTRAINT
   / ALTER_ENABLE_CONSTRAINT
   / ALTER_DISABLE_CONSTRAINT
@@ -1003,6 +1024,26 @@ alter_action
   / ALTER_RENAME_TABLE
   / ALTER_ALGORITHM
   / ALTER_LOCK
+
+ALTER_ADD_PERIOD
+  = KW_ADD __ p:create_period_definition {
+      return {
+        action: 'add',
+        create_definitions: p,
+        resource: 'period',
+        type: 'alter',
+      }
+    }
+
+ALTER_SET_TABLE_OPTIONS
+  = KW_SET __ LPAREN __ l:table_with_option_list __ RPAREN {
+      return {
+        action: 'set',
+        options: l,
+        resource: 'table_with_options',
+        type: 'alter',
+      }
+    }
 
 ALTER_ADD_COLUMN
   = a: (KW_ADD / KW_ALTER) __
@@ -1347,6 +1388,27 @@ table_options
     return createList(head, tail)
   }
 
+table_with_option_list
+  = head:table_with_option tail:(__ COMMA __ table_with_option)* {
+    return createList(head, tail)
+  }
+
+table_with_option
+  = k:'HISTORY_TABLE'i __ s:KW_ASSIGIN_EQUAL __ t:table_name {
+    return { keyword: k.toLowerCase(), symbol: s, value: { type: 'tables', expr: [t] } }
+  }
+  / k:ident_name __ s:KW_ASSIGIN_EQUAL __ v:table_with_option_value __ o:(LPAREN __ l:table_with_option_list __ RPAREN { return l })? {
+    return { keyword: k.toLowerCase(), symbol: s, value: v, options: o }
+  }
+
+table_with_option_value
+  = n:literal_numeric u:(__ u:ident_name { return u })? {
+    return { type: 'origin', value: u ? `${n.value} ${u}` : `${n.value}` }
+  }
+  / v:('ON'i / 'OFF'i / ident_name) {
+    return { type: 'origin', value: v }
+  }
+
 create_option_character_set_kw
   = 'CHARACTER'i __ 'SET'i {
     return 'CHARACTER SET'
@@ -1394,6 +1456,12 @@ table_option
     return {
       keyword: 'on',
       value: `[${o}]`
+    }
+  }
+  / KW_WITH __ LPAREN __ l:table_with_option_list __ RPAREN {
+    return {
+      keyword: 'with',
+      value: l
     }
   }
   / 'TEXTIMAGE_ON'i __ LBRAKE __ to:ident_name __ RBRAKE {
