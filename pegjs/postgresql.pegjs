@@ -149,6 +149,7 @@ create_stmt
   / create_type_stmt
   / create_view_stmt
   / create_aggregate_stmt
+  / create_policy_stmt
 
 alter_stmt
   = alter_table_stmt
@@ -698,6 +699,58 @@ create_function_stmt
         }
       }
   }
+
+policy_role
+  = r:('CURRENT_USER'i / 'CURRENT_ROLE'i / 'SESSION_USER'i) !ident_part {
+    // => { type: 'origin'; value: string; }
+    return { type: 'origin', value: r }
+  }
+  / ident_type
+
+policy_role_list
+  = head:policy_role tail:(__ COMMA __ policy_role)* {
+    // => policy_role[]
+    return createList(head, tail)
+  }
+
+create_policy_stmt
+  = a:KW_CREATE __ k:'POLICY'i __ n:ident __ KW_ON __ t:table_name __
+    as:(KW_AS __ v:('PERMISSIVE'i / 'RESTRICTIVE'i) { return v.toLowerCase() })? __
+    f:('FOR'i __ v:('ALL'i / 'SELECT'i / 'INSERT'i / 'UPDATE'i / 'DELETE'i) !ident_part { return v.toLowerCase() })? __
+    to:(KW_TO __ r:policy_role_list { return r })? __
+    u:(KW_USING __ LPAREN __ e:or_and_where_expr __ RPAREN { return e })? __
+    wc:(KW_WITH __ 'CHECK'i __ LPAREN __ e:or_and_where_expr __ RPAREN { return e })? {
+      /*
+      export type create_policy_stmt_t = {
+        type: 'create';
+        keyword: 'policy';
+        name: ident;
+        table: table_name;
+        as?: 'permissive' | 'restrictive';
+        for?: string;
+        to?: policy_role_list;
+        using?: or_and_where_expr;
+        with_check?: or_and_where_expr;
+      }
+      => AstStatement<create_policy_stmt_t>
+      */
+      tableList.add(`create::${[t.db, t.schema].filter(Boolean).join('.') || null}::${t.table}`)
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: k.toLowerCase(),
+          name: n,
+          table: t,
+          as,
+          for: f,
+          to,
+          using: u,
+          with_check: wc,
+        }
+      }
+    }
 
 create_type_stmt_option
   = KW_AS __ r:(KW_ENUM / 'RANGE'i) __ LPAREN __ e:expr_list? __ RPAREN {

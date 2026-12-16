@@ -449,6 +449,16 @@ function createRoutineToSQL(stmt) {
   return [toUpper(type), toUpper(orAlter), toUpper(keyword), routineName, routineBody].filter(hasVal).join(' ')
 }
 
+function createPolicyToSQL(stmt) {
+  const { type, keyword, name, table, as, for: forCmd, to, using, with_check: withCheck } = stmt
+  const sql = [toUpper(type), toUpper(keyword), identifierToSql(name), 'ON', tableToSQL(table)]
+  if (as) sql.push('AS', toUpper(as))
+  if (forCmd) sql.push('FOR', toUpper(forCmd))
+  if (to) sql.push('TO', to.map(exprToSQL).join(', '))
+  if (using) sql.push(`USING (${exprToSQL(using)})`)
+  if (withCheck) sql.push(`WITH CHECK (${exprToSQL(withCheck)})`)
+  return sql.filter(hasVal).join(' ')
+}
 function createToSQL(stmt) {
   const { keyword } = stmt
   if (typeof stmt.routine_body === 'string') return createRoutineToSQL(stmt)
@@ -497,6 +507,9 @@ function createToSQL(stmt) {
       break
     case 'user':
       sql = createUserToSQL(stmt)
+      break
+    case 'policy':
+      sql = createPolicyToSQL(stmt)
       break
     default:
       throw new Error(`unknown create resource ${keyword}`)

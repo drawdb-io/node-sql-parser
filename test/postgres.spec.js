@@ -2778,4 +2778,10 @@ describe('Postgres', () => {
     expect(getParsedSql('DO $$ BEGIN\n ALTER TABLE "a" ADD CONSTRAINT "fk" FOREIGN KEY ("b") REFERENCES "c"("id");\nEXCEPTION\n WHEN duplicate_object THEN null;\nEND $$;\n', opt)).to.equal('DO $$ BEGIN\n ALTER TABLE "a" ADD CONSTRAINT "fk" FOREIGN KEY ("b") REFERENCES "c"("id");\nEXCEPTION\n WHEN duplicate_object THEN null;\nEND $$')
     expect(getParsedSql('DO LANGUAGE plpgsql $body$ BEGIN RAISE NOTICE $$x$$; END $body$', opt)).to.equal('DO $body$ BEGIN RAISE NOTICE $$x$$; END $body$ LANGUAGE plpgsql')
   })
+
+  it('should support CREATE POLICY', () => {
+    expect(getParsedSql('CREATE POLICY p ON orders FOR SELECT TO public USING (true)', opt)).to.equal('CREATE POLICY "p" ON "orders" FOR SELECT TO public USING (TRUE)')
+    expect(getParsedSql('CREATE POLICY "Users can update own profile" ON public.profiles AS PERMISSIVE FOR UPDATE TO authenticated, "admin" USING ((auth.uid() = id)) WITH CHECK ((auth.uid() = id))', opt)).to.equal('CREATE POLICY "Users can update own profile" ON "public"."profiles" AS PERMISSIVE FOR UPDATE TO authenticated, "admin" USING ((auth.uid() = id)) WITH CHECK ((auth.uid() = id))')
+    expect(getParsedSql("CREATE POLICY p3 ON t AS RESTRICTIVE TO CURRENT_USER USING (tenant_id = current_setting('app.tenant')::uuid)", opt)).to.equal("CREATE POLICY \"p3\" ON \"t\" AS RESTRICTIVE TO CURRENT_USER USING (tenant_id = current_setting('app.tenant')::UUID)")
+  })
 })
