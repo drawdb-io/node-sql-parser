@@ -1600,4 +1600,16 @@ describe('mysql', () => {
       })
     })
   })
+
+  describe('table partitioning', () => {
+    it('should support range, list, hash and key partitioning', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql('CREATE TABLE p (id int, y int) ENGINE=InnoDB PARTITION BY RANGE (y) (PARTITION p0 VALUES LESS THAN (2000) ENGINE = InnoDB, PARTITION p1 VALUES LESS THAN MAXVALUE)', opt)).to.equal('CREATE TABLE `p` (`id` INT, `y` INT) ENGINE = INNODB PARTITION BY RANGE (`y`) (PARTITION `p0` VALUES LESS THAN (2000) ENGINE = INNODB, PARTITION `p1` VALUES LESS THAN MAXVALUE)')
+        expect(getParsedSql("CREATE TABLE t (a int, b varchar(3)) PARTITION BY LIST COLUMNS(a,b) (PARTITION p0 VALUES IN ((1,'x'),(2,'y')) COMMENT 'c')", opt)).to.equal("CREATE TABLE `t` (`a` INT, `b` VARCHAR(3)) PARTITION BY LIST COLUMNS (`a`, `b`) (PARTITION `p0` VALUES IN ((1, 'x'), (2, 'y')) COMMENT 'c')")
+        expect(getParsedSql('CREATE TABLE t (a int) PARTITION BY HASH(a) PARTITIONS 4', opt)).to.equal('CREATE TABLE `t` (`a` INT) PARTITION BY HASH (`a`) PARTITIONS 4')
+        expect(getParsedSql('CREATE TABLE t (a int) PARTITION BY LINEAR KEY ALGORITHM=2 (a) PARTITIONS 3', opt)).to.equal('CREATE TABLE `t` (`a` INT) PARTITION BY LINEAR KEY ALGORITHM = 2 (`a`) PARTITIONS 3')
+        expect(getParsedSql('CREATE TABLE t (a int, d date) PARTITION BY RANGE (YEAR(d)) SUBPARTITION BY HASH (TO_DAYS(d)) SUBPARTITIONS 2 (PARTITION p0 VALUES LESS THAN (1990) (SUBPARTITION s0, SUBPARTITION s1), PARTITION p1 VALUES LESS THAN MAXVALUE)', opt)).to.equal('CREATE TABLE `t` (`a` INT, `d` DATE) PARTITION BY RANGE (YEAR(`d`)) SUBPARTITION BY HASH (TO_DAYS(`d`)) SUBPARTITIONS 2 (PARTITION `p0` VALUES LESS THAN (1990) (SUBPARTITION `s0`, SUBPARTITION `s1`), PARTITION `p1` VALUES LESS THAN MAXVALUE)')
+      })
+    })
+  })
 })

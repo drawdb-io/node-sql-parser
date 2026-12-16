@@ -510,6 +510,7 @@ create_table_stmt
     t:table_ref_list __
     c:create_table_definition __
     to:table_options? __
+    po:partition_options? __
     ir: (KW_IGNORE / KW_REPLACE)? __
     as: KW_AS? __
     qe: set_op_stmt? {
@@ -528,7 +529,7 @@ create_table_stmt
           as: as && as[0].toLowerCase(),
           query_expr: qe && qe.ast,
           create_definitions: c,
-          table_options: to
+          table_options: po ? [...(to || []), po] : to
         }
       }
     }
@@ -1438,6 +1439,100 @@ table_option
     }
   }
 
+
+partition_options
+  = KW_PARTITION __ KW_BY __ t:partition_type __ n:('PARTITIONS'i __ literal_numeric)? __ sp:(subpartition_by)? __ d:(LPAREN __ partition_definition_list __ RPAREN)? {
+    const value = [...t]
+    if (n) value.push({ type: 'origin', value: 'PARTITIONS' }, n[2])
+    if (sp) value.push(...sp)
+    if (d) value.push({ type: 'expr_list', value: d[2], separator: ', ', parentheses: true })
+    return {
+      keyword: 'partition by',
+      value: { type: 'expr_list', value, separator: ' ', partition_type: t[0].value.toLowerCase() }
+    }
+  }
+
+partition_ident
+  = n:ident {
+    return { type: 'backticks_quote_string', value: n }
+  }
+
+partition_column_list
+  = LPAREN __ l:ident_list? __ RPAREN {
+    return { type: 'expr_list', value: (l || []).map(c => ({ type: 'backticks_quote_string', value: c })), separator: ', ', parentheses: true }
+  }
+
+partition_hash_or_key
+  = l:'LINEAR'i? __ 'HASH'i __ LPAREN __ e:expr __ RPAREN {
+    return [{ type: 'origin', value: l ? 'LINEAR HASH' : 'HASH' }, { type: 'expr_list', value: [e], parentheses: true }]
+  }
+  / l:'LINEAR'i? __ KW_KEY __ a:('ALGORITHM'i __ KW_ASSIGIN_EQUAL __ literal_numeric)? __ c:partition_column_list {
+    const result = [{ type: 'origin', value: l ? 'LINEAR KEY' : 'KEY' }]
+    if (a) result.push({ type: 'origin', value: 'ALGORITHM =' }, a[4])
+    result.push(c)
+    return result
+  }
+
+partition_type
+  = partition_hash_or_key
+  / k:('RANGE'i / 'LIST'i) __ 'COLUMNS'i __ c:partition_column_list {
+    return [{ type: 'origin', value: `${k} COLUMNS` }, c]
+  }
+  / k:('RANGE'i / 'LIST'i) __ LPAREN __ e:expr __ RPAREN {
+    return [{ type: 'origin', value: k }, { type: 'expr_list', value: [e], parentheses: true }]
+  }
+
+subpartition_by
+  = 'SUBPARTITION'i __ KW_BY __ t:partition_hash_or_key __ n:('SUBPARTITIONS'i __ literal_numeric)? {
+    const result = [{ type: 'origin', value: 'SUBPARTITION BY' }, ...t]
+    if (n) result.push({ type: 'origin', value: 'SUBPARTITIONS' }, n[2])
+    return result
+  }
+
+partition_value_item
+  = 'MAXVALUE'i !ident_start { return { type: 'origin', value: 'MAXVALUE' } }
+  / expr
+
+partition_value_list
+  = LPAREN __ head:partition_value_item tail:(__ COMMA __ partition_value_item)* __ RPAREN {
+    return { type: 'expr_list', value: createList(head, tail), separator: ', ', parentheses: true }
+  }
+
+partition_values
+  = KW_VALUES __ 'LESS'i __ 'THAN'i __ v:(partition_value_list / 'MAXVALUE'i !ident_start { return { type: 'origin', value: 'MAXVALUE' } }) {
+    return [{ type: 'origin', value: 'VALUES LESS THAN' }, v]
+  }
+  / KW_VALUES __ KW_IN __ v:partition_value_list {
+    return [{ type: 'origin', value: 'VALUES IN' }, v]
+  }
+
+partition_definition_option
+  = s:('STORAGE'i __)? 'ENGINE'i __ e:KW_ASSIGIN_EQUAL? __ v:ident_name {
+    return [{ type: 'origin', value: s ? 'STORAGE ENGINE' : 'ENGINE' }, ...(e ? [{ type: 'origin', value: '=' }] : []), { type: 'origin', value: v }]
+  }
+  / k:(KW_COMMENT / 'DATA'i __ 'DIRECTORY'i { return 'DATA DIRECTORY' } / KW_INDEX __ 'DIRECTORY'i { return 'INDEX DIRECTORY' }) __ e:KW_ASSIGIN_EQUAL? __ v:literal_string {
+    return [{ type: 'origin', value: k }, ...(e ? [{ type: 'origin', value: '=' }] : []), v]
+  }
+  / k:('MAX_ROWS'i / 'MIN_ROWS'i / 'NODEGROUP'i) __ e:KW_ASSIGIN_EQUAL? __ v:literal_numeric {
+    return [{ type: 'origin', value: k }, ...(e ? [{ type: 'origin', value: '=' }] : []), v]
+  }
+  / k:'TABLESPACE'i __ e:KW_ASSIGIN_EQUAL? __ v:partition_ident {
+    return [{ type: 'origin', value: k }, ...(e ? [{ type: 'origin', value: '=' }] : []), v]
+  }
+
+partition_definition
+  = k:(KW_PARTITION / 'SUBPARTITION'i) __ n:partition_ident __ v:partition_values? __ o:(partition_definition_option __)* __ s:(LPAREN __ partition_definition_list __ RPAREN)? {
+    const value = [{ type: 'origin', value: k }, n]
+    if (v) value.push(...v)
+    o.forEach(item => value.push(...item[0]))
+    if (s) value.push({ type: 'expr_list', value: s[2], separator: ', ', parentheses: true })
+    return { type: 'expr_list', value, separator: ' ', name: n.value }
+  }
+
+partition_definition_list
+  = head:partition_definition tail:(__ COMMA __ partition_definition)* {
+    return createList(head, tail)
+  }
 
 ALTER_ADD_FULLETXT_SPARITAL_INDEX
   = KW_ADD __
