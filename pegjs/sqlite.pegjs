@@ -770,9 +770,9 @@ drop_stmt
     }
   / a:KW_DROP __
     r:KW_INDEX __
+    ife:if_exists? __
     i:column_ref __
-    KW_ON __
-    t:table_name __
+    t:(KW_ON __ table_name)? __
     op:drop_index_opt? __ {
       return {
         tableList: Array.from(tableList),
@@ -780,9 +780,25 @@ drop_stmt
         ast: {
           type: a.toLowerCase(),
           keyword: r.toLowerCase(),
+          prefix: ife,
           name: i,
-          table: t,
+          table: t && t[2],
           options: op
+        }
+      };
+    }
+  / a:KW_DROP __
+    r:'TRIGGER'i __
+    ife:if_exists? __
+    t:table_name {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          keyword: r.toLowerCase(),
+          prefix: ife,
+          name: [{ schema: t.db, trigger: t.table }],
         }
       };
     }

@@ -471,4 +471,11 @@ describe('sqlite', () => {
     expect(getParsedSql("CREATE VIRTUAL TABLE IF NOT EXISTS main.t USING fts5(title, body UNINDEXED, content='', tokenize = 'porter unicode61')")).to.equal("CREATE VIRTUAL TABLE IF NOT EXISTS \"main\".\"t\" USING fts5(title, body UNINDEXED, content='', tokenize = 'porter unicode61')")
     expect(getParsedSql("CREATE VIRTUAL TABLE v USING mod")).to.equal("CREATE VIRTUAL TABLE \"v\" USING mod")
   })
+
+  it("should support drop index and drop trigger", () => {
+    expect(getParsedSql("DROP INDEX IF EXISTS main.i")).to.equal("DROP INDEX IF EXISTS \"main\".\"i\"")
+    expect(getParsedSql("DROP INDEX i")).to.equal("DROP INDEX \"i\"")
+    expect(getParsedSql("DROP TRIGGER IF EXISTS tr")).to.equal("DROP TRIGGER IF EXISTS \"tr\"")
+    expect(getParsedSql("drop trigger main.tr")).to.equal("DROP TRIGGER \"main\".\"tr\"")
+  })
 })
