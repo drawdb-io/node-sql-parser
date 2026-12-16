@@ -128,7 +128,8 @@ cmd_stmt
   / pragma_stmt
 
 create_stmt
-  = create_table_stmt
+  = create_virtual_table_stmt
+  / create_table_stmt
   / create_db_stmt
   / create_index_stmt
   / create_trigger_stmt
@@ -499,6 +500,48 @@ create_table_stmt
         }
       }
     }
+
+create_virtual_table_stmt
+  = a:KW_CREATE __
+    'VIRTUAL'i __
+    KW_TABLE __
+    ife:if_not_exists_stmt? __
+    t:table_name __
+    'USING'i __
+    m:ident_name __
+    args:(LPAREN __ virtual_table_arg_list? __ RPAREN)? {
+      if(t) tableList.add(`create::${t.db}::${t.table}`)
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: 'virtual table',
+          if_not_exists: ife,
+          table: [t],
+          module: {
+            name: m,
+            args: args && (args[2] || []),
+          },
+        }
+      }
+    }
+
+virtual_table_arg_list
+  = head:virtual_table_arg tail:(__ COMMA __ virtual_table_arg)* {
+    return createList(head, tail)
+  }
+
+virtual_table_arg
+  = $(virtual_table_arg_part (__ virtual_table_arg_part)*)
+
+virtual_table_arg_part
+  = "'" ("''" / [^'])* "'"
+  / '"' ('""' / [^"])* '"'
+  / '`' [^`]* '`'
+  / '[' [^\]]* ']'
+  / LPAREN (virtual_table_arg_part / COMMA / [ \t\n\r]+)* RPAREN
+  / [^(),'"`\[ \t\n\r]+
 
 create_like_table_simple
   = KW_LIKE __ t: table_ref_list {

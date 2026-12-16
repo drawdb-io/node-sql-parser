@@ -465,4 +465,10 @@ describe('sqlite', () => {
   it("should support multi-word type names", () => {
     expect(getParsedSql("CREATE TABLE mw (a UNSIGNED BIG INT, b VARYING CHARACTER(255), c NATIVE CHARACTER(70), d DOUBLE PRECISION, e INT8, f NVARCHAR(10), g INT UNSIGNED, h long varchar, i decimal(10,2) not null)")).to.equal("CREATE TABLE \"mw\" (\"a\" UNSIGNED BIG INT, \"b\" VARYING CHARACTER(255), \"c\" NATIVE CHARACTER(70), \"d\" DOUBLE PRECISION, \"e\" INT8, \"f\" NVARCHAR(10), \"g\" INT UNSIGNED, \"h\" long varchar, \"i\" DECIMAL(10, 2) NOT NULL)")
   })
+
+  it("should support create virtual table", () => {
+    expect(getParsedSql("CREATE VIRTUAL TABLE docs USING fts5(title, body);")).to.equal("CREATE VIRTUAL TABLE \"docs\" USING fts5(title, body)")
+    expect(getParsedSql("CREATE VIRTUAL TABLE IF NOT EXISTS main.t USING fts5(title, body UNINDEXED, content='', tokenize = 'porter unicode61')")).to.equal("CREATE VIRTUAL TABLE IF NOT EXISTS \"main\".\"t\" USING fts5(title, body UNINDEXED, content='', tokenize = 'porter unicode61')")
+    expect(getParsedSql("CREATE VIRTUAL TABLE v USING mod")).to.equal("CREATE VIRTUAL TABLE \"v\" USING mod")
+  })
 })

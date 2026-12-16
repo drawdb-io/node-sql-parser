@@ -105,6 +105,12 @@ function createTableToSQL(stmt) {
   return sql.filter(hasVal).join(' ')
 }
 
+function createVirtualTableToSQL(stmt) {
+  const { type, keyword, if_not_exists: ifNotExists, table, module: tableModule } = stmt
+  const args = tableModule.args ? `(${tableModule.args.join(', ')})` : ''
+  return [toUpper(type), toUpper(keyword), toUpper(ifNotExists), tablesToSQL(table), 'USING', `${tableModule.name}${args}`].filter(hasVal).join(' ')
+}
+
 function createTriggerToSQL(stmt) {
   const {
     definer, for_each: forEach, keyword,
@@ -435,6 +441,9 @@ function createToSQL(stmt) {
       break
     case 'table':
       sql = createTableToSQL(stmt)
+      break
+    case 'virtual table':
+      sql = createVirtualTableToSQL(stmt)
       break
     case 'trigger':
       sql = stmt.resource === 'constraint' ? createConstraintTriggerToSQL(stmt) : createTriggerToSQL(stmt)
