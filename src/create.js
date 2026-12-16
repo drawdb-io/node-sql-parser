@@ -181,7 +181,7 @@ function createConstraintTriggerToSQL(stmt) {
 
 function createExtensionToSQL(stmt) {
   const {
-    extension, from, if_not_exists: ifNotExists,
+    extension, from, if_not_exists: ifNotExists, cascade,
     keyword, schema, type, with: withName, version,
   } = stmt
   const sql = [
@@ -193,6 +193,7 @@ function createExtensionToSQL(stmt) {
     commonOptionConnector('SCHEMA', literalToSQL, schema),
     commonOptionConnector('VERSION', literalToSQL, version),
     commonOptionConnector('FROM', literalToSQL, from),
+    toUpper(cascade),
   ]
   return sql.filter(hasVal).join(' ')
 }

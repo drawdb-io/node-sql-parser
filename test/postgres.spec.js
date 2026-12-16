@@ -2861,4 +2861,11 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE TABLE t (e interval DAY TO SECOND(3), f interval minute)', opt)).to.equal('CREATE TABLE "t" (e INTERVAL DAY TO SECOND(3), f INTERVAL MINUTE)')
     expect(getParsedSql('CREATE TABLE t (g geometry(PointZ, 4326), h extensions.geography(MultiPolygon,4326))', opt)).to.equal('CREATE TABLE "t" (g GEOMETRY(PointZ, 4326), h extensions.geography(MultiPolygon, 4326))')
   })
+
+  it('should support CREATE SCHEMA AUTHORIZATION and CREATE EXTENSION CASCADE', () => {
+    expect(getParsedSql('CREATE SCHEMA IF NOT EXISTS app AUTHORIZATION app_user', opt)).to.equal('CREATE SCHEMA IF NOT EXISTS app AUTHORIZATION app_user')
+    expect(getParsedSql('CREATE SCHEMA AUTHORIZATION joe', opt)).to.equal('CREATE SCHEMA AUTHORIZATION joe')
+    expect(getParsedSql('CREATE SCHEMA "MySchema" AUTHORIZATION "Admin"', opt)).to.equal('CREATE SCHEMA "MySchema" AUTHORIZATION "Admin"')
+    expect(getParsedSql('CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions CASCADE', opt)).to.equal('CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions CASCADE')
+  })
 })

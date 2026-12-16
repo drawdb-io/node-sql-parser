@@ -245,7 +245,8 @@ create_extension_stmt
     w:KW_WITH? __
     s:('SCHEMA'i __ ident_name / literal_string)? __
     v:('VERSION'i __ (ident_name / literal_string))? __
-    f:(KW_FROM __ (ident_name / literal_string))? {
+    f:(KW_FROM __ (ident_name / literal_string))? __
+    c:'CASCADE'i? {
       /*
        export type nameOrLiteral = literal_string | { type: 'same', value: string; };
       => {
@@ -257,6 +258,7 @@ create_extension_stmt
           schema: nameOrLiteral;
           version: nameOrLiteral;
           from: nameOrLiteral;
+          cascade?: 'cascade';
         }
       */
       return {
@@ -268,6 +270,7 @@ create_extension_stmt
         schema: commonStrToLiteral(s && s[2].toLowerCase()), // <== wont that be a bug ?
         version: commonStrToLiteral(v && v[2]),
         from: commonStrToLiteral(f && f[2]),
+        ...(c ? { cascade: 'cascade' } : {}),
       }
     }
 
@@ -281,8 +284,9 @@ create_db_stmt
   = a:KW_CREATE __
     k:(KW_DATABASE / KW_SCHEMA) __
     ife:if_not_exists_stmt? __
-    t:proc_func_name __
-    c:create_db_definition? {
+    t:(!('AUTHORIZATION'i !ident_part) n:proc_func_name { return n })? __
+    au:('AUTHORIZATION'i __ r:(v:(KW_CURRENT_USER / KW_SESSION_USER / 'CURRENT_ROLE'i) { return { type: 'origin', value: v } } / ident_type) { return { keyword: 'authorization', value: r } })? __
+    c:create_db_definition? &{ return t || au } {
       /*
       export type create_db_stmt_t = {
         type: 'create',
@@ -302,8 +306,8 @@ create_db_stmt
           type: a[0].toLowerCase(),
           keyword,
           if_not_exists:ife,
-          [keyword]: { db: t.schema, schema: t.name },
-          create_definitions: c,
+          [keyword]: { db: t && t.schema, schema: t ? t.name : [] },
+          create_definitions: au ? [au, ...(c || [])] : c,
         }
       }
     }

@@ -44,6 +44,7 @@ export type create_extension_stmt = {
           schema: nameOrLiteral;
           version: nameOrLiteral;
           from: nameOrLiteral;
+          cascade?: 'cascade';
         };
 
 export type create_db_definition = create_option_character_set[];
