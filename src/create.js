@@ -380,6 +380,19 @@ function createFunctionToSQL(stmt) {
   return sql.filter(hasVal).join(' ')
 }
 
+function createEventToSQL(stmt) {
+  const {
+    type, replace, definer, keyword, if_not_exists: ifNotExists, name, schedule,
+    on_completion: onCompletion, status, comment, body,
+  } = stmt
+  const sql = [
+    toUpper(type), toUpper(replace), exprToSQL(definer), toUpper(keyword), toUpper(ifNotExists), tableToSQL(name),
+    'ON SCHEDULE', exprToSQL(schedule), toUpper(onCompletion), toUpper(status),
+    commonOptionConnector('COMMENT', literalToSQL, comment), 'DO', createFunctionOptionToSQL(body),
+  ]
+  return sql.filter(hasVal).join(' ')
+}
+
 function aggregateOptionToSQL(stmt) {
   const { type, symbol, value } = stmt
   const sql = [toUpper(type), symbol]
@@ -458,6 +471,9 @@ function createToSQL(stmt) {
     case 'function':
     case 'procedure':
       sql = createFunctionToSQL(stmt)
+      break
+    case 'event':
+      sql = createEventToSQL(stmt)
       break
     case 'index':
       sql = createIndexToSQL(stmt)

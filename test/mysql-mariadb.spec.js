@@ -1714,4 +1714,14 @@ describe('mysql', () => {
       })
     })
   })
+
+  describe('events', () => {
+    it('should support create event', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql('CREATE EVENT e ON SCHEDULE EVERY 1 DAY DO DELETE FROM t WHERE a < NOW()', opt)).to.equal('CREATE EVENT `e` ON SCHEDULE EVERY 1 DAY DO DELETE FROM t WHERE a < NOW()')
+        expect(getParsedSql("CREATE DEFINER=`root`@`localhost` EVENT IF NOT EXISTS `db`.`e` ON SCHEDULE EVERY 1 HOUR STARTS '2020-01-01 00:00:00' ENDS CURRENT_TIMESTAMP + INTERVAL 1 YEAR ON COMPLETION NOT PRESERVE DISABLE ON SLAVE COMMENT 'cleanup' DO BEGIN DELETE FROM t; END", opt)).to.equal("CREATE DEFINER = `root` @ `localhost` EVENT IF NOT EXISTS `db`.`e` ON SCHEDULE EVERY 1 HOUR STARTS '2020-01-01 00:00:00' ENDS CURRENT_TIMESTAMP + INTERVAL 1 YEAR ON COMPLETION NOT PRESERVE DISABLE ON SLAVE COMMENT 'cleanup' DO BEGIN DELETE FROM t; END")
+        expect(getParsedSql('CREATE EVENT e ON SCHEDULE AT CURRENT_TIMESTAMP + INTERVAL 1 HOUR ON COMPLETION PRESERVE ENABLE DO UPDATE t SET a = 1', opt)).to.equal('CREATE EVENT `e` ON SCHEDULE AT CURRENT_TIMESTAMP + INTERVAL 1 HOUR ON COMPLETION PRESERVE ENABLE DO UPDATE t SET a = 1')
+      })
+    })
+  })
 })

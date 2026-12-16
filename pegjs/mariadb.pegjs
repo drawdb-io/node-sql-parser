@@ -171,6 +171,7 @@ create_stmt
   / create_view_stmt
   / create_user_stmt
   / create_routine_stmt
+  / create_event_stmt
 
 alter_stmt
   = alter_table_stmt
@@ -864,6 +865,50 @@ create_routine_stmt
           args: p || [],
           returns: r ? { type: 'returns', expr: r[2] } : null,
           options: [...c.map(i => i[0]), b],
+        }
+      }
+    }
+
+
+event_schedule
+  = 'AT'i !ident_part __ e:expr {
+    return { type: 'expr_list', separator: ' ', value: [{ type: 'origin', value: 'AT' }, e] }
+  }
+  / 'EVERY'i !ident_part __ e:expr __ u:interval_unit __ s:('STARTS'i __ expr)? __ en:('ENDS'i __ expr)? {
+    const value = [{ type: 'origin', value: 'EVERY' }, e, { type: 'origin', value: u }]
+    if (s) value.push({ type: 'origin', value: 'STARTS' }, s[2])
+    if (en) value.push({ type: 'origin', value: 'ENDS' }, en[2])
+    return { type: 'expr_list', separator: ' ', value }
+  }
+
+create_event_stmt
+  = a:KW_CREATE __
+    or:(KW_OR __ KW_REPLACE)? __
+    df:trigger_definer? __
+    'EVENT'i !ident_part __
+    ife:if_not_exists_stmt? __
+    n:table_name __
+    KW_ON __ 'SCHEDULE'i __ sc:event_schedule __
+    oc:(KW_ON __ 'COMPLETION'i __ (KW_NOT __)? 'PRESERVE'i)? __
+    st:('ENABLE'i / 'DISABLE'i __ KW_ON __ 'SLAVE'i / 'DISABLE'i)? __
+    cm:(KW_COMMENT __ literal_string)? __
+    'DO'i !ident_part __
+    b:routine_body {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          replace: or && 'or replace',
+          definer: df,
+          keyword: 'event',
+          if_not_exists: ife,
+          name: n,
+          schedule: sc,
+          on_completion: oc && (oc[4] ? 'on completion not preserve' : 'on completion preserve'),
+          status: st && (Array.isArray(st) ? 'disable on slave' : st.toLowerCase()),
+          comment: cm && cm[2],
+          body: b,
         }
       }
     }
