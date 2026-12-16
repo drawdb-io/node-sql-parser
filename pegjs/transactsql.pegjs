@@ -1418,8 +1418,8 @@ set_stmt_keywords
 set_stmt_keyword
   = d:('datefirst'i / 'dateformat'i / 'deadlock_priority'i / 'lock_timeout'i / 'concat_null_yields_null'i / 'cursor_close_on_commit'i
   / 'fips_flagger'i / 'identity_insert'i / 'language'i / 'offsets'i / 'quoted_identifier'i / 'arithabort'i / 'arithignore'i / 'fmtonly'i
-  /  'nocount'i / 'noexec'i / 'numberic_roundabort'i / 'parseonly'i / 'query_governor_cost_limit'i / 'rowcount'i / 'textsize'i / 'ansi_defaults'i
-  'ansi_null_dflt_off'i / 'ansi_null_dflt_on'i / 'ansi_nulls'i / 'ansi_padding'i / 'ansi_warnings'i / 'forceplan'i / 'showplan_all'i / 'showplan_text'i
+  /  'nocount'i / 'noexec'i / 'numeric_roundabort'i / 'parseonly'i / 'query_governor_cost_limit'i / 'rowcount'i / 'textsize'i / 'ansi_defaults'i
+  / 'ansi_null_dflt_off'i / 'ansi_null_dflt_on'i / 'ansi_nulls'i / 'ansi_padding'i / 'ansi_warnings'i / 'forceplan'i / 'showplan_all'i / 'showplan_text'i
   / 'showplan_xml'i / 'implicit_transactions'i / 'remote_proc_transactions'i / 'xact_abort'i) {
     return {
       type: 'origin',
@@ -1461,6 +1461,21 @@ set_stmt
             value: 'transaction isolation level'
           },
           right: e
+        }]
+      }
+    }
+  }
+  / KW_SET __ k:'IDENTITY_INSERT'i __ t:table_name __ v:('ON'i / 'OFF'i) !ident_part {
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: 'set',
+        keyword: 'identity_insert',
+        expr: [{
+          type: 'assign',
+          left: { type: 'tables', expr: [t] },
+          right: { type: 'origin', value: v.toLowerCase() }
         }]
       }
     }

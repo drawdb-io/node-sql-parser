@@ -730,4 +730,15 @@ describe('transactsql', () => {
     expect(ast.create_definitions[0]).to.eql({ keyword: 'authorization', value: { type: 'default', value: 'dbo' } })
     expect(getParsedSql(sql)).to.equal('CREATE SCHEMA sales AUTHORIZATION dbo')
   })
+
+  it('should support set identity_insert and session options', () => {
+    const sql = 'SET IDENTITY_INSERT [dbo].[Emp] ON'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.type).to.equal('set')
+    expect(ast.keyword).to.equal('identity_insert')
+    expect(getParsedSql(sql)).to.equal('SET IDENTITY_INSERT [dbo].[Emp] ON')
+    expect(getParsedSql('SET IDENTITY_INSERT Emp OFF')).to.equal('SET IDENTITY_INSERT [Emp] OFF')
+    expect(parser.astify('SET ANSI_NULL_DFLT_ON ON', tsqlOpt).type).to.equal('set')
+    expect(getParsedSql('SET NUMERIC_ROUNDABORT OFF')).to.equal('SET NUMERIC_ROUNDABORT OFF')
+  })
 })
