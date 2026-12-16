@@ -71,6 +71,10 @@ function alterExprToSQL(expr) {
     case 'key':
       name = identifierToSql(expr[resource])
       break
+    case 'enum_value':
+      name = literalToSQL(expr.value)
+      if (expr.position) dataType = [toUpper(expr.position.keyword), literalToSQL(expr.position.value)]
+      break
     case 'object':
       if (expr.object) name = typeof expr.object === 'string' ? identifierToSql(expr.object) : tableToSQL(expr.object)
       if (expr.options) dataType = [`(${expr.options.map(opt => [opt.keyword, opt.symbol, exprToSQL(opt.value)].filter(hasVal).join(' ')).join(', ')})`]

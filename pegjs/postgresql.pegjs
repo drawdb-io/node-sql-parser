@@ -1881,8 +1881,51 @@ alter_function_stmt
         }
       };
   }
+alter_type_value_action
+  = KW_ADD __ 'VALUE'i __ ife:if_not_exists_stmt? __ v:literal_string __ p:(k:('BEFORE'i / 'AFTER'i) __ l:literal_string { return { keyword: k.toLowerCase(), value: l } })? {
+    /* => {
+        action: 'add' | 'rename';
+        keyword: 'value';
+        if_not_exists?: if_not_exists_stmt;
+        resource: 'enum_value';
+        value: literal_string;
+        position?: { keyword: string; value: literal_string; };
+        type: 'alter';
+      } */
+    return { action: 'add', keyword: 'value', ...(ife ? { if_not_exists: ife.toLowerCase() } : {}), resource: 'enum_value', value: v, ...(p ? { position: p } : {}), type: 'alter' }
+  }
+  / KW_RENAME __ 'VALUE'i __ v:literal_string __ KW_TO __ n:literal_string {
+    // => alter_type_value_action
+    return { action: 'rename', keyword: 'value', resource: 'enum_value', value: v, position: { keyword: 'to', value: n }, type: 'alter' }
+  }
+  / KW_ADD __ 'ATTRIBUTE'i __ c:column_ref __ d:data_type __ o:drop_behavior? {
+    // => { action: 'add'; keyword: 'attribute'; resource: 'column'; column: column_ref; definition: data_type; suffix?: { keyword: drop_behavior; }; type: 'alter'; }
+    return { action: 'add', keyword: 'attribute', resource: 'column', column: c, definition: d, ...(o ? { suffix: { keyword: o } } : {}), type: 'alter' }
+  }
+  / KW_DROP __ 'ATTRIBUTE'i __ ife:if_exists? __ c:column_ref __ o:drop_behavior? {
+    // => { action: 'drop'; keyword: 'attribute'; if_exists?: if_exists; resource: 'column'; column: column_ref; suffix?: { keyword: drop_behavior; }; type: 'alter'; }
+    return { action: 'drop', keyword: 'attribute', ...(ife ? { if_exists: ife } : {}), resource: 'column', column: c, ...(o ? { suffix: { keyword: o } } : {}), type: 'alter' }
+  }
+  / KW_RENAME __ 'ATTRIBUTE'i __ c:column_ref __ KW_TO __ n:column_ref {
+    // => { action: 'rename'; keyword: 'attribute'; resource: 'column'; old_column: column_ref; prefix: 'to'; column: column_ref; type: 'alter'; }
+    return { action: 'rename', keyword: 'attribute', resource: 'column', old_column: c, prefix: 'to', column: n, type: 'alter' }
+  }
+
 alter_domain_type_stmt
-  = KW_ALTER __ t:('DOMAIN'i / 'TYPE'i) __ s:table_name __ ac:(ALTER_RENAME / ALTER_OWNER_TO / ALTER_SET_SCHEMA) {
+  = KW_ALTER __ t:'TYPE'i __ s:table_name __ ac:alter_type_value_action {
+    // => AstStatement<alter_resource_stmt_node>
+    return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: 'alter',
+          keyword: t.toLowerCase(),
+          name: { schema: s.db, name: s.table },
+          expr: ac
+        }
+      };
+  }
+  / KW_ALTER __ t:('DOMAIN'i / 'TYPE'i) __ s:table_name __ ac:(ALTER_RENAME / ALTER_OWNER_TO / ALTER_SET_SCHEMA) {
     /*
       export interface alter_resource_stmt_node {
         type: 'alter';

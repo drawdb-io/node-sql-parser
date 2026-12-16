@@ -2838,4 +2838,12 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER INDEX i RENAME TO j', opt)).to.equal('ALTER INDEX "i" RENAME TO "j"')
     expect(getParsedSql('ALTER INDEX IF EXISTS i SET TABLESPACE x', opt)).to.equal('ALTER INDEX IF EXISTS "i" SET TABLESPACE "x"')
   })
+
+  it('should support ALTER TYPE enum values and attributes', () => {
+    expect(getParsedSql(`ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'c' BEFORE 'a'`, opt)).to.equal(`ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'c' BEFORE 'a'`)
+    expect(getParsedSql(`ALTER TYPE public.mood ADD VALUE 'z' AFTER 'c'`, opt)).to.equal(`ALTER TYPE "public"."mood" ADD VALUE 'z' AFTER 'c'`)
+    expect(getParsedSql(`ALTER TYPE mood RENAME VALUE 'a' TO 'b'`, opt)).to.equal(`ALTER TYPE "mood" RENAME VALUE 'a' TO 'b'`)
+    expect(getParsedSql('ALTER TYPE addr ADD ATTRIBUTE city text', opt)).to.equal('ALTER TYPE "addr" ADD ATTRIBUTE city TEXT')
+    expect(getParsedSql('ALTER TYPE addr DROP ATTRIBUTE IF EXISTS city CASCADE', opt)).to.equal('ALTER TYPE "addr" DROP ATTRIBUTE IF EXISTS city CASCADE')
+  })
 })

@@ -471,6 +471,18 @@ export type alter_sequence_stmt = AstStatement<alter_sequence_stmt>;
 
 export type alter_function_stmt = AstStatement<alter_resource_stmt_node>;
 
+
+
+export type alter_type_value_action = {
+        action: 'add' | 'rename';
+        keyword: 'value';
+        if_not_exists?: if_not_exists_stmt;
+        resource: 'enum_value';
+        value: literal_string;
+        position?: { keyword: string; value: literal_string; };
+        type: 'alter';
+      } | alter_type_value_action | { action: 'add'; keyword: 'attribute'; resource: 'column'; column: column_ref; definition: data_type; suffix?: { keyword: drop_behavior; }; type: 'alter'; } | { action: 'drop'; keyword: 'attribute'; if_exists?: if_exists; resource: 'column'; column: column_ref; suffix?: { keyword: drop_behavior; }; type: 'alter'; } | { action: 'rename'; keyword: 'attribute'; resource: 'column'; old_column: column_ref; prefix: 'to'; column: column_ref; type: 'alter'; };
+
 export interface alter_resource_stmt_node {
         type: 'alter';
         keyword: 'domain' | 'type',
