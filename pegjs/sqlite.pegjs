@@ -2750,15 +2750,33 @@ mem_chain
 // SQLite-specific extensions below
 
 data_type_core
-  = character_string_type
+  = t:(character_string_type
   / numeric_type
   / datetime_type
   / json_type
   / text_type
   / enum_type
   / boolean_type
-  / blob_type
+  / blob_type) !(__ sqlite_type_word_tail) {
+    return t
+  }
+  / sqlite_multiword_data_type
   / generic_data_type
+
+sqlite_type_word_stop
+  = ('NOT'i / 'NULL'i / 'DEFAULT'i / 'PRIMARY'i / 'UNIQUE'i / 'CHECK'i / 'REFERENCES'i / 'CONSTRAINT'i / 'GENERATED'i / 'COLLATE'i / 'COMMENT'i / 'AUTO_INCREMENT'i / 'AUTOINCREMENT'i / 'ON'i / 'AS'i / 'KEY'i / 'CHARSET'i / 'WITH'i / 'WITHOUT'i / 'STORAGE'i / 'COLUMN_FORMAT'i) !ident_part
+
+sqlite_type_word_tail
+  = !sqlite_type_word_stop !(('UNSIGNED'i / 'SIGNED'i / 'ZEROFILL'i / 'CHARACTER'i __ 'SET'i) !ident_part) n:ident_name !{ return reservedMap[n.toUpperCase()] === true } {
+    return n
+  }
+
+sqlite_multiword_data_type
+  = head:(!sqlite_type_word_stop n:ident_name !{ return reservedMap[n.toUpperCase()] === true } { return n }) tail:(__ sqlite_type_word_tail)+ !(__ LPAREN !(__ [+-]? [0-9])) {
+    const result = { dataType: [head, ...tail.map(t => t[1])].join(' ') }
+    genericDataTypes.add(result)
+    return result
+  }
 
 @import 'common/datatype/generic.pegjs'
 

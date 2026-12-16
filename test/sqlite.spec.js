@@ -461,4 +461,8 @@ describe('sqlite', () => {
   it("should support on conflict clauses on constraints", () => {
     expect(getParsedSql("CREATE TABLE u (a TEXT NOT NULL ON CONFLICT REPLACE, b TEXT UNIQUE ON CONFLICT FAIL, id INTEGER PRIMARY KEY DESC ON CONFLICT ABORT AUTOINCREMENT, UNIQUE (a, b) ON CONFLICT IGNORE, PRIMARY KEY (a) ON CONFLICT ROLLBACK, CHECK (a <> b) ON CONFLICT FAIL)")).to.equal("CREATE TABLE \"u\" (\"a\" TEXT NOT NULL ON CONFLICT REPLACE, \"b\" TEXT UNIQUE ON CONFLICT FAIL, \"id\" INTEGER PRIMARY KEY DESC ON CONFLICT ABORT AUTOINCREMENT, UNIQUE (\"a\", \"b\") ON CONFLICT IGNORE, PRIMARY KEY (\"a\") ON CONFLICT ROLLBACK, CHECK (\"a\" <> \"b\") ON CONFLICT FAIL)")
   })
+
+  it("should support multi-word type names", () => {
+    expect(getParsedSql("CREATE TABLE mw (a UNSIGNED BIG INT, b VARYING CHARACTER(255), c NATIVE CHARACTER(70), d DOUBLE PRECISION, e INT8, f NVARCHAR(10), g INT UNSIGNED, h long varchar, i decimal(10,2) not null)")).to.equal("CREATE TABLE \"mw\" (\"a\" UNSIGNED BIG INT, \"b\" VARYING CHARACTER(255), \"c\" NATIVE CHARACTER(70), \"d\" DOUBLE PRECISION, \"e\" INT8, \"f\" NVARCHAR(10), \"g\" INT UNSIGNED, \"h\" long varchar, \"i\" DECIMAL(10, 2) NOT NULL)")
+  })
 })
