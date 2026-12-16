@@ -1397,14 +1397,50 @@ table_option
     }
   }
   / create_option_character_set
-  / kw:('CHECKSUM' / 'DELAY_KEY_WRITE') __  s:(KW_ASSIGIN_EQUAL) __ v:[01] {
+  / kw:('CHECKSUM'i / 'DELAY_KEY_WRITE'i / 'PAGE_CHECKSUM'i / 'TRANSACTIONAL'i / 'PAGE_COMPRESSED'i / 'SEQUENCE'i) !ident_part __ s:(KW_ASSIGIN_EQUAL)? __ v:[01] {
     return {
       keyword: kw.toLowerCase(),
       symbol: s,
       value: v
     }
   }
-  / kw:(KW_COMMENT / 'CONNECTION'i / 'ENGINE_ATTRIBUTE'i / 'SECONDARY_ENGINE_ATTRIBUTE'i ) __ s:(KW_ASSIGIN_EQUAL)? __ c:literal_string {
+  / kw:('PACK_KEYS'i / 'STATS_PERSISTENT'i / 'STATS_AUTO_RECALC'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:([01] / 'DEFAULT'i) {
+    return {
+      keyword: kw.toLowerCase(),
+      symbol: s,
+      value: v.toUpperCase()
+    }
+  }
+  / kw:('PAGE_COMPRESSION_LEVEL'i / 'AUTOEXTEND_SIZE'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:([0-9]+ [KMGkmg]?) {
+    return {
+      keyword: kw.toLowerCase(),
+      symbol: s,
+      value: v[0].join('') + (v[1] || '').toUpperCase()
+    }
+  }
+  / kw:'INSERT_METHOD'i __ s:(KW_ASSIGIN_EQUAL)? __ v:('NO'i / 'FIRST'i / 'LAST'i) !ident_part {
+    return {
+      keyword: kw.toLowerCase(),
+      symbol: s,
+      value: v.toUpperCase()
+    }
+  }
+  / kw:KW_UNION __ s:(KW_ASSIGIN_EQUAL)? __ LPAREN __ h:table_name t:(__ COMMA __ table_name)* __ RPAREN {
+    const l = createList(h, t)
+    return {
+      keyword: 'union',
+      symbol: s,
+      value: `(${l.map(t => [t.db, t.table].filter(Boolean).map(n => `\`${n}\``).join('.')).join(', ')})`
+    }
+  }
+  / kw:'TABLESPACE'i __ s:(KW_ASSIGIN_EQUAL)? __ v:ident __ st:('STORAGE'i __ ('DISK'i / 'MEMORY'i))? {
+    return {
+      keyword: kw.toLowerCase(),
+      symbol: s,
+      value: `\`${v}\`${st ? ` STORAGE ${st[2].toUpperCase()}` : ''}`
+    }
+  }
+  / kw:(KW_COMMENT / 'CONNECTION'i / 'ENGINE_ATTRIBUTE'i / 'SECONDARY_ENGINE_ATTRIBUTE'i / 'ENCRYPTION'i / 'PASSWORD'i) __ s:(KW_ASSIGIN_EQUAL)? __ c:literal_string {
     return {
       keyword: kw.toLowerCase(),
       symbol: s,
@@ -1432,7 +1468,7 @@ table_option
       value: c.toUpperCase()
     }
   }
-  / kw:'ROW_FORMAT'i __ s:(KW_ASSIGIN_EQUAL)? __ c:('DEFAULT'i / 'DYNAMIC'i / 'FIXED'i / 'COMPRESSED'i / 'REDUNDANT'i / 'COMPACT'i) {
+  / kw:'ROW_FORMAT'i __ s:(KW_ASSIGIN_EQUAL)? __ c:('DEFAULT'i / 'DYNAMIC'i / 'FIXED'i / 'COMPRESSED'i / 'REDUNDANT'i / 'COMPACT'i / 'PAGE'i) {
     return {
       keyword: kw.toLowerCase(),
       symbol: s,

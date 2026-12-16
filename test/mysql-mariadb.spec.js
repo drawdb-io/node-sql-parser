@@ -1623,4 +1623,14 @@ describe('mysql', () => {
       })
     })
   })
+
+  describe('more table options', () => {
+    it('should support storage and statistics table options', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql("CREATE TABLE d (a int) ENGINE=MyISAM PACK_KEYS=0 STATS_PERSISTENT=0 STATS_AUTO_RECALC=DEFAULT checksum=1 TABLESPACE=innodb_system ENCRYPTION='N' AUTOEXTEND_SIZE=4m", opt)).to.equal("CREATE TABLE `d` (`a` INT) ENGINE = MYISAM PACK_KEYS = 0 STATS_PERSISTENT = 0 STATS_AUTO_RECALC = DEFAULT CHECKSUM = 1 TABLESPACE = `innodb_system` ENCRYPTION = 'N' AUTOEXTEND_SIZE = 4M")
+        expect(getParsedSql('CREATE TABLE v (a int) ENGINE=Aria PAGE_CHECKSUM=1 TRANSACTIONAL=1 ROW_FORMAT=PAGE', opt)).to.equal('CREATE TABLE `v` (`a` INT) ENGINE = ARIA PAGE_CHECKSUM = 1 TRANSACTIONAL = 1 ROW_FORMAT = PAGE')
+        expect(getParsedSql('CREATE TABLE m (a int) ENGINE=MRG_MyISAM INSERT_METHOD=LAST UNION=(t1,db.t2)', opt)).to.equal('CREATE TABLE `m` (`a` INT) ENGINE = MRG_MYISAM INSERT_METHOD = LAST UNION = (`t1`, `db`.`t2`)')
+      })
+    })
+  })
 })
