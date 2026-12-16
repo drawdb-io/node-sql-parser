@@ -11,7 +11,7 @@ export type cmd_stmt = drop_stmt | create_stmt | do_stmt | declare_stmt | trunca
 
 export type create_stmt = create_table_stmt | create_constraint_trigger | create_extension_stmt | create_index_stmt | create_sequence | create_db_stmt | create_domain_stmt | create_type_stmt | create_view_stmt | create_aggregate_stmt | create_policy_stmt;
 
-export type alter_stmt = alter_table_stmt | alter_schema_stmt | alter_domain_type_stmt | alter_function_stmt | alter_aggregate_stmt | alter_sequence_stmt;
+export type alter_stmt = alter_table_stmt | alter_index_stmt | alter_schema_stmt | alter_domain_type_stmt | alter_function_stmt | alter_aggregate_stmt | alter_sequence_stmt;
 
 export type crud_stmt = union_stmt | update_stmt | replace_insert_stmt | insert_no_columns_stmt | delete_stmt | cmd_stmt | proc_stmts;
 
@@ -480,6 +480,16 @@ export interface alter_resource_stmt_node {
       }
 
 export type alter_domain_type_stmt = AstStatement<alter_resource_stmt_node>;
+
+export interface alter_index_stmt_node {
+        type: 'alter';
+        keyword: 'index';
+        if_exists?: if_exists;
+        name: { schema: string; name: string };
+        expr: alter_action;
+      }
+
+export type alter_index_stmt = AstStatement<alter_index_stmt_node>;
 
 export type alter_schema_stmt = AstStatement<alter_resource_stmt_node>;
 

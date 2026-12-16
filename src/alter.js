@@ -132,10 +132,11 @@ function alterSchemaToSQL(stmt) {
 }
 
 function alterDomainTypeToSQL(stmt) {
-  const { expr, keyword, name, type } = stmt
+  const { expr, keyword, name, type, if_exists: ifExists } = stmt
   const result = [
     toUpper(type),
     toUpper(keyword),
+    toUpper(ifExists),
     [identifierToSql(name.schema), identifierToSql(name.name)].filter(hasVal).join('.'),
     alterExprToSQL(expr),
   ]
@@ -193,6 +194,7 @@ function alterToSQL(stmt) {
       return alterSequenceToSQL(stmt)
     case 'domain':
     case 'type':
+    case 'index':
       return alterDomainTypeToSQL(stmt)
     case 'function':
       return alterFunctionToSQL(stmt)

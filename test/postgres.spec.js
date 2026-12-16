@@ -2832,4 +2832,10 @@ describe('Postgres', () => {
   it('should support schema-qualified index operator classes', () => {
     expect(getParsedSql('CREATE INDEX trgm_idx ON public.users USING gin (name extensions.gin_trgm_ops)', opt)).to.equal('CREATE INDEX "trgm_idx" ON "public"."users" USING GIN (name extensions.gin_trgm_ops)')
   })
+
+  it('should support ALTER INDEX', () => {
+    expect(getParsedSql('ALTER INDEX public.i ATTACH PARTITION public.i1', opt)).to.equal('ALTER INDEX "public"."i" ATTACH PARTITION "public"."i1"')
+    expect(getParsedSql('ALTER INDEX i RENAME TO j', opt)).to.equal('ALTER INDEX "i" RENAME TO "j"')
+    expect(getParsedSql('ALTER INDEX IF EXISTS i SET TABLESPACE x', opt)).to.equal('ALTER INDEX IF EXISTS "i" SET TABLESPACE "x"')
+  })
 })

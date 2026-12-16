@@ -153,6 +153,7 @@ create_stmt
 
 alter_stmt
   = alter_table_stmt
+  / alter_index_stmt
   / alter_schema_stmt
   / alter_domain_type_stmt
   / alter_function_stmt
@@ -1902,6 +1903,39 @@ alter_domain_type_stmt
         ast: {
           type: 'alter',
           keyword,
+          name: { schema: s.db, name: s.table },
+          expr: ac
+        }
+      };
+  }
+
+alter_index_stmt
+  = KW_ALTER __ KW_INDEX __ ife:if_exists? __ s:table_name __ ac:(
+      'ATTACH'i __ KW_PARTITION __ t:table_name {
+        // => { action: 'attach'; keyword: 'partition'; resource: 'partition_table'; table: table_name; type: 'alter'; }
+        return { action: 'attach', keyword: 'partition', resource: 'partition_table', table: t, type: 'alter' }
+      }
+      / ALTER_RENAME
+      / ALTER_SET_SCHEMA
+      / ALTER_TABLE_MISC
+    ) {
+    /*
+      export interface alter_index_stmt_node {
+        type: 'alter';
+        keyword: 'index';
+        if_exists?: if_exists;
+        name: { schema: string; name: string };
+        expr: alter_action;
+      }
+      => AstStatement<alter_index_stmt_node>
+      */
+    return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: 'alter',
+          keyword: 'index',
+          ...(ife ? { if_exists: ife } : {}),
           name: { schema: s.db, name: s.table },
           expr: ac
         }
