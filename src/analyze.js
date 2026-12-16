@@ -5,8 +5,8 @@ import { hasVal, identifierToSql, literalToSQL, toUpper } from './util'
 function analyzeToSQL(stmt) {
   const { type, table } = stmt
   const action = toUpper(type)
-  const tableName = tableToSQL(table)
-  return [action, tableName].join(' ')
+  const tableName = table && tableToSQL(table)
+  return [action, tableName].filter(hasVal).join(' ')
 }
 
 function attachToSQL(stmt) {

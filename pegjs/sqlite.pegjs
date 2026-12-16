@@ -112,6 +112,7 @@ start
 cmd_stmt
   = analyze_stmt
   / attach_stmt
+  / detach_stmt
   / drop_stmt
   / create_stmt
   / truncate_stmt
@@ -706,8 +707,8 @@ generated
     }
 
 analyze_stmt
-  = a:KW_ANALYZE __ t:table_name __ {
-      tableList.add(`${a}::${t.db}::${t.table}`);
+  = a:KW_ANALYZE __ t:table_name? __ {
+      if (t) tableList.add(`${a}::${t.db}::${t.table}`);
       return {
         tableList: Array.from(tableList),
         columnList: columnListTableAlias(columnList),
@@ -717,15 +718,27 @@ analyze_stmt
         }
       };
     }
+detach_stmt
+  = a:'DETACH'i __ db:(KW_DATABASE __)? schema:ident __ {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: 'detach',
+          database: db && db[0],
+          schema,
+        }
+      };
+    }
 attach_stmt
-  = a:KW_ATTACH __ db: KW_DATABASE __ e:expr __ as:KW_AS __ schema:ident __ {
+  = a:KW_ATTACH __ db:(KW_DATABASE __)? e:expr __ as:KW_AS __ schema:ident __ {
       // tableList.add(`${a}::${t.db}::${t.table}`);
       return {
         tableList: Array.from(tableList),
         columnList: columnListTableAlias(columnList),
         ast: {
           type: a.toLowerCase(),
-          database: db,
+          database: db && db[0],
           expr: e,
           as: as && as[0].toLowerCase(),
           schema,

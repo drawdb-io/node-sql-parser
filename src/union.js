@@ -39,6 +39,7 @@ const typeToSQLFn = {
   alter       : alterToSQL,
   analyze     : analyzeToSQL,
   attach      : attachToSQL,
+  detach      : attachToSQL,
   pragma      : pragmaToSQL,
   create      : createToSQL,
   comment     : commentOnToSQL,

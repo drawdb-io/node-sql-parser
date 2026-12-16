@@ -488,4 +488,11 @@ describe('sqlite', () => {
     expect(getParsedSql("INSERT INTO t (a, b) VALUES (1, 2) ON CONFLICT (a) DO UPDATE SET b = excluded.b WHERE b > 0")).to.equal("INSERT INTO \"t\" (a, b) VALUES (1,2) ON CONFLICT (\"a\") DO UPDATE SET \"b\" = \"excluded\".\"b\" WHERE \"b\" > 0")
     expect(getParsedSql("INSERT INTO t VALUES (1) ON CONFLICT DO NOTHING")).to.equal("INSERT INTO \"t\" VALUES (1) ON CONFLICT DO NOTHING")
   })
+
+  it("should support detach, attach without database keyword and bare analyze", () => {
+    expect(getParsedSql("ATTACH 'x.db' AS x")).to.equal("ATTACH 'x.db' AS \"x\"")
+    expect(getParsedSql("DETACH DATABASE x")).to.equal("DETACH DATABASE \"x\"")
+    expect(getParsedSql("detach x")).to.equal("DETACH \"x\"")
+    expect(getParsedSql("ANALYZE")).to.equal("ANALYZE")
+  })
 })
