@@ -137,10 +137,12 @@ function columnOption(definition) {
     unique_options: uniqueOptions,
     not_for_replication: notForReplication,
     inline_index: inlineIndex,
+    masked,
     rowguidcol, sparse, filestream, persisted,
   } = definition
   const nullSQL = [toUpper(nullable && nullable.action), toUpper(nullable && nullable.value)].filter(hasVal).join(' ')
   columnOpt.push(toUpper(persisted), toUpper(filestream), toUpper(rowguidcol), toUpper(sparse))
+  if (masked) columnOpt.push(`MASKED WITH (FUNCTION = ${literalToSQL(masked.function)})`)
   if (!generated) columnOpt.push(nullSQL)
   if (defaultOpt) {
     const { type, value } = defaultOpt

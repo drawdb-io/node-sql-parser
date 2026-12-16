@@ -839,4 +839,10 @@ describe('transactsql', () => {
     expect(ast.create_definitions[0].definition.xml_schema).to.eql({ keyword: 'content', schema: 'dbo', name: 'schema' })
     expect(getParsedSql(sql)).to.equal('CREATE TABLE [t] ([x] XML(CONTENT [dbo].[schema]) NULL, [y] XML([s]))')
   })
+
+  it('should support dynamic data masking on columns', () => {
+    const sql = "CREATE TABLE t (a varchar(max) MASKED WITH (FUNCTION = 'default()') NULL)"
+    expect(parser.astify(sql, tsqlOpt).create_definitions[0].masked.function.value).to.equal('default()')
+    expect(getParsedSql(sql)).to.equal("CREATE TABLE [t] ([a] VARCHAR(max) MASKED WITH (FUNCTION = 'default()') NULL)")
+  })
 })

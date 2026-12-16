@@ -623,6 +623,9 @@ column_definition_opt
       }
     }
   }
+  / 'MASKED'i __ KW_WITH __ LPAREN __ 'FUNCTION'i __ KW_ASSIGIN_EQUAL __ f:literal_string __ RPAREN {
+    return { masked: { function: f } }
+  }
   / 'NOT'i __ 'FOR'i __ 'REPLICATION'i {
     return { not_for_replication: 'not for replication' }
   }
