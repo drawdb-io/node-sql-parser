@@ -515,13 +515,15 @@ create_table_stmt
     tp:KW_TEMPORARY? __
     KW_TABLE __
     ife:if_not_exists_stmt? __
-    t:table_ref_list __
-    c:create_table_definition __
+    tn:table_name __
+    !create_like_table
+    c:create_table_definition? __
     to:table_options? __
     po:partition_options? __
     ir: (KW_IGNORE / KW_REPLACE)? __
     as: KW_AS? __
     qe: set_op_stmt? {
+      const t = [{ ...tn, as: null }]
       if(t) t.forEach(tt => tableList.add(`create::${tt.db}::${tt.table}`));
       return {
         tableList: Array.from(tableList),

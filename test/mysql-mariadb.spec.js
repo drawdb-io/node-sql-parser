@@ -1665,4 +1665,12 @@ describe('mysql', () => {
   it('should support mariadb inet4 and inet6 types', () => {
     expect(getParsedSql("CREATE TABLE n (a inet6 NOT NULL, b inet4 DEFAULT '0.0.0.0', c uuid)", mariadb)).to.equal("CREATE TABLE `n` (`a` INET6 NOT NULL, `b` INET4 DEFAULT '0.0.0.0', `c` UUID)")
   })
+
+  it('should support create table as select without column definitions', () => {
+    ;[undefined, mariadb].forEach(opt => {
+      expect(getParsedSql('CREATE TABLE t2 AS SELECT * FROM t1', opt)).to.equal('CREATE TABLE `t2` AS SELECT * FROM `t1`')
+      expect(getParsedSql('CREATE TABLE db.t2 ENGINE=InnoDB SELECT a, b FROM t1', opt)).to.equal('CREATE TABLE `db`.`t2` ENGINE = INNODB SELECT `a`, `b` FROM `t1`')
+    })
+    expect(getParsedSql('CREATE OR REPLACE TABLE t2 AS SELECT 1', mariadb)).to.equal('CREATE OR REPLACE TABLE `t2` AS SELECT 1')
+  })
 })
