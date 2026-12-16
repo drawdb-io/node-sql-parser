@@ -691,4 +691,16 @@ describe('transactsql', () => {
     expect(getParsedSql('SAVE TRAN sp1')).to.equal('SAVE TRAN sp1')
     expect(getParsedSql('COMMIT TRAN')).to.equal('COMMIT TRAN')
   })
+
+  it('should support BEGIN END blocks', () => {
+    let sql = "IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL\nBEGIN\n    CREATE TABLE [__EFMigrationsHistory] (\n        [MigrationId] nvarchar(150) NOT NULL,\n        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])\n    );\nEND;"
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.type).to.equal('if')
+    expect(ast.if_expr.type).to.equal('block')
+    expect(ast.if_expr.body[0].type).to.equal('create')
+    expect(getParsedSql(sql)).to.equal("IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL BEGIN CREATE TABLE [__EFMigrationsHistory] ([MigrationId] NVARCHAR(150) NOT NULL, CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])); END;")
+    sql = "IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'a')\nBEGIN\n  CREATE TABLE a (id int)\n  CREATE INDEX ix ON a (id)\nEND\nELSE\nBEGIN\n  SELECT 1\nEND"
+    expect(getParsedSql(sql)).to.equal("IF NOT EXISTS (SELECT 1 FROM [sys].[tables] WHERE [name] = 'a') BEGIN CREATE TABLE [a] ([id] INT); CREATE INDEX [ix] ON [a] ([id]); END ELSE BEGIN SELECT 1; END")
+    expect(getParsedSql('BEGIN TRY BEGIN TRANSACTION; CREATE TABLE a (id int); COMMIT; END TRY')).to.equal('BEGIN TRY BEGIN TRANSACTION; CREATE TABLE [a] ([id] INT); COMMIT; END TRY')
+  })
 })

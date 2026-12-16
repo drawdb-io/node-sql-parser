@@ -6,6 +6,12 @@ import { tablesToSQL, tableToSQL } from './tables'
 import astToSQL from './sql'
 import { multipleToSQL } from './union'
 
+function blockToSQL(stmt) {
+  const { body, keyword } = stmt
+  const statements = body.map(bodyStmt => `${astToSQL(bodyStmt)};`).join(' ')
+  return ['BEGIN', toUpper(keyword), statements, 'END', toUpper(keyword)].filter(hasVal).join(' ')
+}
+
 function callToSQL(stmt) {
   const type = 'CALL'
   const storeProcessCall = exprToSQL(stmt.expr)
@@ -261,6 +267,7 @@ function grantAndRevokeToSQL(stmt) {
 }
 
 export {
+  blockToSQL,
   callToSQL,
   commonCmdToSQL,
   deallocateToSQL,

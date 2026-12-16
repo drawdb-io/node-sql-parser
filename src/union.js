@@ -8,6 +8,7 @@ import { deleteToSQL } from './delete'
 import { updateToSQL } from './update'
 import { insertToSQL } from './insert'
 import {
+  blockToSQL,
   callToSQL,
   commonCmdToSQL,
   deallocateToSQL,
@@ -69,6 +70,7 @@ const typeToSQLFn = {
   proc        : procToSQL,
   raise       : raiseToSQL,
   transaction : transactionToSQL,
+  block       : blockToSQL,
 }
 
 function unionToSQL(stmt) {

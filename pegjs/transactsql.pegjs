@@ -151,6 +151,7 @@ cmd_stmt
   / exec_stmt
   / if_else_stmt
   / transaction_stmt
+  / block_stmt
 
 create_stmt
   = create_table_stmt
@@ -351,6 +352,26 @@ create_sequence_definition
 create_sequence_definition_list
   = head:create_sequence_definition tail:(__ create_sequence_definition)* {
     return createList(head, tail, 1)
+  }
+
+block_body
+  = head:(!KW_END s:crud_stmt { return s }) tail:(__ SEMICOLON? __ !KW_END s:crud_stmt { return s })* __ SEMICOLON? {
+    return [head, ...tail].map(item => (item && item.ast) || item)
+  }
+
+block_stmt
+  = 'BEGIN'i __ k:('TRY'i / 'CATCH'i) !ident_part __ b:block_body? __ KW_END __ ek:('TRY'i / 'CATCH'i) !ident_part &{ return k.toUpperCase() === ek.toUpperCase() } {
+    return {
+      type: 'block',
+      keyword: k.toLowerCase(),
+      body: b || [],
+    }
+  }
+  / 'BEGIN'i !ident_part !(__ ('TRANSACTION'i / 'TRAN'i / 'WORK'i / 'DISTRIBUTED'i) !ident_part) __ b:block_body? __ KW_END {
+    return {
+      type: 'block',
+      body: b || [],
+    }
   }
 
 transaction_stmt
