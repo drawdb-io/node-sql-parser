@@ -173,6 +173,8 @@ export type create_type_stmt_t = {
 
 export type create_type_stmt = AstStatement<create_type_stmt_t>;
 
+export type domain_option = collate_expr | default_expr | create_constraint_check & { type: 'constraint' } | { type: 'constraint'; keyword?: string; constraint?: string; constraint_type: 'not null' | 'null'; resource: 'constraint'; };
+
 export type create_domain_stmt_t = {
         type: 'create',
         keyword: 'domain',

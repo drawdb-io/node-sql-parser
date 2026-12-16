@@ -2868,4 +2868,10 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE SCHEMA "MySchema" AUTHORIZATION "Admin"', opt)).to.equal('CREATE SCHEMA "MySchema" AUTHORIZATION "Admin"')
     expect(getParsedSql('CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions CASCADE', opt)).to.equal('CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions CASCADE')
   })
+
+  it('should support domain NOT NULL, named and multiple constraints in any order', () => {
+    expect(getParsedSql('CREATE DOMAIN public.posint AS integer NOT NULL CHECK (VALUE > 0)', opt)).to.equal('CREATE DOMAIN "public"."posint" AS INTEGER NOT NULL CHECK (VALUE > 0)')
+    expect(getParsedSql(`CREATE DOMAIN d AS text CONSTRAINT c CHECK (char_length(VALUE) < 10) DEFAULT 'x'`, opt)).to.equal(`CREATE DOMAIN "d" AS TEXT CONSTRAINT "c" CHECK (char_length(VALUE) < 10) DEFAULT 'x'`)
+    expect(getParsedSql(`CREATE DOMAIN d AS varchar(10) COLLATE "C" DEFAULT 'a' CONSTRAINT nn NOT NULL CHECK (length(VALUE) > 1)`, opt)).to.equal(`CREATE DOMAIN "d" AS VARCHAR(10) COLLATE "C" DEFAULT 'a' CONSTRAINT "nn" NOT NULL CHECK (length(VALUE) > 1)`)
+  })
 })

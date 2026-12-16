@@ -803,8 +803,26 @@ create_type_stmt
       }
     }
 
+domain_option
+  = collate_expr
+  / default_expr
+  / c:create_constraint_check {
+    // => create_constraint_check & { type: 'constraint' }
+    return { ...c, type: 'constraint' }
+  }
+  / kc:constraint_name? __ n:(literal_not_null / literal_null) {
+    // => { type: 'constraint'; keyword?: string; constraint?: string; constraint_type: 'not null' | 'null'; resource: 'constraint'; }
+    return {
+      type: 'constraint',
+      keyword: kc && kc.keyword,
+      constraint: kc && kc.constraint,
+      constraint_type: n.type === 'not null' ? 'not null' : 'null',
+      resource: 'constraint',
+    }
+  }
+
 create_domain_stmt
-  = a:KW_CREATE __ k:'DOMAIN'i __ s:table_name __ as:KW_AS? __ d:data_type __ ce:collate_expr? __ de:default_expr? __ ccc: create_constraint_check? {
+  = a:KW_CREATE __ k:'DOMAIN'i __ s:table_name __ as:KW_AS? __ d:data_type __ opts:(head:domain_option tail:(__ domain_option)* { return createList(head, tail, 1) })? {
       /*
       export type create_domain_stmt_t = {
         type: 'create',
@@ -816,8 +834,7 @@ create_domain_stmt
       }
       => AstStatement<create_domain_stmt_t>
       */
-     if (ccc) ccc.type = 'constraint'
-     const definitions = [ce, de, ccc].filter(v => v)
+     const definitions = opts || []
       return {
         tableList: Array.from(tableList),
         columnList: columnListTableAlias(columnList),
