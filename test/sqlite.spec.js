@@ -483,4 +483,9 @@ describe('sqlite', () => {
     expect(getParsedSql("ALTER TABLE t RENAME a TO b")).to.equal("ALTER TABLE \"t\" RENAME \"a\" TO \"b\"")
     expect(getParsedSql("ALTER TABLE t RENAME TO u")).to.equal("ALTER TABLE \"t\" RENAME TO \"u\"")
   })
+
+  it("should support upsert", () => {
+    expect(getParsedSql("INSERT INTO t (a, b) VALUES (1, 2) ON CONFLICT (a) DO UPDATE SET b = excluded.b WHERE b > 0")).to.equal("INSERT INTO \"t\" (a, b) VALUES (1,2) ON CONFLICT (\"a\") DO UPDATE SET \"b\" = \"excluded\".\"b\" WHERE \"b\" > 0")
+    expect(getParsedSql("INSERT INTO t VALUES (1) ON CONFLICT DO NOTHING")).to.equal("INSERT INTO \"t\" VALUES (1) ON CONFLICT DO NOTHING")
+  })
 })

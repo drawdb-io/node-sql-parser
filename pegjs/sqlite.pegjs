@@ -1925,6 +1925,7 @@ replace_insert_stmt
     p:insert_partition? __ LPAREN __ c:column_list  __ RPAREN __
     v:insert_value_clause __
     odp:on_duplicate_update_stmt? __
+    oc:on_conflict? __
     r:returning_stmt? {
       if (t) {
         tableList.add(`insert::${t.db}::${t.table}`)
@@ -1951,6 +1952,7 @@ replace_insert_stmt
           values: v,
           partition: p,
           on_duplicate_update: odp,
+          conflict: oc,
           returning: r,
         }
       };
@@ -1964,6 +1966,7 @@ insert_no_columns_stmt
     p:insert_partition? __
     v:insert_value_clause __
     odp: on_duplicate_update_stmt? __
+    oc:on_conflict? __
     r:returning_stmt? {
       if (t) {
         tableList.add(`insert::${t.db}::${t.table}`)
@@ -1982,6 +1985,7 @@ insert_no_columns_stmt
           partition: p,
           prefix,
           on_duplicate_update: odp,
+          conflict: oc,
           returning: r,
         }
       };
@@ -2013,6 +2017,46 @@ insert_into_set
         }
       };
     }
+
+conflict_target
+  = LPAREN __ c:column_ref_list __ RPAREN {
+    return {
+      type: 'column',
+      expr: c,
+      parentheses: true,
+    }
+  }
+
+conflict_action
+  = 'DO'i __ 'NOTHING'i {
+    return {
+      keyword: 'do',
+      expr: {
+        type: 'origin',
+        value: 'nothing'
+      }
+    }
+  }
+  / 'DO'i __ KW_UPDATE __ KW_SET __ s:set_list __ w:where_clause? {
+    return {
+      keyword: 'do',
+      expr: {
+        type: 'update',
+        set: s,
+        where: w,
+      }
+    }
+  }
+
+on_conflict
+  = KW_ON __ 'CONFLICT'i __ ct:conflict_target? __ ca:conflict_action {
+    return {
+      type: 'conflict',
+      keyword: 'on',
+      target: ct,
+      action: ca,
+    }
+  }
 
 on_duplicate_update_stmt
   = KW_ON __ 'DUPLICATE'i __ KW_KEY __ KW_UPDATE __ s:set_list {
