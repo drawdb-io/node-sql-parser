@@ -383,7 +383,7 @@ trigger_for_row
   }
 
 trigger_when
-  = KW_WHEN __ condition:expr {
+  = KW_WHEN __ condition:or_and_where_expr {
     return condition
   }
 

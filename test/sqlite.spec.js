@@ -543,4 +543,8 @@ describe('sqlite', () => {
   it("should support a trigger without semicolon at the end of input", () => {
     expect(getParsedSql("CREATE TRIGGER t AFTER INSERT ON a BEGIN SELECT 1; END\n")).to.equal("CREATE TRIGGER \"t\" AFTER INSERT ON \"a\" BEGIN SELECT 1 ; END")
   })
+
+  it("should support and/or in trigger when conditions", () => {
+    expect(getParsedSql("CREATE TRIGGER tw AFTER INSERT ON a FOR EACH ROW WHEN new.x IS NOT NULL AND new.x > 0 BEGIN SELECT 1; END")).to.equal("CREATE TRIGGER \"tw\" AFTER INSERT ON \"a\" FOR EACH ROW WHEN \"new\".\"x\" IS NOT NULL AND \"new\".\"x\" > 0 BEGIN SELECT 1 ; END")
+  })
 })
