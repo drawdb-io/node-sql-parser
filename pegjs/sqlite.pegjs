@@ -376,10 +376,7 @@ trigger_for_row
 
 trigger_when
   = KW_WHEN __ condition:expr {
-    return {
-      type: 'when',
-      cond: condition,
-    }
+    return condition
   }
 
 create_db_stmt
@@ -2570,7 +2567,16 @@ star_expr
   = "*" { return { type: 'star', value: '*' }; }
 
 func_call
-  = name:scalar_func __ LPAREN __ l:expr_list? __ RPAREN __ bc:over_partition? {
+  = 'RAISE'i __ LPAREN __ a:('IGNORE'i / ('ROLLBACK'i / 'ABORT'i / 'FAIL'i) __ COMMA __ literal_string) __ RPAREN {
+      const value = typeof a === 'string' ? [{ type: 'origin', value: a }] : [{ type: 'origin', value: a[0] }, a[4]]
+      return {
+        type: 'function',
+        name: { name: [{ type: 'origin', value: 'raise' }] },
+        args: { type: 'expr_list', value },
+        ...getLocationObject(),
+      };
+    }
+  / name:scalar_func __ LPAREN __ l:expr_list? __ RPAREN __ bc:over_partition? {
       return {
         type: 'function',
         name: { name: [{ type: 'default', value: name }] },

@@ -127,7 +127,7 @@ describe('sqlite', () => {
     BEGIN
       UPDATE orders SET address = new.address WHERE customer_name = old.name;
     END;`
-    expect(getParsedSql(sql)).to.be.equal('CREATE TRIGGER "update_customer_address" UPDATE OF "address" ON "customers" BEGIN UPDATE "orders" SET "address" = "new"."address" WHERE "customer_name" = "old"."name" END')
+    expect(getParsedSql(sql)).to.be.equal('CREATE TRIGGER "update_customer_address" UPDATE OF "address" ON "customers" BEGIN UPDATE "orders" SET "address" = "new"."address" WHERE "customer_name" = "old"."name" ; END')
   })
 
   it('should support union', () => {
@@ -438,7 +438,7 @@ describe('sqlite', () => {
     expect(getParsedSql("COMMIT TRANSACTION")).to.equal("COMMIT TRANSACTION")
     expect(getParsedSql("END TRANSACTION;")).to.equal("END TRANSACTION ;")
     expect(getParsedSql("ROLLBACK")).to.equal("ROLLBACK")
-    expect(getParsedSql("CREATE TRIGGER tr AFTER INSERT ON co BEGIN DELETE FROM a; END")).to.equal("CREATE TRIGGER \"tr\" AFTER INSERT ON \"co\" BEGIN DELETE FROM \"a\" END")
+    expect(getParsedSql("CREATE TRIGGER tr AFTER INSERT ON co BEGIN DELETE FROM a; END")).to.equal("CREATE TRIGGER \"tr\" AFTER INSERT ON \"co\" BEGIN DELETE FROM \"a\" ; END")
   })
 
   it("should support pragma statements", () => {
@@ -507,5 +507,9 @@ describe('sqlite', () => {
   it("should not treat backslash as an escape in string literals", () => {
     expect(getParsedSql("CREATE TABLE paths (p TEXT DEFAULT 'C:\\', q TEXT CHECK (q NOT LIKE '%\\_%' ESCAPE '\\'))")).to.equal("CREATE TABLE \"paths\" (\"p\" TEXT DEFAULT 'C:\\', \"q\" TEXT CHECK (\"q\" NOT LIKE '%\\_%' ESCAPE '\\'))")
     expect(getParsedSql("INSERT INTO t VALUES('it''s', 'a\\nb')")).to.equal("INSERT INTO \"t\" VALUES ('it''s','a\\nb')")
+  })
+
+  it("should support trigger when conditions and raise", () => {
+    expect(getParsedSql("CREATE TEMP TRIGGER t2 BEFORE UPDATE OF a, b ON t FOR EACH ROW WHEN NEW.a IS NULL BEGIN SELECT RAISE(ABORT, 'no'); SELECT raise(ignore); END")).to.equal("CREATE TEMP TRIGGER \"t2\" BEFORE UPDATE OF \"a\", \"b\" ON \"t\" FOR EACH ROW WHEN \"NEW\".\"a\" IS NULL BEGIN SELECT RAISE(ABORT, 'no') ; SELECT RAISE(IGNORE) ; END")
   })
 })

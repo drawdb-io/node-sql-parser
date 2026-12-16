@@ -140,6 +140,7 @@ function createTriggerToSQL(stmt) {
       break
     case 'multiple':
       sql.push(multipleToSQL(triggerBody.expr.ast))
+      if (getParserOpt().database.toLowerCase() === 'sqlite') sql.push(';')
       break
   }
   sql.push(toUpper(triggerBody.suffix))
