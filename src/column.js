@@ -127,7 +127,7 @@ function keyToSQL(key, options) {
 function columnOption(definition) {
   const columnOpt = []
   const {
-    nullable, character_set: characterSet, check, comment, constraint, collate, storage, using,
+    nullable, character_set: characterSet, check, comment, compression, constraint, collate, storage, using,
     default_val: defaultOpt, deferrable, generated,
     auto_increment: autoIncrement,
     unique: uniqueKey,
@@ -168,6 +168,7 @@ function columnOption(definition) {
   if (database.toLowerCase() !== 'sqlite') columnOpt.push(exprToSQL(collate))
   columnOpt.push(...commonTypeValue(columnFormat))
   columnOpt.push(...commonTypeValue(storage))
+  columnOpt.push(...commonTypeValue(compression))
   if (referenceDefinition) columnOpt.push(namedConstraintToSQL(referenceDefinition), toUpper(referenceDefinition.foreign_key))
   columnOpt.push(...columnReferenceDefinitionToSQL(referenceDefinition))
   columnOpt.push(toUpper(deferrable))

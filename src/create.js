@@ -38,6 +38,8 @@ function createDefinitionToSQL(definition) {
       return [toUpper(definition.prefix), exprToSQL(definition.value)].filter(hasVal).join(' ')
     case 'period':
       return `${toUpper(definition.keyword)} (${definition.definition.map(exprToSQL).join(', ')})`
+    case 'like':
+      return ['LIKE', tableToSQL(definition.table), ...definition.options.map(toUpper)].join(' ')
     default:
       throw new Error(`unknown resource = ${resource} type`)
   }

@@ -2906,4 +2906,9 @@ describe('Postgres', () => {
     expect(getParsedSql('DROP TABLE IF EXISTS a, b CASCADE', opt)).to.equal('DROP TABLE IF EXISTS "a", "b" CASCADE')
     expect(getParsedSql('DROP VIEW IF EXISTS v CASCADE', opt)).to.equal('DROP VIEW IF EXISTS "v" CASCADE')
   })
+
+  it('should support column compression, PostgreSQL storage modes and LIKE in table definitions', () => {
+    expect(getParsedSql('CREATE TABLE t (a int COMPRESSION lz4, b text STORAGE EXTERNAL NOT NULL)', opt)).to.equal('CREATE TABLE "t" (a INT COMPRESSION LZ4, b TEXT NOT NULL STORAGE EXTERNAL)')
+    expect(getParsedSql('CREATE TABLE t (a int, LIKE public.other INCLUDING DEFAULTS EXCLUDING INDEXES)', opt)).to.equal('CREATE TABLE "t" (a INT, LIKE "public"."other" INCLUDING DEFAULTS EXCLUDING INDEXES)')
+  })
 })

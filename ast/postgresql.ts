@@ -337,9 +337,11 @@ export type create_table_partition_of = {
 
 export type create_table_definition = create_definition[];
 
-export type create_definition = create_column_definition | create_index_definition | create_fulltext_spatial_index_definition | create_constraint_definition;
+export type create_like_definition = { resource: 'like'; table: table_name; options: string[]; };
 
-export type column_definition_opt = column_constraint | { auto_increment: 'auto_increment'; } | { unique: 'unique' | 'unique key'; } | { unique: 'key' | 'primary key'; } | { comment: keyword_comment; } | { generated_by_default: { type: 'origin', value: string, sequence_options?: identity_sequence_options } } | { generated_always: { type: 'origin', value: string, sequence_options?: identity_sequence_options } } | { generated: { type: 'generated'; expr: expr; value: 'generated always as'; storage_type?: 'stored'; } } | { collate: collate_expr; } | { column_format: column_format; } | { storage: storage } | { reference_definition: reference_definition; } | { check: check_constraint_definition; } | { deferrable: constraint_deferrable; } | { character_set: { type: 'CHARACTER SET'; symbol: '=' | null; value: ident_without_kw_type; } };
+export type create_definition = create_like_definition | create_column_definition | create_index_definition | create_fulltext_spatial_index_definition | create_constraint_definition;
+
+export type column_definition_opt = column_constraint | { auto_increment: 'auto_increment'; } | { unique: 'unique' | 'unique key'; } | { unique: 'key' | 'primary key'; } | { comment: keyword_comment; } | { generated_by_default: { type: 'origin', value: string, sequence_options?: identity_sequence_options } } | { generated_always: { type: 'origin', value: string, sequence_options?: identity_sequence_options } } | { generated: { type: 'generated'; expr: expr; value: 'generated always as'; storage_type?: 'stored'; } } | { collate: collate_expr; } | { column_format: column_format; } | { storage: storage } | { compression: { type: 'compression'; value: string } } | { reference_definition: reference_definition; } | { check: check_constraint_definition; } | { deferrable: constraint_deferrable; } | { character_set: { type: 'CHARACTER SET'; symbol: '=' | null; value: ident_without_kw_type; } };
 
 
 
@@ -382,7 +384,7 @@ export type collate_expr = { type: 'collate'; keyword: 'collate'; collate: { sym
 
 export type column_format = { type: 'column_format'; value: 'fixed' | 'dynamic' | 'default'; };
 
-export type storage = { type: 'storage'; value: 'disk' | 'memory' };
+export type storage = { type: 'storage'; value: 'disk' | 'memory' | 'plain' | 'external' | 'extended' | 'main' | 'default' };
 
 export type default_arg_expr = { type: 'default'; keyword: string, value: expr; };
 

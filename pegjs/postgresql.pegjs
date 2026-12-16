@@ -1370,8 +1370,15 @@ create_table_definition
       return createList(head, tail);
     }
 
+create_like_definition
+  = KW_LIKE __ t:table_name __ o:(__ k:('INCLUDING'i / 'EXCLUDING'i) __ v:ident_name { return `${k} ${v}`.toLowerCase() })* {
+    // => { resource: 'like'; table: table_name; options: string[]; }
+    return { resource: 'like', table: t, options: o }
+  }
+
 create_definition
-  = create_column_definition
+  = create_like_definition
+  / create_column_definition
   / create_index_definition
   / create_fulltext_spatial_index_definition
   / create_constraint_definition
@@ -1425,6 +1432,10 @@ column_definition_opt
   / s:storage {
     // => { storage: storage }
     return { storage: s }
+  }
+  / 'COMPRESSION'i __ v:ident_name {
+    // => { compression: { type: 'compression'; value: string } }
+    return { compression: { type: 'compression', value: v } }
   }
   / re:reference_definition {
     // => { reference_definition: reference_definition; }
@@ -1546,8 +1557,8 @@ column_format
     }
   }
 storage
-  = k:'STORAGE'i __ s:('DISK'i / 'MEMORY'i) {
-    // => { type: 'storage'; value: 'disk' | 'memory' }
+  = k:'STORAGE'i __ s:('DISK'i / 'MEMORY'i / 'PLAIN'i / 'EXTERNAL'i / 'EXTENDED'i / 'MAIN'i / 'DEFAULT'i) !ident_part {
+    // => { type: 'storage'; value: 'disk' | 'memory' | 'plain' | 'external' | 'extended' | 'main' | 'default' }
     return {
       type: 'storage',
       value: s.toLowerCase()
