@@ -478,4 +478,9 @@ describe('sqlite', () => {
     expect(getParsedSql("DROP TRIGGER IF EXISTS tr")).to.equal("DROP TRIGGER IF EXISTS \"tr\"")
     expect(getParsedSql("drop trigger main.tr")).to.equal("DROP TRIGGER \"main\".\"tr\"")
   })
+
+  it("should support rename column without the column keyword", () => {
+    expect(getParsedSql("ALTER TABLE t RENAME a TO b")).to.equal("ALTER TABLE \"t\" RENAME \"a\" TO \"b\"")
+    expect(getParsedSql("ALTER TABLE t RENAME TO u")).to.equal("ALTER TABLE \"t\" RENAME TO \"u\"")
+  })
 })

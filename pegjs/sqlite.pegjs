@@ -992,6 +992,18 @@ ALTER_RENAME_COLUMN
       column: tn
     }
   }
+  / KW_RENAME __ c:column_ref __
+  kw:KW_TO __
+  tn:column_ref {
+    return {
+      action: 'rename',
+      type: 'alter',
+      resource: 'column',
+      old_column: c,
+      prefix: kw[0].toLowerCase(),
+      column: tn
+    }
+  }
 
 ALTER_RENAME_TABLE
   = KW_RENAME __
