@@ -815,7 +815,7 @@ column_definition_opt
   / ck:check_constraint_definition {
     return { check: ck }
   }
-  / t:create_option_character_set_kw __ s:KW_ASSIGIN_EQUAL? __ v:ident_without_kw_type {
+  / t:(create_option_character_set_kw / 'CHARSET'i !ident_start { return 'CHARSET' }) __ s:KW_ASSIGIN_EQUAL? __ v:ident_without_kw_type {
     return { character_set: { type: t, value: v, symbol: s }}
   }
   / g:generated {
@@ -4092,7 +4092,11 @@ mem_chain
   }
 
 data_type_core
-  = character_string_type
+  = national_character_type
+  / t:character_string_type b:(__ 'BINARY'i !ident_start)? {
+    if (b) t.suffix = [...(t.suffix || []), 'BINARY']
+    return t
+  }
   / numeric_type
   / datetime_type
   / json_type
@@ -4106,6 +4110,16 @@ data_type_core
   / generic_data_type
 
 @import 'common/datatype/generic.pegjs'
+
+national_character_type
+  = t:('NATIONAL'i __ k:(KW_VARCHAR / KW_CHAR __ 'VARYING'i { return 'CHAR VARYING' } / KW_CHARACTER __ 'VARYING'i { return 'CHARACTER VARYING' } / KW_CHAR / KW_CHARACTER) { return `NATIONAL ${k}` } / 'NCHAR'i __ k:(KW_VARCHAR / 'VARYING'i) { return `NCHAR ${k.toUpperCase()}` } / 'NVARCHAR'i { return 'NVARCHAR' } / 'NCHAR'i { return 'NCHAR' }) !ident_part num:(__ LPAREN __ [0-9]+ __ RPAREN)? {
+    const result = { dataType: t }
+    if (num) {
+      result.length = parseInt(num[3].join(''), 10)
+      result.parentheses = true
+    }
+    return result
+  }
 
 @import 'common/keyword/signedness.pegjs'
 @import 'common/datatype/size.pegjs'

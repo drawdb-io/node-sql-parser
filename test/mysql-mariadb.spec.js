@@ -1401,8 +1401,8 @@ describe('mysql', () => {
 
     it('should have spaces between keywords', () => {
       const sql = 'CREATE TABLE `foo` (`id` int UNIQUEKEYONUPDATECASCADE)'
-      expect(parser.astify.bind(parser, sql)).to.throw('Expected "#", ")", ",", "--", "/*", "AS", "AUTO_INCREMENT", "CHARACTER", "CHECK", "COLLATE", "COLUMN_FORMAT", "COMMENT", "CONSTRAINT", "DEFAULT", "GENERATED", "KEY", "NOT NULL", "NULL", "PRIMARY", "REFERENCES", "STORAGE", "UNIQUE", or [ \\t\\n\\r] but "O" found.')
-      expect(parser.astify.bind(parser, sql, mariadb)).to.throw('Expected "#", ")", ",", "--", "/*", "AUTO_INCREMENT", "CHARACTER", "CHECK", "COLLATE", "COLUMN_FORMAT", "COMMENT", "CONSTRAINT", "DEFAULT", "KEY", "NOT NULL", "NULL", "PRIMARY", "REFERENCES", "STORAGE", "UNIQUE", or [ \\t\\n\\r] but "O" found.')
+      expect(parser.astify.bind(parser, sql)).to.throw('Expected "#", ")", ",", "--", "/*", "AS", "AUTO_INCREMENT", "CHARACTER", "CHARSET", "CHECK", "COLLATE", "COLUMN_FORMAT", "COMMENT", "CONSTRAINT", "DEFAULT", "GENERATED", "KEY", "NOT NULL", "NULL", "PRIMARY", "REFERENCES", "STORAGE", "UNIQUE", or [ \\t\\n\\r] but "O" found.')
+      expect(parser.astify.bind(parser, sql, mariadb)).to.throw('Expected "#", ")", ",", "--", "/*", "AUTO_INCREMENT", "CHARACTER", "CHARSET", "CHECK", "COLLATE", "COLUMN_FORMAT", "COMMENT", "CONSTRAINT", "DEFAULT", "KEY", "NOT NULL", "NULL", "PRIMARY", "REFERENCES", "STORAGE", "UNIQUE", or [ \\t\\n\\r] but "O" found.')
     })
 
     describe('column clause', () => {
@@ -1583,6 +1583,20 @@ describe('mysql', () => {
       ;[undefined, mariadb].forEach(opt => {
         expect(getParsedSql("INSERT INTO `users` VALUES (1,'a',DEFAULT,NULL)", opt)).to.equal("INSERT INTO `users` VALUES (1,'a',DEFAULT,NULL)")
         expect(getParsedSql('INSERT INTO t (a, b) VALUE (DEFAULT, 2), (3, DEFAULT)', opt)).to.equal('INSERT INTO `t` (a, b) VALUES (DEFAULT,2), (3,DEFAULT)')
+      })
+    })
+  })
+
+  describe('character types', () => {
+    it('should support national character types', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql('CREATE TABLE n (a nvarchar(40), b national varchar(10), c nchar(2), d national char(3), e nchar varchar(3), f national character varying(4), g nchar)', opt)).to.equal('CREATE TABLE `n` (`a` NVARCHAR(40), `b` NATIONAL VARCHAR(10), `c` NCHAR(2), `d` NATIONAL CHAR(3), `e` NCHAR VARCHAR(3), `f` NATIONAL CHARACTER VARYING(4), `g` NCHAR)')
+      })
+    })
+
+    it('should support the BINARY attribute and CHARSET on character columns', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql("CREATE TABLE n (e char(2) binary not null, f varchar(3) charset utf8 default 'x', h char binary)", opt)).to.equal("CREATE TABLE `n` (`e` CHAR(2) BINARY NOT NULL, `f` VARCHAR(3) DEFAULT 'x' CHARSET utf8, `h` CHAR BINARY)")
       })
     })
   })
