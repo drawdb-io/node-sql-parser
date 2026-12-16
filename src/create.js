@@ -419,8 +419,15 @@ function createUserToSQL(stmt) {
   sql.push(literalToSQL(lockOption), commentToSQL(comment), literalToSQL(attribute))
   return sql.filter(hasVal).join(' ')
 }
+function createRoutineToSQL(stmt) {
+  const { keyword, name, or_alter: orAlter, routine_body: routineBody, type } = stmt
+  const routineName = [identifierToSql(name.schema), identifierToSql(name.name)].filter(hasVal).join('.')
+  return [toUpper(type), toUpper(orAlter), toUpper(keyword), routineName, routineBody].filter(hasVal).join(' ')
+}
+
 function createToSQL(stmt) {
   const { keyword } = stmt
+  if (typeof stmt.routine_body === 'string') return createRoutineToSQL(stmt)
   let sql = ''
   switch (keyword.toLowerCase()) {
     case 'aggregate':

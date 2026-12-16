@@ -791,4 +791,19 @@ describe('transactsql', () => {
     expect(getParsedSql('DROP SCHEMA IF EXISTS [x]')).to.equal('DROP SCHEMA IF EXISTS [x]')
     expect(getParsedSql('DROP SEQUENCE dbo.s')).to.equal('DROP SEQUENCE [dbo].[s]')
   })
+
+  it('should keep procedure, function and trigger bodies as one statement', () => {
+    let sql = 'CREATE OR ALTER PROCEDURE dbo.GetEmp @Id int AS BEGIN SET NOCOUNT ON; SELECT * FROM dbo.Emp WHERE Id = @Id; END'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.type).to.equal('create')
+    expect(ast.keyword).to.equal('procedure')
+    expect(ast.name).to.eql({ schema: 'dbo', name: 'GetEmp' })
+    expect(getParsedSql(sql)).to.equal('CREATE OR ALTER PROCEDURE [dbo].[GetEmp] @Id int AS BEGIN SET NOCOUNT ON; SELECT * FROM dbo.Emp WHERE Id = @Id; END')
+    sql = 'CREATE FUNCTION dbo.f (@a int) RETURNS int AS BEGIN RETURN @a + 1 END\nGO\nCREATE TABLE t (a int)'
+    const goAst = parser.astify(sql, tsqlOpt)
+    expect(goAst.ast.keyword).to.equal('function')
+    expect(goAst.go_next.ast.keyword).to.equal('table')
+    expect(getParsedSql(sql)).to.equal('CREATE FUNCTION [dbo].[f] (@a int) RETURNS int AS BEGIN RETURN @a + 1 END GO CREATE TABLE [t] ([a] INT)')
+    expect(getParsedSql('CREATE TRIGGER trg ON dbo.Emp AFTER INSERT AS SET NOCOUNT ON')).to.equal('CREATE TRIGGER [trg] ON dbo.Emp AFTER INSERT AS SET NOCOUNT ON')
+  })
 })

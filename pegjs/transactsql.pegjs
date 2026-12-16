@@ -154,7 +154,8 @@ cmd_stmt
   / block_stmt
 
 create_stmt
-  = create_table_stmt
+  = create_routine_stmt
+  / create_table_stmt
   / create_sequence
   / create_type_stmt
   / create_view_stmt
@@ -275,6 +276,27 @@ create_index_stmt
           on: op,
           filestream_on: fo && { value: fo[2] },
         }
+    }
+  }
+
+batch_text
+  = t:$(!([\r\n] [ \t]* KW_GO [ \t]* ([\r\n] / ';' / !.)) .)* {
+    return t.trim()
+  }
+
+create_routine_stmt
+  = a:KW_CREATE __ oa:(KW_OR __ KW_ALTER)? __ k:('PROCEDURE'i / 'PROC'i / 'FUNCTION'i / 'TRIGGER'i) !ident_part __ n:table_name b:batch_text {
+    const keyword = k.toLowerCase() === 'proc' ? 'procedure' : k.toLowerCase()
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: a[0].toLowerCase(),
+        keyword,
+        or_alter: oa && 'or alter',
+        name: { schema: n.db, name: n.table },
+        routine_body: b,
+      }
     }
   }
 
