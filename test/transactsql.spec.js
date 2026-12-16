@@ -820,4 +820,9 @@ describe('transactsql', () => {
     expect(getParsedSql("PRINT 'a;b'; SELECT 1")).to.equal("PRINT 'a;b' ; SELECT 1")
     expect(parser.astify('UPDATE t SET a = 1', tsqlOpt).type).to.equal('update')
   })
+
+  it('should only fall back to procedural assignments after an explicit separator', () => {
+    expect(() => parser.astify('CREATE TABLE t (id int NOT NULL) ON ps_date garbage', tsqlOpt)).to.throw()
+    expect(parser.astify('CREATE TABLE a (id int)\nCREATE TABLE b (id int)', tsqlOpt).map(stmt => stmt.keyword)).to.eql(['table', 'table'])
+  })
 })

@@ -168,16 +168,19 @@ alter_stmt
   / alter_view_stmt
 
 crud_stmt
+  = strict_stmt
+  / proc_stmts
+
+strict_stmt
   = union_stmt
   / update_stmt
   / replace_insert_stmt
   / insert_no_columns_stmt
   / delete_stmt
   / cmd_stmt
-  / proc_stmts
 
 multiple_stmt
-  = head:crud_stmt tail:(__ SEMICOLON? __ crud_stmt)* {
+  = head:crud_stmt tail:(__ SEMICOLON __ crud_stmt / __ '' __ strict_stmt)* {
       const headAst = head && head.ast || head
       const cur = tail && tail.length && tail[0].length >= 4 ? [headAst] : headAst;
       for (let i = 0; i < tail.length; i++) {
@@ -397,7 +400,7 @@ utility_stmt
   }
 
 block_body
-  = head:(!KW_END s:crud_stmt { return s }) tail:(__ SEMICOLON? __ !KW_END s:crud_stmt { return s })* __ SEMICOLON? {
+  = head:(!KW_END s:crud_stmt { return s }) tail:(__ SEMICOLON __ !KW_END s:crud_stmt { return s } / __ !KW_END s:strict_stmt { return s })* __ SEMICOLON? {
     return [head, ...tail].map(item => (item && item.ast) || item)
   }
 
