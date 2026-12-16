@@ -2254,9 +2254,46 @@ alias_ident
       return name;
     }
 
-// quoted_ident_type, quoted_ident, double_quoted_ident, single_quoted_ident, backticks_quoted_ident
-// are imported from common/identifier/quoted.pegjs
-@import 'common/identifier/quoted.pegjs'
+quoted_ident_type
+  = double_quoted_ident / single_quoted_ident / backticks_quoted_ident / bracket_quoted_ident
+
+quoted_ident
+  = v:(double_quoted_ident / single_quoted_ident / backticks_quoted_ident / bracket_quoted_ident) {
+    return v.value
+  }
+
+double_quoted_ident
+  = '"' chars:[^"]+ '"' {
+    return {
+      type: 'double_quote_string',
+      value: chars.join('')
+    }
+  }
+
+single_quoted_ident
+  = "'" chars:[^']+ "'" {
+    return {
+      type: 'single_quote_string',
+      value: chars.join('')
+    }
+  }
+
+backticks_quoted_ident
+  = "`" chars:[^`]+ "`" {
+    return {
+      type: 'backticks_quote_string',
+      value: chars.join('')
+    }
+  }
+
+
+bracket_quoted_ident
+  = "[" chars:[^\]]+ "]" {
+    return {
+      type: 'double_quote_string',
+      value: chars.join('')
+    }
+  }
 
 // column_without_kw, column, column_name, ident_name, param
 // are imported from common/identifier/column.pegjs

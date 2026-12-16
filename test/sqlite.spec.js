@@ -448,4 +448,9 @@ describe('sqlite', () => {
     expect(getParsedSql("PRAGMA cache_size=-2000")).to.equal("PRAGMA cache_size = -2000")
     expect(getParsedSql("pragma integrity_check")).to.equal("PRAGMA integrity_check")
   })
+
+  it("should support bracket and backtick quoted identifiers", () => {
+    expect(getParsedSql("CREATE TABLE [b] ([id] INTEGER PRIMARY KEY, `x` TEXT, [b col] INT REFERENCES [o]([id]))")).to.equal("CREATE TABLE \"b\" (\"id\" INTEGER PRIMARY KEY, \"x\" TEXT, \"b col\" INT REFERENCES \"o\" (\"id\"))")
+    expect(getParsedSql("select [a b], t.[c] from [main].[t]")).to.equal("SELECT \"a b\", \"t\".\"c\" FROM \"main\".\"t\"")
+  })
 })
