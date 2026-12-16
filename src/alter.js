@@ -1,5 +1,5 @@
 import { columnDefinitionToSQL, columnRefToSQL, columnsToSQL } from './column'
-import { createDefinitionToSQL } from './create'
+import { createDefinitionToSQL, forValuesToSQL } from './create'
 import { indexTypeAndOptionToSQL } from './index-definition'
 import { tablesToSQL, tableToSQL, tableWithOptionToSQL } from './tables'
 import { exprToSQL } from './expr'
@@ -70,6 +70,10 @@ function alterExprToSQL(expr) {
       break
     case 'key':
       name = identifierToSql(expr[resource])
+      break
+    case 'partition_table':
+      name = tableToSQL(expr.table)
+      if (expr.for_values) dataType = [forValuesToSQL(expr.for_values)]
       break
     default:
       name = [symbol, expr[resource]].filter(val => val !== null).join(' ')

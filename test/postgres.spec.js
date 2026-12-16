@@ -2789,4 +2789,14 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE TABLE t (owner text DEFAULT current_user, s text DEFAULT session_user)', opt)).to.equal('CREATE TABLE "t" (owner TEXT DEFAULT CURRENT_USER, s TEXT DEFAULT SESSION_USER)')
     expect(getParsedSql('CREATE POLICY p2 ON t FOR INSERT WITH CHECK (owner = current_user)', opt)).to.equal('CREATE POLICY "p2" ON "t" FOR INSERT WITH CHECK (owner = CURRENT_USER)')
   })
+
+  it('should support partition bounds, default partitions and ATTACH/DETACH PARTITION', () => {
+    expect(getParsedSql('CREATE TABLE p1 PARTITION OF p FOR VALUES FROM (1) TO (10)', opt)).to.equal('CREATE TABLE "p1" PARTITION OF "p" FOR VALUES FROM (1) TO (10)')
+    expect(getParsedSql('CREATE TABLE p2 PARTITION OF p FOR VALUES FROM (MINVALUE, 1) TO (1, MAXVALUE)', opt)).to.equal('CREATE TABLE "p2" PARTITION OF "p" FOR VALUES FROM (MINVALUE, 1) TO (1, MAXVALUE)')
+    expect(getParsedSql('CREATE TABLE p3 PARTITION OF p DEFAULT', opt)).to.equal('CREATE TABLE "p3" PARTITION OF "p" DEFAULT')
+    expect(getParsedSql('CREATE TABLE p4 PARTITION OF public.p (CONSTRAINT p4_pk PRIMARY KEY (id)) FOR VALUES IN (1, 2) PARTITION BY RANGE (x)', opt)).to.equal('CREATE TABLE "p4" PARTITION OF "public"."p" (CONSTRAINT "p4_pk" PRIMARY KEY (id)) FOR VALUES IN (1,2) PARTITION BY RANGE(x)')
+    expect(getParsedSql('ALTER TABLE ONLY p ATTACH PARTITION public.p1 FOR VALUES FROM (1) TO (10)', opt)).to.equal('ALTER TABLE ONLY "p" ATTACH PARTITION "public"."p1" FOR VALUES FROM (1) TO (10)')
+    expect(getParsedSql('ALTER TABLE p ATTACH PARTITION p3 DEFAULT', opt)).to.equal('ALTER TABLE "p" ATTACH PARTITION "p3" DEFAULT')
+    expect(getParsedSql('ALTER TABLE p DETACH PARTITION p1 CONCURRENTLY', opt)).to.equal('ALTER TABLE "p" DETACH PARTITION "p1" CONCURRENTLY')
+  })
 })

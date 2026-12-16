@@ -48,7 +48,7 @@ function forValueItemToSQL(stmt) {
   const result = []
   switch (keyword) {
     case 'from':
-      result.push('FROM', `(${literalToSQL(stmt.from)})`, 'TO', `(${literalToSQL(stmt.to)})`)
+      result.push('FROM', `(${[].concat(exprToSQL(stmt.from)).join(', ')})`, 'TO', `(${[].concat(exprToSQL(stmt.to)).join(', ')})`)
       break
     case 'in':
       result.push('IN', `(${exprToSQL(stmt.in)})`)
@@ -60,10 +60,17 @@ function forValueItemToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 
+function forValuesToSQL(forValues) {
+  return [toUpper(forValues.keyword), forValues.expr && forValueItemToSQL(forValues.expr)].filter(hasVal).join(' ')
+}
+
 function createTablePartitionOfToSQL(stmt) {
-  const { keyword, table, for_values: forValues, tablespace } = stmt
-  const result = [toUpper(keyword), tableToSQL(table), toUpper(forValues.keyword), forValueItemToSQL(forValues.expr)]
+  const { keyword, table, for_values: forValues, tablespace, create_definitions: createDefinition, table_options: tableOptions } = stmt
+  const result = [toUpper(keyword), tableToSQL(table)]
+  if (createDefinition) result.push(`(${createDefinition.map(createDefinitionToSQL).join(', ')})`)
+  result.push(forValuesToSQL(forValues))
   if (tablespace) result.push('TABLESPACE', literalToSQL(tablespace))
+  if (tableOptions) result.push(tableOptions.map(tableOptionToSQL).join(' '))
   return result.filter(hasVal).join(' ')
 }
 
@@ -520,4 +527,5 @@ function createToSQL(stmt) {
 export {
   createToSQL,
   createDefinitionToSQL,
+  forValuesToSQL,
 }

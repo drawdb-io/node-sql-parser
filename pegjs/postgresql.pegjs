@@ -1222,13 +1222,28 @@ create_like_table
       return e;
   }
 
+partition_bound
+  = v:('MINVALUE'i / 'MAXVALUE'i) !ident_part {
+    // => { type: 'origin'; value: string; }
+    return { type: 'origin', value: v }
+  }
+  / literal
+  / expr
+
+partition_bound_list
+  = head:partition_bound tail:(__ COMMA __ partition_bound)* {
+    // => literal | expr_list
+    if (!tail.length) return head
+    return { type: 'expr_list', value: createList(head, tail) }
+  }
+
 for_values_item
-  = KW_FROM __ LPAREN __ f:literal_string __ RPAREN __ KW_TO __ LPAREN __ t:literal_string __ RPAREN {
+  = KW_FROM __ LPAREN __ f:partition_bound_list __ RPAREN __ KW_TO __ LPAREN __ t:partition_bound_list __ RPAREN {
     /* => {
       type: 'for_values_item';
       keyword: 'from';
-      from: literal_string;
-      to: literal_string;
+      from: partition_bound_list;
+      to: partition_bound_list;
     } */
     return {
       type: 'for_values_item',
@@ -1265,7 +1280,17 @@ for_values_item
   }
 
 for_values
-  = 'FOR'i __ KW_VALUES __ fvi:for_values_item {
+  = KW_DEFAULT {
+    /* => {
+      type: 'for_values';
+      keyword: 'default';
+    } */
+    return {
+      type: 'for_values',
+      keyword: 'default',
+    }
+  }
+  / 'FOR'i __ KW_VALUES __ fvi:for_values_item {
     /* => {
       type: 'for_values';
       keyword: 'for values';
@@ -1278,20 +1303,22 @@ for_values
     }
   }
 create_table_partition_of
-  = KW_PARTITION __ 'OF'i __ t:table_name __ fv:for_values __ ts:(KW_TABLESPACE __ ident_without_kw_type)? {
+  = KW_PARTITION __ 'OF'i __ t:table_name __ c:create_table_definition? __ fv:for_values __ to:table_options? {
     /* => {
       type: 'partition_of';
       keyword: 'partition of';
       table: table_name;
+      create_definitions?: create_table_definition;
       for_values: for_values;
-      tablespace: ident_without_kw_type | undefined;
+      table_options?: table_options;
     } */
     return {
       type: 'partition_of',
       keyword: 'partition of',
       table: t,
+      ...(c ? { create_definitions: c } : {}),
       for_values: fv,
-      tablespace: ts && ts[2]
+      ...(to ? { table_options: to } : {}),
     }
   }
 
@@ -1954,6 +1981,8 @@ alter_action
   / ALTER_COLUMN_ADD_IDENTITY
   / ALTER_REPLICA_IDENTITY
   / ALTER_ROW_LEVEL_SECURITY
+  / ALTER_ATTACH_PARTITION
+  / ALTER_DETACH_PARTITION
 
 ALTER_ADD_COLUMN
   = KW_ADD __
@@ -2296,6 +2325,48 @@ ALTER_COLUMN_NOT_NULL
         keyword: kc,
         resource: 'column',
         nullable: n,
+        type: 'alter',
+      }
+  }
+
+ALTER_ATTACH_PARTITION
+  = 'ATTACH'i __ KW_PARTITION __ t:table_name __ fv:for_values {
+    /* => {
+        action: 'attach';
+        keyword: 'partition';
+        resource: 'partition_table';
+        table: table_name;
+        for_values: for_values;
+        type: 'alter';
+      }
+      */
+      return {
+        action: 'attach',
+        keyword: 'partition',
+        resource: 'partition_table',
+        table: t,
+        for_values: fv,
+        type: 'alter',
+      }
+  }
+
+ALTER_DETACH_PARTITION
+  = 'DETACH'i __ KW_PARTITION __ t:table_name __ o:('CONCURRENTLY'i / 'FINALIZE'i)? {
+    /* => {
+        action: 'detach';
+        keyword: 'partition';
+        resource: 'partition_table';
+        table: table_name;
+        suffix?: { keyword: string; };
+        type: 'alter';
+      }
+      */
+      return {
+        action: 'detach',
+        keyword: 'partition',
+        resource: 'partition_table',
+        table: t,
+        ...(o ? { suffix: { keyword: o.toLowerCase() } } : {}),
         type: 'alter',
       }
   }

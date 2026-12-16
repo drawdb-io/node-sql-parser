@@ -278,6 +278,10 @@ export type create_like_table_simple = { type: 'like'; table: table_ref_list; };
 
 export type create_like_table = create_like_table_simple | create_like_table_simple & { parentheses?: boolean; };
 
+export type partition_bound = { type: 'origin'; value: string; } | literal | expr;
+
+export type partition_bound_list = literal | expr_list;
+
 
 
 
@@ -287,8 +291,8 @@ export type create_like_table = create_like_table_simple | create_like_table_sim
 export type for_values_item = {
       type: 'for_values_item';
       keyword: 'from';
-      from: literal_string;
-      to: literal_string;
+      from: partition_bound_list;
+      to: partition_bound_list;
     } | {
       type: 'for_values_item';
       keyword: 'in';
@@ -302,7 +306,12 @@ export type for_values_item = {
 
 
 
+
+
 export type for_values = {
+      type: 'for_values';
+      keyword: 'default';
+    } | {
       type: 'for_values';
       keyword: 'for values';
       expr: for_values_item;
@@ -314,8 +323,9 @@ export type create_table_partition_of = {
       type: 'partition_of';
       keyword: 'partition of';
       table: table_name;
+      create_definitions?: create_table_definition;
       for_values: for_values;
-      tablespace: ident_without_kw_type | undefined;
+      table_options?: table_options;
     };
 
 export type create_table_definition = create_definition[];
@@ -486,7 +496,7 @@ export type alter_table_stmt = AstStatement<alter_table_stmt_node>;
 
 export type alter_action_list = alter_action[];
 
-export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_VALIDATE_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_COLUMN_ADD_IDENTITY | ALTER_REPLICA_IDENTITY | ALTER_ROW_LEVEL_SECURITY;
+export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_VALIDATE_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_COLUMN_ADD_IDENTITY | ALTER_REPLICA_IDENTITY | ALTER_ROW_LEVEL_SECURITY | ALTER_ATTACH_PARTITION | ALTER_DETACH_PARTITION;
 
 
 
@@ -641,6 +651,28 @@ export type ALTER_COLUMN_NOT_NULL = {
         nullable: literal_not_null;
         type: 'alter';
       } & create_column_definition;;
+
+
+
+export type ALTER_ATTACH_PARTITION = {
+        action: 'attach';
+        keyword: 'partition';
+        resource: 'partition_table';
+        table: table_name;
+        for_values: for_values;
+        type: 'alter';
+      };
+
+
+
+export type ALTER_DETACH_PARTITION = {
+        action: 'detach';
+        keyword: 'partition';
+        resource: 'partition_table';
+        table: table_name;
+        suffix?: { keyword: string; };
+        type: 'alter';
+      };
 
 
 
