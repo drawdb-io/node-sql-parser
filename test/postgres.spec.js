@@ -2911,4 +2911,12 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE TABLE t (a int COMPRESSION lz4, b text STORAGE EXTERNAL NOT NULL)', opt)).to.equal('CREATE TABLE "t" (a INT COMPRESSION LZ4, b TEXT NOT NULL STORAGE EXTERNAL)')
     expect(getParsedSql('CREATE TABLE t (a int, LIKE public.other INCLUDING DEFAULTS EXCLUDING INDEXES)', opt)).to.equal('CREATE TABLE "t" (a INT, LIKE "public"."other" INCLUDING DEFAULTS EXCLUDING INDEXES)')
   })
+
+  it('should support CREATE EVENT TRIGGER and publications', () => {
+    expect(getParsedSql(`CREATE EVENT TRIGGER et ON ddl_command_start WHEN TAG IN ('CREATE TABLE', 'DROP TABLE') EXECUTE PROCEDURE f()`, opt)).to.equal(`CREATE EVENT TRIGGER "et" ON ddl_command_start WHEN TAG IN ('CREATE TABLE', 'DROP TABLE') EXECUTE PROCEDURE f()`)
+    expect(getParsedSql(`CREATE PUBLICATION pub FOR ALL TABLES WITH (publish = 'insert, update')`, opt)).to.equal(`CREATE PUBLICATION "pub" FOR ALL TABLES WITH (publish = 'insert, update')`)
+    expect(getParsedSql('CREATE PUBLICATION pub FOR TABLE public.t, public.u', opt)).to.equal('CREATE PUBLICATION "pub" FOR TABLE "public"."t", "public"."u"')
+    expect(getParsedSql('ALTER PUBLICATION supabase_realtime ADD TABLE public.messages', opt)).to.equal('ALTER PUBLICATION "supabase_realtime" ADD TABLE "public"."messages"')
+    expect(getParsedSql('ALTER PUBLICATION supabase_realtime OWNER TO postgres', opt)).to.equal('ALTER PUBLICATION "supabase_realtime" OWNER TO "postgres"')
+  })
 })

@@ -1,6 +1,6 @@
 import { columnDataType, columnDefinitionToSQL, columnRefToSQL, columnsToSQL } from './column'
 import { grantAndRevokeToSQL, grantUserOrRoleToSQL } from './command'
-import { createDefinitionToSQL, forValuesToSQL } from './create'
+import { createDefinitionToSQL, forValuesToSQL, publicationTargetToSQL } from './create'
 import { indexTypeAndOptionToSQL } from './index-definition'
 import { tablesToSQL, tableToSQL, tableWithOptionToSQL } from './tables'
 import { exprToSQL } from './expr'
@@ -195,9 +195,17 @@ function alterDefaultPrivilegesToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 
+function alterPublicationToSQL(stmt) {
+  const { type, keyword, name, expr } = stmt
+  const action = expr.target ? [toUpper(expr.action), publicationTargetToSQL(expr.target)].join(' ') : alterExprToSQL(expr)
+  return [toUpper(type), toUpper(keyword), identifierToSql(name), action].filter(hasVal).join(' ')
+}
+
 function alterToSQL(stmt) {
   const { keyword = 'table' } = stmt
   switch (keyword) {
+    case 'publication':
+      return alterPublicationToSQL(stmt)
     case 'default privileges':
       return alterDefaultPrivilegesToSQL(stmt)
     case 'aggregate':

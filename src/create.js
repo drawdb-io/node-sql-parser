@@ -473,6 +473,30 @@ function createPolicyToSQL(stmt) {
   if (withCheck) sql.push(`WITH CHECK (${exprToSQL(withCheck)})`)
   return sql.filter(hasVal).join(' ')
 }
+function publicationTargetToSQL(target) {
+  switch (target.type) {
+    case 'all tables':
+      return 'ALL TABLES'
+    case 'tables in schema':
+      return `TABLES IN SCHEMA ${target.schemas.map(schema => identifierToSql(schema)).join(', ')}`
+    default:
+      return `TABLE ${target.tables.map(table => [table.only && 'ONLY', tableToSQL(table)].filter(hasVal).join(' ')).join(', ')}`
+  }
+}
+function createEventTriggerToSQL(stmt) {
+  const { type, keyword, name, event, when, execute } = stmt
+  const sql = [toUpper(type), toUpper(keyword), identifierToSql(name), 'ON', event]
+  if (when) sql.push('WHEN', when.map(filter => `${toUpper(filter.variable)} IN (${[].concat(exprToSQL(filter.values)).join(', ')})`).join(' AND '))
+  sql.push(toUpper(execute.keyword), funcToSQL(execute.expr))
+  return sql.filter(hasVal).join(' ')
+}
+function createPublicationToSQL(stmt) {
+  const { type, keyword, name, for: target, with: withOpt } = stmt
+  const sql = [toUpper(type), toUpper(keyword), identifierToSql(name)]
+  if (target) sql.push('FOR', publicationTargetToSQL(target))
+  if (withOpt) sql.push(tableOptionToSQL({ keyword: 'with', value: withOpt }))
+  return sql.filter(hasVal).join(' ')
+}
 function createToSQL(stmt) {
   const { keyword } = stmt
   if (typeof stmt.routine_body === 'string') return createRoutineToSQL(stmt)
@@ -525,6 +549,12 @@ function createToSQL(stmt) {
     case 'policy':
       sql = createPolicyToSQL(stmt)
       break
+    case 'event trigger':
+      sql = createEventTriggerToSQL(stmt)
+      break
+    case 'publication':
+      sql = createPublicationToSQL(stmt)
+      break
     default:
       throw new Error(`unknown create resource ${keyword}`)
   }
@@ -535,4 +565,5 @@ export {
   createToSQL,
   createDefinitionToSQL,
   forValuesToSQL,
+  publicationTargetToSQL,
 }

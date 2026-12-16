@@ -152,9 +152,12 @@ create_stmt
   / create_view_stmt
   / create_aggregate_stmt
   / create_policy_stmt
+  / create_event_trigger_stmt
+  / create_publication_stmt
 
 alter_stmt
   = alter_default_privileges_stmt
+  / alter_publication_stmt
   / alter_table_stmt
   / alter_index_stmt
   / alter_schema_stmt
@@ -719,6 +722,120 @@ create_function_core
         }
       }
   }
+
+event_trigger_filter
+  = v:ident_name __ KW_IN __ LPAREN __ l:expr_list __ RPAREN {
+    // => { variable: string; values: expr_list; }
+    return { variable: v, values: l }
+  }
+
+create_event_trigger_stmt
+  = a:KW_CREATE __ 'EVENT'i __ 'TRIGGER'i __ n:ident __ KW_ON __ ev:ident_name __
+    w:(KW_WHEN __ head:event_trigger_filter tail:(__ KW_AND __ f:event_trigger_filter { return f })* { return [head, ...tail] })? __
+    'EXECUTE'i __ e:('PROCEDURE'i / 'FUNCTION'i) __ fct:proc_func_call {
+      /*
+      export type create_event_trigger_stmt_t = {
+        type: 'create';
+        keyword: 'event trigger';
+        name: ident;
+        event: string;
+        when?: event_trigger_filter[];
+        execute: { keyword: string; expr: proc_func_call; };
+      }
+      => AstStatement<create_event_trigger_stmt_t>
+      */
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: 'event trigger',
+          name: n,
+          event: ev,
+          ...(w ? { when: w } : {}),
+          execute: { keyword: `execute ${e.toLowerCase()}`, expr: fct },
+        }
+      }
+    }
+
+publication_table
+  = KW_TABLE? __ o:('ONLY'i __)? t:table_name {
+    // => table_name & { only?: boolean }
+    return o ? { ...t, only: true } : t
+  }
+
+publication_table_list
+  = head:publication_table tail:(__ COMMA __ t:publication_table { return t })* {
+    // => publication_table[]
+    return [head, ...tail]
+  }
+
+publication_target
+  = KW_ALL __ 'TABLES'i !ident_part {
+    // => { type: 'all tables'; }
+    return { type: 'all tables' }
+  }
+  / 'TABLES'i __ KW_IN __ KW_SCHEMA __ head:ident tail:(__ COMMA __ n:ident { return n })* {
+    // => { type: 'tables in schema'; schemas: ident[]; }
+    return { type: 'tables in schema', schemas: [head, ...tail] }
+  }
+  / KW_TABLE __ t:publication_table_list {
+    // => { type: 'table'; tables: table_name[]; }
+    return { type: 'table', tables: t }
+  }
+
+create_publication_stmt
+  = a:KW_CREATE __ 'PUBLICATION'i __ n:ident __ f:('FOR'i __ t:publication_target { return t })? __
+    w:(KW_WITH __ LPAREN __ head:storage_parameter tail:(__ COMMA __ storage_parameter)* __ RPAREN { return createList(head, tail) })? {
+      /*
+      export type create_publication_stmt_t = {
+        type: 'create';
+        keyword: 'publication';
+        name: ident;
+        for?: publication_target;
+        with?: storage_parameter[];
+      }
+      => AstStatement<create_publication_stmt_t>
+      */
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: 'publication',
+          name: n,
+          ...(f ? { for: f } : {}),
+          ...(w ? { with: w } : {}),
+        }
+      }
+    }
+
+alter_publication_stmt
+  = KW_ALTER __ 'PUBLICATION'i __ n:ident __ ac:(
+      a:(KW_ADD / KW_SET / KW_DROP) __ t:publication_target { return { action: a.toLowerCase(), target: t } }
+      / ALTER_OWNER_TO
+      / ALTER_RENAME
+    ) {
+      /*
+      export type alter_publication_stmt_t = {
+        type: 'alter';
+        keyword: 'publication';
+        name: ident;
+        expr: { action: string; target: publication_target; } | alter_rename_owner;
+      }
+      => AstStatement<alter_publication_stmt_t>
+      */
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: 'alter',
+          keyword: 'publication',
+          name: n,
+          expr: ac,
+        }
+      }
+    }
 
 policy_role
   = r:('CURRENT_USER'i / 'CURRENT_ROLE'i / 'SESSION_USER'i) !ident_part {

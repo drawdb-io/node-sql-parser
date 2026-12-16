@@ -9,9 +9,9 @@ export type start = multiple_stmt | create_function_stmt;
 
 export type cmd_stmt = drop_object_stmt | drop_stmt | create_stmt | do_stmt | declare_stmt | truncate_stmt | rename_stmt | call_stmt | use_stmt | alter_stmt | set_stmt | lock_stmt | show_stmt | deallocate_stmt | grant_revoke_stmt | if_else_stmt | raise_stmt | execute_stmt | for_loop_stmt | transaction_stmt | comment_on_stmt;
 
-export type create_stmt = create_table_stmt | create_function_core | create_constraint_trigger | create_extension_stmt | create_index_stmt | create_sequence | create_db_stmt | create_domain_stmt | create_type_stmt | create_view_stmt | create_aggregate_stmt | create_policy_stmt;
+export type create_stmt = create_table_stmt | create_function_core | create_constraint_trigger | create_extension_stmt | create_index_stmt | create_sequence | create_db_stmt | create_domain_stmt | create_type_stmt | create_view_stmt | create_aggregate_stmt | create_policy_stmt | create_event_trigger_stmt | create_publication_stmt;
 
-export type alter_stmt = alter_default_privileges_stmt | alter_table_stmt | alter_index_stmt | alter_schema_stmt | alter_domain_type_stmt | alter_function_stmt | alter_aggregate_stmt | alter_sequence_stmt;
+export type alter_stmt = alter_default_privileges_stmt | alter_publication_stmt | alter_table_stmt | alter_index_stmt | alter_schema_stmt | alter_domain_type_stmt | alter_function_stmt | alter_aggregate_stmt | alter_sequence_stmt;
 
 export type crud_stmt = union_stmt | update_stmt | replace_insert_stmt | insert_no_columns_stmt | delete_stmt | cmd_stmt | proc_stmts;
 
@@ -145,6 +145,44 @@ export type create_function_stmt_t = {
       }
 
 export type create_function_core = AstStatement<create_function_stmt_t>;
+
+export type event_trigger_filter = { variable: string; values: expr_list; };
+
+export type create_event_trigger_stmt_t = {
+        type: 'create';
+        keyword: 'event trigger';
+        name: ident;
+        event: string;
+        when?: event_trigger_filter[];
+        execute: { keyword: string; expr: proc_func_call; };
+      }
+
+export type create_event_trigger_stmt = AstStatement<create_event_trigger_stmt_t>;
+
+export type publication_table = table_name & { only?: boolean };
+
+export type publication_table_list = publication_table[];
+
+export type publication_target = { type: 'all tables'; } | { type: 'tables in schema'; schemas: ident[]; } | { type: 'table'; tables: table_name[]; };
+
+export type create_publication_stmt_t = {
+        type: 'create';
+        keyword: 'publication';
+        name: ident;
+        for?: publication_target;
+        with?: storage_parameter[];
+      }
+
+export type create_publication_stmt = AstStatement<create_publication_stmt_t>;
+
+export type alter_publication_stmt_t = {
+        type: 'alter';
+        keyword: 'publication';
+        name: ident;
+        expr: { action: string; target: publication_target; } | alter_rename_owner;
+      }
+
+export type alter_publication_stmt = AstStatement<alter_publication_stmt_t>;
 
 export type policy_role = { type: 'origin'; value: string; } | ident_type;
 
