@@ -1401,8 +1401,8 @@ describe('mysql', () => {
 
     it('should have spaces between keywords', () => {
       const sql = 'CREATE TABLE `foo` (`id` int UNIQUEKEYONUPDATECASCADE)'
-      expect(parser.astify.bind(parser, sql)).to.throw('Expected "#", ")", ",", "--", "/*", "AS", "AUTO_INCREMENT", "CHARACTER", "CHARSET", "CHECK", "COLLATE", "COLUMN_FORMAT", "COMMENT", "CONSTRAINT", "DEFAULT", "GENERATED", "KEY", "NOT NULL", "NULL", "PRIMARY", "REFERENCES", "STORAGE", "UNIQUE", or [ \\t\\n\\r] but "O" found.')
-      expect(parser.astify.bind(parser, sql, mariadb)).to.throw('Expected "#", ")", ",", "--", "/*", "AUTO_INCREMENT", "CHARACTER", "CHARSET", "CHECK", "COLLATE", "COLUMN_FORMAT", "COMMENT", "CONSTRAINT", "DEFAULT", "KEY", "NOT NULL", "NULL", "PRIMARY", "REFERENCES", "STORAGE", "UNIQUE", or [ \\t\\n\\r] but "O" found.')
+      expect(parser.astify.bind(parser, sql)).to.throw('Expected "#", ")", ",", "--", "/*", "AS", "AUTO_INCREMENT", "CHARACTER", "CHARSET", "CHECK", "COLLATE", "COLUMN_FORMAT", "COMMENT", "CONSTRAINT", "DEFAULT", "GENERATED", "INVISIBLE", "KEY", "NOT NULL", "NULL", "PRIMARY", "REFERENCES", "SRID", "STORAGE", "UNIQUE", "VISIBLE", "WITH", "WITHOUT", or [ \\t\\n\\r] but "O" found.')
+      expect(parser.astify.bind(parser, sql, mariadb)).to.throw('Expected "#", ")", ",", "--", "/*", "AUTO_INCREMENT", "CHARACTER", "CHARSET", "CHECK", "COLLATE", "COLUMN_FORMAT", "COMMENT", "CONSTRAINT", "DEFAULT", "GENERATED", "INVISIBLE", "KEY", "NOT NULL", "NULL", "PRIMARY", "REFERENCES", "SRID", "STORAGE", "UNIQUE", "VISIBLE", "WITH", "WITHOUT", or [ \\t\\n\\r] but "O" found.')
     })
 
     describe('column clause', () => {
@@ -1649,6 +1649,15 @@ describe('mysql', () => {
         expect(getParsedSql('ALTER TABLE t ADD COLUMN (a int, b int NOT NULL), ADD (c int)', opt)).to.equal('ALTER TABLE `t` ADD COLUMN `a` INT, ADD COLUMN `b` INT NOT NULL, ADD `c` INT')
         expect(getParsedSql('ALTER TABLE t CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci', opt)).to.equal('ALTER TABLE `t` CONVERT TO CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`')
         expect(getParsedSql('ALTER TABLE t DROP CHECK `chk`, DROP CONSTRAINT c2', opt)).to.equal('ALTER TABLE `t` DROP CHECK `chk`, DROP CONSTRAINT `c2`')
+      })
+    })
+  })
+
+  describe('column attributes and system versioning', () => {
+    it('should support SRID, INVISIBLE, PERSISTENT and system versioning', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql('CREATE TABLE v (id int, a int INVISIBLE, g point NOT NULL SRID 4326, h int WITHOUT SYSTEM VERSIONING, b int GENERATED ALWAYS AS (id + 1) PERSISTENT) WITH SYSTEM VERSIONING', opt)).to.equal('CREATE TABLE `v` (`id` INT, `a` INT INVISIBLE, `g` POINT SRID 4326 NOT NULL, `h` INT WITHOUT SYSTEM VERSIONING, `b` INT GENERATED ALWAYS AS (`id` + 1) PERSISTENT) WITH SYSTEM VERSIONING')
+        expect(getParsedSql('CREATE TABLE v (id int, s timestamp(6) GENERATED ALWAYS AS ROW START, e timestamp(6) GENERATED ALWAYS AS ROW END, PERIOD FOR SYSTEM_TIME(s, e), PERIOD FOR app(s,e)) ENGINE=InnoDB WITH SYSTEM VERSIONING', opt)).to.equal('CREATE TABLE `v` (`id` INT, `s` TIMESTAMP(6) GENERATED ALWAYS AS ROW START, `e` TIMESTAMP(6) GENERATED ALWAYS AS ROW END, PERIOD FOR SYSTEM_TIME (`s`, `e`), PERIOD FOR `app` (`s`, `e`)) ENGINE = INNODB WITH SYSTEM VERSIONING')
       })
     })
   })

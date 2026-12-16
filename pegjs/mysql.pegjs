@@ -782,6 +782,18 @@ column_definition_opt
     if (n && !n.value) n.value = 'null'
     return { nullable: n }
   }
+  / 'SRID'i __ n:literal_numeric {
+    return { srid: n.value }
+  }
+  / k:('VISIBLE'i / 'INVISIBLE'i) !ident_part {
+    return { visibility: k.toLowerCase() }
+  }
+  / k:('WITHOUT'i / 'WITH'i) __ 'SYSTEM'i __ 'VERSIONING'i {
+    return { system_versioning: k.toLowerCase() }
+  }
+  / generated_always __ 'AS'i __ 'ROW'i __ k:('START'i / 'END'i) !ident_part {
+    return { generated_row: k.toLowerCase() }
+  }
   / d:default_expr {
     return { default_val: d }
   }
@@ -838,9 +850,14 @@ create_column_definition
     d:data_type __
     cdo:column_definition_opt_list? {
       columnList.add(`create::${c.table}::${c.column}`)
+      const attributes = []
+      if (cdo && cdo.srid != null) attributes.push(`SRID ${cdo.srid}`)
+      if (cdo && cdo.visibility) attributes.push(cdo.visibility.toUpperCase())
+      if (cdo && cdo.generated_row) attributes.push(`GENERATED ALWAYS AS ROW ${cdo.generated_row.toUpperCase()}`)
+      if (cdo && cdo.system_versioning) attributes.push(`${cdo.system_versioning.toUpperCase()} SYSTEM VERSIONING`)
       return {
         column: c,
-        definition: d,
+        definition: attributes.length ? { ...d, suffix: [...(d.suffix || []), ...attributes] } : d,
         resource: 'column',
         ...(cdo || {})
       }
@@ -973,7 +990,7 @@ generated_always
   }
 
 generated
-  = gn:(generated_always? __ 'AS'i) __ LPAREN __ expr:(literal / expr) __ RPAREN __ st:('STORED'i / 'VIRTUAL'i)* {
+  = gn:(generated_always? __ 'AS'i) __ LPAREN __ expr:(literal / expr) __ RPAREN __ st:('STORED'i / 'VIRTUAL'i / 'PERSISTENT'i)* {
       return {
         type: 'generated',
         expr: expr,
@@ -1445,10 +1462,22 @@ create_fulltext_spatial_index_definition
     }
 
 create_constraint_definition
-  = create_constraint_primary
+  = create_constraint_period
+  / create_constraint_primary
   / create_constraint_unique
   / create_constraint_foreign
   / create_constraint_check
+
+create_constraint_period
+  = 'PERIOD'i __ 'FOR'i __ n:('SYSTEM_TIME'i !ident_part / ident) __ LPAREN __ s:column_ref __ COMMA __ e:column_ref __ RPAREN {
+    const system = Array.isArray(n)
+    return {
+      constraint_type: system ? 'period for system_time' : 'period for',
+      index: system ? null : n,
+      definition: [s, e],
+      resource: 'constraint',
+    }
+  }
 
 constraint_name
   = kc:KW_CONSTRAINT __ c:ident? {
@@ -1684,6 +1713,11 @@ table_option
       keyword: kw.toLowerCase(),
       symbol: s,
       value: c.toUpperCase()
+    }
+  }
+  / 'WITH'i __ 'SYSTEM'i __ 'VERSIONING'i {
+    return {
+      keyword: 'with system versioning',
     }
   }
   / kw:'ROW_FORMAT'i __ s:(KW_ASSIGIN_EQUAL)? __ c:('DEFAULT'i / 'DYNAMIC'i / 'FIXED'i / 'COMPRESSED'i / 'REDUNDANT'i / 'COMPACT'i / 'PAGE'i) {
