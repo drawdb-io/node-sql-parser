@@ -241,7 +241,8 @@ include_column
 
 create_index_stmt
   = a:KW_CREATE __
-  kw:(KW_UNIQUE / KW_CLUSTERED / KW_NONCLUSTERED)? __
+  u:KW_UNIQUE? __
+  ct:(KW_CLUSTERED / KW_NONCLUSTERED)? __
   t:KW_INDEX __
   n:ident __
   on:KW_ON __
@@ -257,7 +258,8 @@ create_index_stmt
         columnList: columnListTableAlias(columnList),
         ast: {
           type: a[0].toLowerCase(),
-          index_type: kw && kw.toLowerCase(),
+          index_type: (u || ct) && (u || ct).toLowerCase(),
+          clustered: u && ct ? ct.toLowerCase() : undefined,
           keyword: t.toLowerCase(),
           index: n,
           on_kw: on[0].toLowerCase(),

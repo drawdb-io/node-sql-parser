@@ -651,4 +651,13 @@ describe('transactsql', () => {
     expect(getParsedSql('ALTER TABLE o NOCHECK CONSTRAINT ALL')).to.equal('ALTER TABLE [o] NOCHECK CONSTRAINT ALL')
     expect(getParsedSql('ALTER TABLE o WITH CHECK CHECK CONSTRAINT ALL')).to.equal('ALTER TABLE [o] WITH CHECK CHECK CONSTRAINT ALL')
   })
+
+  it('should support UNIQUE combined with CLUSTERED or NONCLUSTERED indexes', () => {
+    const sql = 'CREATE UNIQUE NONCLUSTERED INDEX [UX_Name] ON [dbo].[Customers] ([Name]) WHERE [Name] IS NOT NULL'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.index_type).to.equal('unique')
+    expect(ast.clustered).to.equal('nonclustered')
+    expect(getParsedSql(sql)).to.equal('CREATE UNIQUE NONCLUSTERED INDEX [UX_Name] ON [dbo].[Customers] ([Name]) WHERE [Name] IS NOT NULL')
+    expect(getParsedSql('CREATE UNIQUE CLUSTERED INDEX ix ON t (a DESC)')).to.equal('CREATE UNIQUE CLUSTERED INDEX [ix] ON [t] ([a] DESC)')
+  })
 })
