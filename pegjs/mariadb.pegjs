@@ -136,6 +136,8 @@
   // Import common initializer functions and variables
   @import 'common/initializer/functions.pegjs'
   @import 'common/initializer/variables.pegjs'
+
+  let customDelimiter = null
 }
 
 start
@@ -183,7 +185,7 @@ crud_stmt
   / proc_stmts
 
 multiple_stmt
-  = head:crud_stmt tail:(__ SEMICOLON __ crud_stmt)* {
+  = head:crud_stmt tail:(__ stmt_separator __ crud_stmt)* {
       const headAst = head && head.ast || head
       const isEmpty = Array.isArray(headAst) && headAst.length === 0
       const cur = tail && tail.length && tail[0].length >= 4 ? (isEmpty ? [] : [headAst]) : headAst;
@@ -197,6 +199,23 @@ multiple_stmt
       	ast: cur
       }
     }
+
+delimiter_directive
+  = 'DELIMITER'i [ \t]+ d:$[^ \t\r\n]+ {
+    customDelimiter = d === ';' ? null : d
+    return d
+  }
+
+custom_delimiter
+  = &{ return customDelimiter !== null && input.startsWith(customDelimiter, offset()) } . .|{ return customDelimiter.length - 1 }| {
+    return customDelimiter
+  }
+
+stmt_separator
+  = custom_delimiter
+  / SEMICOLON
+  / delimiter_directive
+
 
 set_op
   = KW_UNION __ s:(KW_ALL / KW_DISTINCT)? {

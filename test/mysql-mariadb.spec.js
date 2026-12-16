@@ -1673,4 +1673,13 @@ describe('mysql', () => {
     })
     expect(getParsedSql('CREATE OR REPLACE TABLE t2 AS SELECT 1', mariadb)).to.equal('CREATE OR REPLACE TABLE `t2` AS SELECT 1')
   })
+
+  describe('delimiter', () => {
+    it('should support DELIMITER directives and custom statement delimiters', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        const sql = 'DELIMITER ;;\n/*!50003 CREATE*/ /*!50003 TRIGGER `trg` BEFORE INSERT ON `t` FOR EACH ROW SET NEW.a = 1 */;;\nDELIMITER ;\nSELECT 1;\ndelimiter $$\nCREATE TRIGGER trg BEFORE INSERT ON t FOR EACH ROW SET NEW.a = 1$$\nDELIMITER //\nSELECT 2 //\nDELIMITER ;\nSELECT 3'
+        expect(getParsedSql(sql, opt)).to.equal('SELECT 1 ; CREATE TRIGGER `trg` BEFORE INSERT ON `t` FOR EACH ROW SET `NEW`.`a` = 1 ; SELECT 2 ; SELECT 3')
+      })
+    })
+  })
 })
