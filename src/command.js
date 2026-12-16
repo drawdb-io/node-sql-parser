@@ -266,6 +266,11 @@ function ifToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 
+function refreshToSQL(stmt) {
+  const { type, keyword, concurrently, table, with_data: withData } = stmt
+  return [toUpper(type), toUpper(keyword), toUpper(concurrently), tableToSQL(table), toUpper(withData)].filter(hasVal).join(' ')
+}
+
 function grantUserOrRoleToSQL(stmt) {
   const { name, host } = stmt
   const result = [literalToSQL(name)]
@@ -310,6 +315,7 @@ function grantAndRevokeToSQL(stmt) {
 export {
   blockToSQL,
   utilityToSQL,
+  refreshToSQL,
   callToSQL,
   commonCmdToSQL,
   deallocateToSQL,

@@ -138,6 +138,32 @@ cmd_stmt
   / for_loop_stmt
   / transaction_stmt
   / comment_on_stmt
+  / refresh_stmt
+
+refresh_stmt
+  = 'REFRESH'i __ 'MATERIALIZED'i __ KW_VIEW __ c:'CONCURRENTLY'i? __ t:table_name __ wd:(KW_WITH __ n:('NO'i __)? 'DATA'i !ident_part { return n ? 'with no data' : 'with data' })? {
+    /*
+    export interface refresh_stmt_node {
+      type: 'refresh';
+      keyword: 'materialized view';
+      concurrently?: string;
+      table: table_name;
+      with_data?: string;
+    }
+    => AstStatement<refresh_stmt_node>
+    */
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: 'refresh',
+        keyword: 'materialized view',
+        ...(c ? { concurrently: 'concurrently' } : {}),
+        table: t,
+        ...(wd ? { with_data: wd } : {}),
+      }
+    }
+  }
 
 create_stmt
   = create_table_stmt
@@ -1015,7 +1041,8 @@ create_table_stmt
     to:table_options? __
     ir: (KW_IGNORE / KW_REPLACE)? __
     as:KW_AS? __
-    qe:union_stmt? {
+    qe:union_stmt? __
+    wd:(KW_WITH __ n:('NO'i __)? 'DATA'i !ident_part { return n ? 'with no data' : 'with data' })? {
       /*
       export type create_table_stmt_node = create_table_stmt_node_simple | create_table_stmt_node_like;
       export interface create_table_stmt_node_base {
@@ -1051,7 +1078,8 @@ create_table_stmt
           query_expr: qe && qe.ast,
           create_definitions: c,
           inherits: inh ? inh[4] : undefined,
-          table_options: to
+          table_options: to,
+          ...(wd ? { with_data: wd } : {}),
         }
       }
     }

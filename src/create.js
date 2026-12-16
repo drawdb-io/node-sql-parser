@@ -111,6 +111,7 @@ function createTableToSQL(stmt) {
   }
   sql.push(toUpper(ignoreReplace), toUpper(as))
   if (queryExpr) sql.push(unionToSQL(queryExpr))
+  sql.push(toUpper(stmt.with_data))
   return sql.filter(hasVal).join(' ')
 }
 

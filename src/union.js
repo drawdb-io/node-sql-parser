@@ -25,6 +25,7 @@ import {
   renameToSQL,
   setVarToSQL,
   lockUnlockToSQL,
+  refreshToSQL,
 } from './command'
 import { execToSQL } from './exec'
 import { orderOrPartitionByToSQL } from './expr'
@@ -58,6 +59,7 @@ const typeToSQLFn = {
   load_data   : loadDataToSQL,
   drop        : commonCmdToSQL,
   truncate    : commonCmdToSQL,
+  refresh     : refreshToSQL,
   replace     : insertToSQL,
   declare     : declareToSQL,
   do          : doToSQL,

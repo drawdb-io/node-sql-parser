@@ -2919,4 +2919,10 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER PUBLICATION supabase_realtime ADD TABLE public.messages', opt)).to.equal('ALTER PUBLICATION "supabase_realtime" ADD TABLE "public"."messages"')
     expect(getParsedSql('ALTER PUBLICATION supabase_realtime OWNER TO postgres', opt)).to.equal('ALTER PUBLICATION "supabase_realtime" OWNER TO "postgres"')
   })
+
+  it('should support WITH [NO] DATA on CREATE TABLE AS and REFRESH MATERIALIZED VIEW', () => {
+    expect(getParsedSql('CREATE TABLE t AS SELECT * FROM u WITH NO DATA', opt)).to.equal('CREATE TABLE "t" AS SELECT * FROM "u" WITH NO DATA')
+    expect(getParsedSql('REFRESH MATERIALIZED VIEW mv', opt)).to.equal('REFRESH MATERIALIZED VIEW "mv"')
+    expect(getParsedSql('REFRESH MATERIALIZED VIEW CONCURRENTLY public.mv WITH NO DATA', opt)).to.equal('REFRESH MATERIALIZED VIEW CONCURRENTLY "public"."mv" WITH NO DATA')
+  })
 })

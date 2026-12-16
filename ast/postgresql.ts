@@ -7,7 +7,17 @@
 
 export type start = multiple_stmt | create_function_stmt;
 
-export type cmd_stmt = drop_object_stmt | drop_stmt | create_stmt | do_stmt | declare_stmt | truncate_stmt | rename_stmt | call_stmt | use_stmt | alter_stmt | set_stmt | lock_stmt | show_stmt | deallocate_stmt | grant_revoke_stmt | if_else_stmt | raise_stmt | execute_stmt | for_loop_stmt | transaction_stmt | comment_on_stmt;
+export type cmd_stmt = drop_object_stmt | drop_stmt | create_stmt | do_stmt | declare_stmt | truncate_stmt | rename_stmt | call_stmt | use_stmt | alter_stmt | set_stmt | lock_stmt | show_stmt | deallocate_stmt | grant_revoke_stmt | if_else_stmt | raise_stmt | execute_stmt | for_loop_stmt | transaction_stmt | comment_on_stmt | refresh_stmt;
+
+export interface refresh_stmt_node {
+      type: 'refresh';
+      keyword: 'materialized view';
+      concurrently?: string;
+      table: table_name;
+      with_data?: string;
+    }
+
+export type refresh_stmt = AstStatement<refresh_stmt_node>;
 
 export type create_stmt = create_table_stmt | create_function_core | create_constraint_trigger | create_extension_stmt | create_index_stmt | create_sequence | create_db_stmt | create_domain_stmt | create_type_stmt | create_view_stmt | create_aggregate_stmt | create_policy_stmt | create_event_trigger_stmt | create_publication_stmt;
 
