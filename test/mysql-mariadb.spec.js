@@ -1661,4 +1661,8 @@ describe('mysql', () => {
       })
     })
   })
+
+  it('should support mariadb inet4 and inet6 types', () => {
+    expect(getParsedSql("CREATE TABLE n (a inet6 NOT NULL, b inet4 DEFAULT '0.0.0.0', c uuid)", mariadb)).to.equal("CREATE TABLE `n` (`a` INET6 NOT NULL, `b` INET4 DEFAULT '0.0.0.0', `c` UUID)")
+  })
 })

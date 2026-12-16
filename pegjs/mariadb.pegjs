@@ -4071,6 +4071,7 @@ data_type_core
   / text_type
   / enum_type
   / uuid_type
+  / t:('INET6'i / 'INET4'i) !ident_part { return { dataType: t.toUpperCase() } }
   / boolean_type
   / binary_type
   / blob_type
