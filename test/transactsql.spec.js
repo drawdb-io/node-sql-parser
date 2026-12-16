@@ -635,4 +635,20 @@ describe('transactsql', () => {
     const sql = "CREATE TABLE t ([Guid] [uniqueidentifier] ROWGUIDCOL NOT NULL, d varbinary(max) FILESTREAM NULL, s int SPARSE NULL, [Ref] AS ('C' + CONVERT([varchar](10), [id])) PERSISTED NOT NULL)"
     expect(getParsedSql(sql)).to.equal("CREATE TABLE [t] ([Guid] UNIQUEIDENTIFIER ROWGUIDCOL NOT NULL, [d] VARBINARY(max) FILESTREAM NULL, [s] INT SPARSE NULL, [Ref] AS ('C' + CONVERT(varchar(10), [id])) PERSISTED NOT NULL)")
   })
+
+  it('should support WITH CHECK and NOCHECK on ALTER TABLE constraints', () => {
+    let sql = 'ALTER TABLE [dbo].[Orders]  WITH CHECK ADD  CONSTRAINT [FK_Orders_Customers] FOREIGN KEY([CustomerID])\nREFERENCES [dbo].[Customers] ([CustomerID])\nON DELETE CASCADE'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.type).to.equal('alter')
+    expect(ast.expr[0].action).to.equal('add')
+    expect(ast.expr[0].create_definitions.constraint_type).to.equal('FOREIGN KEY')
+    expect(getParsedSql(sql)).to.equal('ALTER TABLE [dbo].[Orders] WITH CHECK ADD CONSTRAINT [FK_Orders_Customers] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]) ON DELETE CASCADE')
+    sql = 'ALTER TABLE o WITH NOCHECK ADD CONSTRAINT ck CHECK (a > 0)'
+    expect(getParsedSql(sql)).to.equal('ALTER TABLE [o] WITH NOCHECK ADD CONSTRAINT [ck] CHECK ([a] > 0)')
+    sql = 'ALTER TABLE [dbo].[Orders] CHECK CONSTRAINT [FK_Orders_Customers]'
+    expect(parser.astify(sql, tsqlOpt).type).to.equal('alter')
+    expect(getParsedSql(sql)).to.equal('ALTER TABLE [dbo].[Orders] CHECK CONSTRAINT [FK_Orders_Customers]')
+    expect(getParsedSql('ALTER TABLE o NOCHECK CONSTRAINT ALL')).to.equal('ALTER TABLE [o] NOCHECK CONSTRAINT ALL')
+    expect(getParsedSql('ALTER TABLE o WITH CHECK CHECK CONSTRAINT ALL')).to.equal('ALTER TABLE [o] WITH CHECK CHECK CONSTRAINT ALL')
+  })
 })

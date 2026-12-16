@@ -59,6 +59,7 @@
     'NOT': true,
     'NULL': true,
     'NOCHECK': true,
+    'CHECK': true,
 
     'ON': true,
     'OR': true,
@@ -914,8 +915,9 @@ ALTER_LOCK
   }
 
 ALTER_ADD_CONSTRAINT
-  = KW_ADD __ c:create_constraint_definition {
+  = co:(KW_WITH __ ('CHECK'i / 'NOCHECK'i) __)? KW_ADD __ c:create_constraint_definition {
       return {
+        check_option: co ? `with ${co[2].toLowerCase()}` : undefined,
         action: 'add',
         create_definitions: c,
         resource: 'constraint',
@@ -935,7 +937,16 @@ ALTER_DROP_CONSTRAINT
     }
 
 ALTER_ENABLE_CONSTRAINT
-  = KW_WITH __ 'CHECK'i __ 'CHECK'i __ KW_CONSTRAINT __ c:ident_name {
+  = co:(KW_WITH __ ('CHECK'i / 'NOCHECK'i) __)? a:('CHECK'i / 'NOCHECK'i) __ KW_CONSTRAINT __ KW_ALL {
+      return {
+        check_option: co ? `with ${co[2].toLowerCase()}` : undefined,
+        action: a.toLowerCase(),
+        keyword: 'constraint all',
+        resource: 'constraint',
+        type: 'alter',
+      }
+    }
+  / KW_WITH __ 'CHECK'i __ 'CHECK'i __ KW_CONSTRAINT __ c:ident_name {
       return {
         action: 'with',
         constraint: c,
@@ -949,6 +960,16 @@ ALTER_DISABLE_CONSTRAINT
   = 'NOCHECK'i __ KW_CONSTRAINT __ c:ident_name {
       return {
         action: 'nocheck',
+        keyword: 'constraint',
+        constraint: c,
+        resource: 'constraint',
+        type: 'alter',
+      }
+    }
+  / co:(KW_WITH __ ('CHECK'i / 'NOCHECK'i) __)? a:('CHECK'i / 'NOCHECK'i) __ KW_CONSTRAINT __ c:ident {
+      return {
+        check_option: co ? `with ${co[2].toLowerCase()}` : undefined,
+        action: a.toLowerCase(),
         keyword: 'constraint',
         constraint: c,
         resource: 'constraint',
