@@ -2846,4 +2846,13 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER TYPE addr ADD ATTRIBUTE city text', opt)).to.equal('ALTER TYPE "addr" ADD ATTRIBUTE city TEXT')
     expect(getParsedSql('ALTER TYPE addr DROP ATTRIBUTE IF EXISTS city CASCADE', opt)).to.equal('ALTER TYPE "addr" DROP ATTRIBUTE IF EXISTS city CASCADE')
   })
+
+  it('should support COMMENT ON constraints, triggers, policies, functions and qualified objects', () => {
+    expect(getParsedSql(`COMMENT ON CONSTRAINT c ON public.t IS 'x'`, opt)).to.equal(`COMMENT ON CONSTRAINT "c" ON "public"."t" IS 'x'`)
+    expect(getParsedSql(`COMMENT ON INDEX public.i IS 'x'`, opt)).to.equal(`COMMENT ON INDEX "public"."i" IS 'x'`)
+    expect(getParsedSql(`COMMENT ON FUNCTION public.f(integer, text) IS 'x'`, opt)).to.equal(`COMMENT ON FUNCTION "public"."f"(INTEGER, TEXT) IS 'x'`)
+    expect(getParsedSql(`COMMENT ON POLICY "Users can read" ON public.t IS 'x'`, opt)).to.equal(`COMMENT ON POLICY "Users can read" ON "public"."t" IS 'x'`)
+    expect(getParsedSql(`COMMENT ON TRIGGER tr ON t IS 'x'`, opt)).to.equal(`COMMENT ON TRIGGER "tr" ON "t" IS 'x'`)
+    expect(getParsedSql(`COMMENT ON TYPE public.mood IS 'x'`, opt)).to.equal(`COMMENT ON TYPE "public"."mood" IS 'x'`)
+  })
 })

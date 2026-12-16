@@ -3804,7 +3804,31 @@ comment_on_option
       name,
     }
   }
-  / t:(KW_INDEX / KW_COLLATION / KW_TABLESPACE / KW_SCHEMA / 'TYPE'i / 'DOMAIN'i / KW_DATABASE / 'ROLE'i / 'SEQUENCE'i / 'SERVER'i / 'SUBSCRIPTION'i / 'EXTENSION'i) __ name:ident_type {
+  / t:(KW_INDEX / KW_COLLATION / 'TYPE'i / 'DOMAIN'i / 'SEQUENCE'i / 'FOREIGN'i __ KW_TABLE { return 'foreign table' }) __ name:table_name &{ return name.db } {
+    // => { type: string; name: table_name; }
+    return {
+      type: t.toLowerCase(),
+      name,
+    }
+  }
+  / t:(KW_CONSTRAINT / 'TRIGGER'i / 'POLICY'i / 'RULE'i) __ name:ident __ KW_ON __ d:('DOMAIN'i __)? on:table_name {
+    // => { type: string; name: ident; on: table_name; on_domain?: boolean; }
+    return {
+      type: t.toLowerCase(),
+      name,
+      on,
+      ...(d ? { on_domain: true } : {}),
+    }
+  }
+  / t:('FUNCTION'i / 'PROCEDURE'i / 'AGGREGATE'i / 'ROUTINE'i) __ name:table_name __ args:(LPAREN __ a:alter_func_args? __ RPAREN { return a || [] })? {
+    // => { type: string; name: table_name; args?: alter_func_args; }
+    return {
+      type: t.toLowerCase(),
+      name,
+      ...(args ? { args } : {}),
+    }
+  }
+  / t:(KW_INDEX / KW_COLLATION / KW_TABLESPACE / KW_SCHEMA / 'TYPE'i / 'DOMAIN'i / KW_DATABASE / 'ROLE'i / 'SEQUENCE'i / 'SERVER'i / 'SUBSCRIPTION'i / 'EXTENSION'i / 'PUBLICATION'i / 'EVENT'i __ 'TRIGGER'i { return 'event trigger' }) __ name:ident_type {
     // => { type: string; name: ident; }
     return {
       type: t.toLowerCase(),

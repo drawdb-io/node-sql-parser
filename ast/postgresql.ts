@@ -1111,7 +1111,7 @@ export interface transaction_stmt_t {
 
 export type transaction_stmt = AstStatement<transaction_stmt_t> | ignore;
 
-export type comment_on_option = { type: string; name: table_name; } | { type: string; name: column_ref; } | { type: string; name: ident; };
+export type comment_on_option = { type: string; name: table_name; } | { type: string; name: column_ref; } | { type: string; name: ident; on: table_name; on_domain?: boolean; } | { type: string; name: table_name; args?: alter_func_args; } | { type: string; name: ident; };
 
 export type comment_on_is = { keyword: 'is'; expr: literal_string | literal_null; };
 
