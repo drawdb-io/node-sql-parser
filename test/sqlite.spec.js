@@ -431,4 +431,13 @@ describe('sqlite', () => {
   it('should support a table with no columns', () => {
     expect(getParsedSql('CREATE TABLE IF NOT EXISTS "t" (\n\n);')).to.equal('CREATE TABLE IF NOT EXISTS "t" ()')
   })
+
+  it("should support transaction statements", () => {
+    expect(getParsedSql("BEGIN TRANSACTION;")).to.equal("BEGIN TRANSACTION ;")
+    expect(getParsedSql("BEGIN IMMEDIATE TRANSACTION")).to.equal("BEGIN IMMEDIATE TRANSACTION")
+    expect(getParsedSql("COMMIT TRANSACTION")).to.equal("COMMIT TRANSACTION")
+    expect(getParsedSql("END TRANSACTION;")).to.equal("END TRANSACTION ;")
+    expect(getParsedSql("ROLLBACK")).to.equal("ROLLBACK")
+    expect(getParsedSql("CREATE TRIGGER tr AFTER INSERT ON co BEGIN DELETE FROM a; END")).to.equal("CREATE TRIGGER \"tr\" AFTER INSERT ON \"co\" BEGIN DELETE FROM \"a\" END")
+  })
 })

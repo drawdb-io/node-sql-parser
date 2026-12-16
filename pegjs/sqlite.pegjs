@@ -124,6 +124,7 @@ cmd_stmt
   / unlock_stmt
   / show_stmt
   / desc_stmt
+  / transaction_stmt
 
 create_stmt
   = create_table_stmt
@@ -182,6 +183,40 @@ union_stmt
         ast: head
       }
     }
+transaction_mode
+  = m:('DEFERRED'i / 'IMMEDIATE'i / 'EXCLUSIVE'i) {
+    return m
+  }
+
+KW_END_TRANSACTION
+  = 'END'i !ident_start
+
+transaction_stmt
+  = 'BEGIN'i !ident_start __ m:transaction_mode? __ k:'TRANSACTION'i? {
+    return {
+      type: 'transaction',
+      expr: {
+        action: {
+          type: 'origin',
+          value: m ? `begin ${m}` : 'begin'
+        },
+        keyword: k,
+      }
+    }
+  }
+  / a:('COMMIT'i / KW_END_TRANSACTION { return 'end' } / 'ROLLBACK'i) !ident_start __ k:'TRANSACTION'i? {
+    return {
+      type: 'transaction',
+      expr: {
+        action: {
+          type: 'origin',
+          value: a
+        },
+        keyword: k,
+      }
+    }
+  }
+
 create_db_definition
   = head:create_option_character_set tail:(__ create_option_character_set)* {
     return createList(head, tail, 1)
@@ -243,8 +278,32 @@ trigger_event_list
     return createList(head, tail)
   }
 
+trigger_body_stmt
+  = !(KW_END_TRANSACTION) s:crud_stmt {
+    return s
+  }
+  / &KW_END_TRANSACTION {
+    return []
+  }
+
+trigger_body
+  = head:trigger_body_stmt tail:(__ SEMICOLON __ trigger_body_stmt)* {
+      const headAst = head && head.ast || head
+      const cur = tail && tail.length && tail[0].length >= 4 ? [headAst] : headAst;
+      if (!tail) tail = []
+      for (let i = 0; i < tail.length; i++) {
+        if(!tail[i][3] || tail[i][3].length === 0) continue;
+        cur.push(tail[i][3] && tail[i][3].ast || tail[i][3]);
+      }
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: cur
+      }
+    }
+
 trigger_action
-  = b:'BEGIN'i __ ms:multiple_stmt __ e:'END'i {
+  = b:'BEGIN'i __ ms:trigger_body __ e:'END'i {
     return {
       type: 'multiple',
       prefix: b,
