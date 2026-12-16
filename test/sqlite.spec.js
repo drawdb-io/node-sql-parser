@@ -521,4 +521,8 @@ describe('sqlite', () => {
   it("should support autoincrement inside a table primary key", () => {
     expect(getParsedSql("CREATE TABLE \"x\" ( \"id\" INTEGER, \"n\" TEXT NOT NULL UNIQUE, PRIMARY KEY(\"id\" AUTOINCREMENT) )")).to.equal("CREATE TABLE \"x\" (\"id\" INTEGER, \"n\" TEXT NOT NULL UNIQUE, PRIMARY KEY (\"id\" AUTOINCREMENT))")
   })
+
+  it("should support numbers with a leading decimal point", () => {
+    expect(getParsedSql("CREATE TABLE t (a REAL DEFAULT .5, b REAL CHECK (b > .25e1))")).to.equal("CREATE TABLE \"t\" (\"a\" REAL DEFAULT 0.5, \"b\" REAL CHECK (\"b\" > 0.25e1))")
+  })
 })

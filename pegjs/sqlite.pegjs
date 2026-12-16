@@ -2726,7 +2726,11 @@ escape_char
 
 // SQLite specific: number and frac have special handling for optional digits
 number
-  = int_:int frac:frac exp:exp {
+  = "." d:digits e:exp? {
+    if (e) return { type: 'bigint', value: `0.${d}${e}` }
+    return parseFloat(`0.${d}`).toFixed(d.length)
+  }
+  / int_:int frac:frac exp:exp {
     const numStr = int_ + frac + exp
     return {
       type: 'bigint',
