@@ -855,4 +855,14 @@ describe('transactsql', () => {
     sql = 'CREATE NONCLUSTERED COLUMNSTORE INDEX ncci ON dbo.Fact (a, b) WITH (DROP_EXISTING = OFF)'
     expect(getParsedSql(sql)).to.equal('CREATE NONCLUSTERED COLUMNSTORE INDEX [ncci] ON [dbo].[Fact] ([a], [b]) WITH (DROP_EXISTING = OFF)')
   })
+
+  it('should support SET @variable assignments and ALTER SCHEMA TRANSFER', () => {
+    const sql = "DECLARE @description AS sql_variant;\nSET @description = N'Blog posts';\nEXEC sp_addextendedproperty 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'Blogs';"
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.map(stmt => stmt.type)).to.eql(['declare', 'set', 'exec'])
+    expect(ast[1].expr[0].left.name).to.equal('description')
+    expect(getParsedSql(sql)).to.equal("DECLARE @description AS sql_variant ; SET @description = N'Blog posts' ; EXEC [sp_addextendedproperty] 'MS_Description', @description, 'SCHEMA', @defaultSchema, 'TABLE', N'Blogs'")
+    expect(getParsedSql('SET @n += 1')).to.equal('SET @n += 1')
+    expect(parser.astify('ALTER SCHEMA x TRANSFER dbo.y', tsqlOpt).keyword).to.equal('alter schema')
+  })
 })

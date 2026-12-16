@@ -384,7 +384,7 @@ create_sequence_definition_list
 
 utility_keyword
   = k:('GRANT'i / 'DENY'i / 'REVOKE'i / 'PRINT'i / 'DBCC'i / 'RAISERROR'i / 'CHECKPOINT'i) !ident_part { return k }
-  / a:(KW_CREATE / KW_ALTER / KW_DROP / 'UPDATE'i) __ k:('ROLE'i / 'USER'i / 'LOGIN'i / 'STATISTICS'i / 'SYNONYM'i / 'CERTIFICATE'i / 'ASYMMETRIC'i / 'SYMMETRIC'i / 'MASTER'i / 'PARTITION'i / 'XML'i / 'ASSEMBLY'i / 'FULLTEXT'i / 'DATABASE'i / 'AUTHORIZATION'i / 'SERVER'i / 'APPLICATION'i / 'CREDENTIAL'i) !ident_part {
+  / a:(KW_CREATE / KW_ALTER / KW_DROP / 'UPDATE'i) __ k:('ROLE'i / 'USER'i / 'LOGIN'i / 'STATISTICS'i / 'SYNONYM'i / 'CERTIFICATE'i / 'ASYMMETRIC'i / 'SYMMETRIC'i / 'MASTER'i / 'PARTITION'i / 'XML'i / 'ASSEMBLY'i / 'FULLTEXT'i / 'DATABASE'i / 'AUTHORIZATION'i / 'SERVER'i / 'APPLICATION'i / 'CREDENTIAL'i / 'SCHEMA'i) !ident_part {
     return `${Array.isArray(a) ? a[0] : a} ${k}`
   }
 
@@ -1700,6 +1700,21 @@ set_stmt
             type: 'origin',
             value: 'transaction isolation level'
           },
+          right: e
+        }]
+      }
+    }
+  }
+  / KW_SET __ v:var_decl __ s:('+=' / '-=' / '*=' / '/=' / '%=' / '&=' / '^=' / '|=' / KW_ASSIGIN_EQUAL) __ e:expr {
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: 'set',
+        expr: [{
+          type: 'assign',
+          left: v,
+          symbol: s,
           right: e
         }]
       }
