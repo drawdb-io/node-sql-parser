@@ -359,6 +359,7 @@ create_stmt
   / create_user_stmt
   / create_routine_stmt
   / create_event_stmt
+  / create_sequence_stmt
 
 alter_stmt
   = alter_table_stmt
@@ -1093,6 +1094,53 @@ create_event_stmt
           status: st && (Array.isArray(st) ? 'disable on slave' : st.toLowerCase()),
           comment: cm && cm[2],
           body: b,
+        }
+      }
+    }
+
+sequence_option
+  = k:('INCREMENT'i !ident_part __ (KW_BY / KW_ASSIGIN_EQUAL)? { return 'increment by' } / 'MINVALUE'i !ident_part __ KW_ASSIGIN_EQUAL? { return 'minvalue' } / 'MAXVALUE'i !ident_part __ KW_ASSIGIN_EQUAL? { return 'maxvalue' } / 'START'i !ident_part __ (KW_WITH / KW_ASSIGIN_EQUAL)? { return 'start with' } / 'RESTART'i !ident_part __ (KW_WITH / KW_ASSIGIN_EQUAL)? { return 'restart with' } / 'CACHE'i !ident_part __ KW_ASSIGIN_EQUAL? { return 'cache' }) __ n:literal_numeric {
+    return {
+      resource: 'sequence',
+      prefix: k,
+      value: n
+    }
+  }
+  / k:('NO'i __ 'MINVALUE'i / 'NOMINVALUE'i / 'NO'i __ 'MAXVALUE'i / 'NOMAXVALUE'i / 'NOCACHE'i / 'NO'i __ 'CYCLE'i / 'NOCYCLE'i / 'CYCLE'i) !ident_part {
+    return {
+      resource: 'sequence',
+      value: {
+        type: 'origin',
+        value: text().replace(/\s+/g, ' ')
+      }
+    }
+  }
+  / t:table_option {
+    return {
+      resource: 'sequence',
+      prefix: [t.keyword, t.symbol].filter(Boolean).join(' '),
+      value: { type: 'default', value: typeof t.value === 'object' && t.value ? t.value.value : String(t.value) }
+    }
+  }
+
+create_sequence_stmt
+  = a:KW_CREATE __
+    tp:KW_TEMPORARY? __
+    KW_SEQUENCE __
+    ife:if_not_exists_stmt? __
+    t:table_name __
+    c:(head:sequence_option tail:(__ sequence_option)* { return [head, ...tail.map(i => i[1])] })? {
+      tableList.add(`create::${t.db}::${t.table}`)
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: 'sequence',
+          temporary: tp && tp[0].toLowerCase(),
+          if_not_exists: ife,
+          sequence: [t],
+          create_definitions: c,
         }
       }
     }

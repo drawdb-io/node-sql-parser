@@ -1768,4 +1768,10 @@ describe('mysql', () => {
       expect(getParsedSql('CREATE TABLE t (e dec(5,2) unsigned, f fixed(5), g middleint unsigned zerofill, h dec)', opt)).to.equal('CREATE TABLE `t` (`e` DEC(5, 2) UNSIGNED, `f` FIXED(5), `g` MIDDLEINT UNSIGNED ZEROFILL, `h` DEC)')
     })
   })
+
+  it('should support create sequence', () => {
+    expect(getParsedSql('CREATE SEQUENCE s START WITH 10 NOCYCLE')).to.equal('CREATE SEQUENCE `s` START WITH 10 NOCYCLE')
+    expect(getParsedSql('CREATE SEQUENCE `s1` start with 1 minvalue 1 maxvalue 9223372036854775806 increment by 1 cache 1000 nocycle ENGINE=InnoDB', mariadb)).to.equal('CREATE SEQUENCE `s1` START WITH 1 MINVALUE 1 MAXVALUE 9223372036854775806 INCREMENT BY 1 CACHE 1000 NOCYCLE ENGINE = INNODB')
+    expect(getParsedSql('CREATE TEMPORARY SEQUENCE IF NOT EXISTS db.s INCREMENT = -1 NO MINVALUE NOMAXVALUE NOCACHE CYCLE', mariadb)).to.equal('CREATE TEMPORARY SEQUENCE IF NOT EXISTS `db`.`s` INCREMENT BY -1 NO MINVALUE NOMAXVALUE NOCACHE CYCLE')
+  })
 })
