@@ -1264,6 +1264,10 @@ column_definition_opt
     // => { check: check_constraint_definition; }
     return { check: ck }
   }
+  / df:constraint_deferrable {
+    // => { deferrable: constraint_deferrable; }
+    return { deferrable: df }
+  }
   / t:create_option_character_set_kw __ s:KW_ASSIGIN_EQUAL? __ v:ident_without_kw_type {
     // => { character_set: { type: 'CHARACTER SET'; symbol: '=' | null; value: ident_without_kw_type; } }
     return { character_set: { type: t, value: v, symbol: s }}
@@ -2261,6 +2265,16 @@ create_constraint_definition
   / create_constraint_foreign
   / create_constraint_check
 
+constraint_deferrable
+  = d:(n:(KW_NOT __)? 'DEFERRABLE'i { return n ? 'not deferrable' : 'deferrable' }) __ i:('INITIALLY'i __ v:('DEFERRED'i / 'IMMEDIATE'i) { return `initially ${v.toLowerCase()}` })? {
+    // => string
+    return [d, i].filter(Boolean).join(' ')
+  }
+  / 'INITIALLY'i __ v:('DEFERRED'i / 'IMMEDIATE'i) {
+    // => string
+    return `initially ${v.toLowerCase()}`
+  }
+
 constraint_name
   = kc:KW_CONSTRAINT __ c:ident? {
     // => { keyword: 'constraint'; constraint: ident; }
@@ -2291,11 +2305,13 @@ create_constraint_primary
   p:('PRIMARY KEY'i) __
   t:index_type? __
   de:cte_column_definition __
-  id:index_options? {
+  id:index_options? __
+  df:constraint_deferrable? {
     /* => {
       constraint?: constraint_name['constraint'];
       definition: cte_column_definition;
       constraint_type: 'primary key';
+      deferrable?: constraint_deferrable;
       keyword?: constraint_name['keyword'];
       index_type?: index_type;
       resource: 'constraint';
@@ -2309,6 +2325,7 @@ create_constraint_primary
         index_type: t,
         resource: 'constraint',
         index_options: id,
+        ...(df ? { deferrable: df } : {}),
       }
   }
 
@@ -2319,11 +2336,13 @@ create_constraint_unique
   i:column? __
   t:index_type? __
   de:cte_column_definition __
-  id:index_options? {
+  id:index_options? __
+  df:constraint_deferrable? {
     /* => {
       constraint?: constraint_name['constraint'];
       definition: cte_column_definition;
       constraint_type: 'unique key' | 'unique' | 'unique index';
+      deferrable?: constraint_deferrable;
       keyword?: constraint_name['keyword'];
       index_type?: index_type;
       resource: 'constraint';
@@ -2337,7 +2356,8 @@ create_constraint_unique
         index_type: t,
         index: i,
         resource: 'constraint',
-        index_options: id
+        index_options: id,
+        ...(df ? { deferrable: df } : {}),
       }
   }
 
@@ -2346,8 +2366,10 @@ create_constraint_foreign
   p:('FOREIGN KEY'i) __
   i:column? __
   de:cte_column_definition __
-  id:reference_definition? {
+  id:reference_definition? __
+  df:constraint_deferrable? {
     /* => {
+      deferrable?: constraint_deferrable;
       constraint?: constraint_name['constraint'];
       definition: cte_column_definition;
       constraint_type: 'FOREIGN KEY';
@@ -2363,7 +2385,8 @@ create_constraint_foreign
         keyword: kc && kc.keyword,
         index: i,
         resource: 'constraint',
-        reference_definition: id
+        reference_definition: id,
+        ...(df ? { deferrable: df } : {}),
       }
   }
 

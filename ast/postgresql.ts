@@ -296,7 +296,7 @@ export type create_table_definition = create_definition[];
 
 export type create_definition = create_column_definition | create_index_definition | create_fulltext_spatial_index_definition | create_constraint_definition;
 
-export type column_definition_opt = column_constraint | { auto_increment: 'auto_increment'; } | { unique: 'unique' | 'unique key'; } | { unique: 'key' | 'primary key'; } | { comment: keyword_comment; } | { generated_by_default: { type: 'origin', value: string } } | { collate: collate_expr; } | { column_format: column_format; } | { storage: storage } | { reference_definition: reference_definition; } | { check: check_constraint_definition; } | { character_set: { type: 'CHARACTER SET'; symbol: '=' | null; value: ident_without_kw_type; } };
+export type column_definition_opt = column_constraint | { auto_increment: 'auto_increment'; } | { unique: 'unique' | 'unique key'; } | { unique: 'key' | 'primary key'; } | { comment: keyword_comment; } | { generated_by_default: { type: 'origin', value: string } } | { collate: collate_expr; } | { column_format: column_format; } | { storage: storage } | { reference_definition: reference_definition; } | { check: check_constraint_definition; } | { deferrable: constraint_deferrable; } | { character_set: { type: 'CHARACTER SET'; symbol: '=' | null; value: ident_without_kw_type; } };
 
 
 
@@ -648,6 +648,8 @@ export type create_fulltext_spatial_index_definition = {
 
 export type create_constraint_definition = create_constraint_primary | create_constraint_unique | create_constraint_foreign | create_constraint_check;
 
+export type constraint_deferrable = string;
+
 export type constraint_name = { keyword: 'constraint'; constraint: ident; };
 
 
@@ -666,6 +668,7 @@ export type create_constraint_primary = {
       constraint?: constraint_name['constraint'];
       definition: cte_column_definition;
       constraint_type: 'primary key';
+      deferrable?: constraint_deferrable;
       keyword?: constraint_name['keyword'];
       index_type?: index_type;
       resource: 'constraint';
@@ -678,6 +681,7 @@ export type create_constraint_unique = {
       constraint?: constraint_name['constraint'];
       definition: cte_column_definition;
       constraint_type: 'unique key' | 'unique' | 'unique index';
+      deferrable?: constraint_deferrable;
       keyword?: constraint_name['keyword'];
       index_type?: index_type;
       resource: 'constraint';
@@ -687,6 +691,7 @@ export type create_constraint_unique = {
 
 
 export type create_constraint_foreign = {
+      deferrable?: constraint_deferrable;
       constraint?: constraint_name['constraint'];
       definition: cte_column_definition;
       constraint_type: 'FOREIGN KEY';

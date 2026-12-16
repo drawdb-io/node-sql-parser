@@ -14,6 +14,7 @@ function constraintDefinitionToSQL(constraintDefinition) {
   const {
     constraint,
     constraint_type: constraintType,
+    deferrable,
     enforced,
     index,
     keyword,
@@ -36,6 +37,7 @@ function constraintDefinitionToSQL(constraintDefinition) {
   constraintSQL.push(...columnReferenceDefinitionToSQL(referenceDefinition))
   constraintSQL.push(toUpper(notForReplication))
   constraintSQL.push(toUpper(enforced))
+  constraintSQL.push(toUpper(deferrable))
   constraintSQL.push(commonOptionConnector('FOR', identifierToSql, forColumn))
   constraintSQL.push(literalToSQL(withValues))
   return constraintSQL.filter(hasVal).join(' ')

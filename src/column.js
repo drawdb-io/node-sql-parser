@@ -128,7 +128,7 @@ function columnOption(definition) {
   const columnOpt = []
   const {
     nullable, character_set: characterSet, check, comment, constraint, collate, storage, using,
-    default_val: defaultOpt, generated,
+    default_val: defaultOpt, deferrable, generated,
     auto_increment: autoIncrement,
     unique: uniqueKey,
     primary_key: primaryKey,
@@ -167,6 +167,7 @@ function columnOption(definition) {
   columnOpt.push(...commonTypeValue(storage))
   if (referenceDefinition) columnOpt.push(namedConstraintToSQL(referenceDefinition), toUpper(referenceDefinition.foreign_key))
   columnOpt.push(...columnReferenceDefinitionToSQL(referenceDefinition))
+  columnOpt.push(toUpper(deferrable))
   columnOpt.push(commonOptionConnector('USING', exprToSQL, using))
   return columnOpt.filter(hasVal).join(' ')
 }
