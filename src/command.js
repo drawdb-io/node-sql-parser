@@ -1,7 +1,7 @@
 import { alterArgsToSQL } from './alter'
 import { columnDataType, columnRefToSQL } from './column'
 import { createDefinitionToSQL } from './create'
-import { identifierToSql, hasVal, toUpper, literalToSQL } from './util'
+import { getParserOpt, identifierToSql, hasVal, toUpper, literalToSQL } from './util'
 import { exprToSQL } from './expr'
 import { tablesToSQL, tableToSQL } from './tables'
 import astToSQL from './sql'
@@ -23,20 +23,41 @@ function callToSQL(stmt) {
   return `${type} ${storeProcessCall}`
 }
 
+function dropObjectNameToSQL(objectName) {
+  const fullName = [identifierToSql(objectName.db), identifierToSql(objectName.table)].filter(hasVal).join('.')
+  return objectName.args ? `${fullName}(${objectName.args.map(alterArgsToSQL).join(', ')})` : fullName
+}
+
+const dropObjectKinds = new Set(['sequence', 'extension', 'domain', 'materialized view', 'function', 'routine', 'aggregate', 'collation', 'publication', 'event trigger', 'foreign table', 'server', 'role', 'user', 'group'])
+
 function commonCmdToSQL(stmt) {
   const { type, keyword, name, prefix, suffix } = stmt
   const clauses = [toUpper(type), toUpper(keyword), toUpper(prefix)]
+  const isPostgres = getParserOpt().database.toLowerCase() === 'postgresql'
+  if (type === 'drop' && isPostgres && dropObjectKinds.has(keyword)) {
+    clauses.push(name.map(dropObjectNameToSQL).join(', '), stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' '))
+    return clauses.filter(hasVal).join(' ')
+  }
   switch (keyword) {
     case 'table':
-      clauses.push(tablesToSQL(name))
+      clauses.push(tablesToSQL(name), stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' '))
       break
     case 'trigger':
+    case 'policy':
+    case 'rule':
       clauses.push([name[0].schema ? `${identifierToSql(name[0].schema)}.` : '', identifierToSql(name[0].trigger)].filter(hasVal).join(''))
+      if (stmt.table) clauses.push('ON', tableToSQL(stmt.table))
+      clauses.push(stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' '))
       break
     case 'database':
     case 'schema':
     case 'procedure':
-      clauses.push(Array.isArray(name) ? tablesToSQL(name) : identifierToSql(name))
+      if (Array.isArray(name)) {
+        clauses.push(isPostgres ? name.map(dropObjectNameToSQL).join(', ') : tablesToSQL(name))
+      } else {
+        clauses.push(identifierToSql(name))
+      }
+      clauses.push(stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' '))
       break
     case 'event':
       clauses.push(identifierToSql(name))

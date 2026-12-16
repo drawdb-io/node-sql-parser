@@ -2896,4 +2896,14 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE TABLE a (x int); CREATE FUNCTION f() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$; CREATE TABLE b (y int);', opt)).to.equal('CREATE TABLE "a" (x INT) ; CREATE FUNCTION f() RETURNS INT LANGUAGE sql AS $$ SELECT 1 $$ ; CREATE TABLE "b" (y INT)')
     expect(getParsedSql(`CREATE FUNCTION public.f(VARIADIC a int[]) RETURNS SETOF public.users LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$ SELECT 1 $$`, opt)).to.equal(`CREATE FUNCTION public.f(VARIADIC a INT[]) RETURNS SETOF "public"."users" LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$ SELECT 1 $$`)
   })
+
+  it('should support DROP for policies, triggers, functions, schemas and other objects', () => {
+    expect(getParsedSql('DROP POLICY IF EXISTS "x" ON public.t', opt)).to.equal('DROP POLICY IF EXISTS "x" ON "public"."t"')
+    expect(getParsedSql('DROP FUNCTION IF EXISTS public.f(integer), g() CASCADE', opt)).to.equal('DROP FUNCTION IF EXISTS "public"."f"(INTEGER), "g"() CASCADE')
+    expect(getParsedSql('DROP TRIGGER IF EXISTS t ON public.u', opt)).to.equal('DROP TRIGGER IF EXISTS "t" ON "public"."u"')
+    expect(getParsedSql('DROP SCHEMA IF EXISTS s CASCADE', opt)).to.equal('DROP SCHEMA IF EXISTS "s" CASCADE')
+    expect(getParsedSql('DROP MATERIALIZED VIEW IF EXISTS mv', opt)).to.equal('DROP MATERIALIZED VIEW IF EXISTS "mv"')
+    expect(getParsedSql('DROP TABLE IF EXISTS a, b CASCADE', opt)).to.equal('DROP TABLE IF EXISTS "a", "b" CASCADE')
+    expect(getParsedSql('DROP VIEW IF EXISTS v CASCADE', opt)).to.equal('DROP VIEW IF EXISTS "v" CASCADE')
+  })
 })

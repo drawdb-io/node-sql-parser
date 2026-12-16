@@ -7,7 +7,7 @@
 
 export type start = multiple_stmt | create_function_stmt;
 
-export type cmd_stmt = drop_stmt | create_stmt | do_stmt | declare_stmt | truncate_stmt | rename_stmt | call_stmt | use_stmt | alter_stmt | set_stmt | lock_stmt | show_stmt | deallocate_stmt | grant_revoke_stmt | if_else_stmt | raise_stmt | execute_stmt | for_loop_stmt | transaction_stmt | comment_on_stmt;
+export type cmd_stmt = drop_object_stmt | drop_stmt | create_stmt | do_stmt | declare_stmt | truncate_stmt | rename_stmt | call_stmt | use_stmt | alter_stmt | set_stmt | lock_stmt | show_stmt | deallocate_stmt | grant_revoke_stmt | if_else_stmt | raise_stmt | execute_stmt | for_loop_stmt | transaction_stmt | comment_on_stmt;
 
 export type create_stmt = create_table_stmt | create_function_core | create_constraint_trigger | create_extension_stmt | create_index_stmt | create_sequence | create_db_stmt | create_domain_stmt | create_type_stmt | create_view_stmt | create_aggregate_stmt | create_policy_stmt;
 
@@ -422,6 +422,22 @@ export interface drop_view_stmt_node {
       }
 
 export type drop_stmt = AstStatement<drop_stmt_node> | AstStatement<drop_index_stmt_node> | AstStatement<drop_view_stmt_node>;
+
+export type drop_table_name_list = table_name[];
+
+export type drop_object_name = table_name & { args?: alter_func_args };
+
+export type drop_object_kind = string;
+
+export interface drop_object_stmt_node {
+        type: 'drop';
+        keyword: string;
+        prefix?: string;
+        name: drop_object_name[];
+        options?: { type: 'origin'; value: string; }[];
+      }
+
+export type drop_object_stmt = AstStatement<drop_object_stmt_node> | AstStatement<drop_object_stmt_node & { table: table_name }>;
 
 export type truncate_table_name = table_name & { suffix?: string };
 

@@ -117,7 +117,8 @@ start
   / multiple_stmt
 
 cmd_stmt
-  = drop_stmt
+  = drop_object_stmt
+  / drop_stmt
   / create_stmt
   / do_stmt
   / declare_stmt
@@ -1578,7 +1579,8 @@ drop_stmt
   = a:KW_DROP __
     r:KW_TABLE __
     ife:if_exists? __
-    t:table_ref_list {
+    t:drop_table_name_list __
+    op:drop_behavior? {
       /*
       export interface drop_stmt_node {
         type: 'drop';
@@ -1596,7 +1598,8 @@ drop_stmt
           type: a.toLowerCase(),
           keyword: r.toLowerCase(),
           prefix: ife,
-          name: t
+          name: t,
+          options: op && [{ type: 'origin', value: op }],
         }
       };
     }
@@ -1658,7 +1661,7 @@ drop_stmt
   / a:KW_DROP __
     r:KW_VIEW __
     ife:if_exists? __
-    t:table_ref_list __
+    t:drop_table_name_list __
     op:view_options? {
       /*
       export interface drop_view_stmt_node {
@@ -1681,6 +1684,79 @@ drop_stmt
           options: op && [{ type: 'origin', value: op }],
         }
       };
+    }
+
+drop_table_name_list
+  = head:table_name tail:(__ COMMA __ n:table_name { return n })* {
+    // => table_name[]
+    return [head, ...tail]
+  }
+
+drop_object_name
+  = n:table_name __ args:(LPAREN __ a:alter_func_args? __ RPAREN { return a || [] })? {
+    // => table_name & { args?: alter_func_args }
+    return args ? { ...n, args } : n
+  }
+
+drop_object_kind
+  = k:('SEQUENCE'i / 'EXTENSION'i / 'DOMAIN'i / 'MATERIALIZED'i __ KW_VIEW { return 'materialized view' } / 'FUNCTION'i / 'PROCEDURE'i / 'ROUTINE'i / 'AGGREGATE'i / KW_COLLATION / 'PUBLICATION'i / 'EVENT'i __ 'TRIGGER'i { return 'event trigger' } / 'FOREIGN'i __ KW_TABLE { return 'foreign table' } / 'SERVER'i / 'ROLE'i / 'USER'i / 'GROUP'i) !ident_part {
+    // => string
+    return k.toLowerCase()
+  }
+
+drop_object_stmt
+  = a:KW_DROP __ k:drop_object_kind __ ife:if_exists? __ head:drop_object_name tail:(__ COMMA __ n:drop_object_name { return n })* __ op:drop_behavior? {
+      /*
+      export interface drop_object_stmt_node {
+        type: 'drop';
+        keyword: string;
+        prefix?: string;
+        name: drop_object_name[];
+        options?: { type: 'origin'; value: string; }[];
+      }
+      => AstStatement<drop_object_stmt_node>
+      */
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          keyword: k,
+          prefix: ife,
+          name: [head, ...tail],
+          options: op && [{ type: 'origin', value: op }],
+        }
+      }
+    }
+  / a:KW_DROP __ k:('POLICY'i / 'TRIGGER'i / 'RULE'i) __ ife:if_exists? __ n:ident __ KW_ON __ t:table_name __ op:drop_behavior? {
+      // => AstStatement<drop_object_stmt_node & { table: table_name }>
+      tableList.add(`drop::${[t.db, t.schema].filter(Boolean).join('.') || null}::${t.table}`)
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          keyword: k.toLowerCase(),
+          prefix: ife,
+          name: [{ trigger: n }],
+          table: t,
+          options: op && [{ type: 'origin', value: op }],
+        }
+      }
+    }
+  / a:KW_DROP __ k:KW_SCHEMA __ ife:if_exists? __ n:ident __ op:drop_behavior? {
+      // => AstStatement<drop_object_stmt_node>
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          keyword: k.toLowerCase(),
+          prefix: ife,
+          name: n,
+          options: op && [{ type: 'origin', value: op }],
+        }
+      }
     }
 
 truncate_table_name
