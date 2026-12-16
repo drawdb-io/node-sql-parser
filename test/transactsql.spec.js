@@ -825,4 +825,10 @@ describe('transactsql', () => {
     expect(() => parser.astify('CREATE TABLE t (id int NOT NULL) ON ps_date garbage', tsqlOpt)).to.throw()
     expect(parser.astify('CREATE TABLE a (id int)\nCREATE TABLE b (id int)', tsqlOpt).map(stmt => stmt.keyword)).to.eql(['table', 'table'])
   })
+
+  it('should support filegroup and partition scheme storage on create table', () => {
+    expect(getParsedSql('CREATE TABLE t (id int NOT NULL) ON ps_date (id)')).to.equal('CREATE TABLE [t] ([id] INT NOT NULL) ON [ps_date] ([id])')
+    expect(getParsedSql('CREATE TABLE t (id int) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY] FILESTREAM_ON fs')).to.equal('CREATE TABLE [t] ([id] INT) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY] FILESTREAM_ON [fs]')
+    expect(getParsedSql('CREATE TABLE t (id int) ON PRIMARY')).to.equal('CREATE TABLE [t] ([id] INT) ON [PRIMARY]')
+  })
 })

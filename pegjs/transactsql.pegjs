@@ -1595,10 +1595,11 @@ table_option
       value: c.toUpperCase()
     }
   }
-  / KW_ON __ LBRAKE __ o:ident_name __ RBRAKE {
+  / k:(KW_ON / 'TEXTIMAGE_ON'i / 'FILESTREAM_ON'i) __ o:ident __ p:(LPAREN __ c:ident __ RPAREN { return c })? {
+    const keyword = (Array.isArray(k) ? k[0] : k).toLowerCase()
     return {
-      keyword: 'on',
-      value: `[${o}]`
+      keyword,
+      value: p ? `[${o}] ([${p}])` : `[${o}]`
     }
   }
   / KW_WITH __ LPAREN __ l:table_with_option_list __ RPAREN {
@@ -1607,12 +1608,7 @@ table_option
       value: l
     }
   }
-  / 'TEXTIMAGE_ON'i __ LBRAKE __ to:ident_name __ RBRAKE {
-    return {
-      keyword:'textimage_on',
-      value: `[${to}]`
-    }
-  }
+
 
 
 ALTER_ADD_FULLETXT_SPARITAL_INDEX
