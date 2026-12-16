@@ -125,6 +125,7 @@ cmd_stmt
   / show_stmt
   / desc_stmt
   / transaction_stmt
+  / pragma_stmt
 
 create_stmt
   = create_table_stmt
@@ -213,6 +214,32 @@ transaction_stmt
           value: a
         },
         keyword: k,
+      }
+    }
+  }
+
+pragma_value
+  = literal_numeric
+  / literal_string
+  / n:ident_name {
+    return { type: 'default', value: n }
+  }
+  / n:quoted_ident {
+    return { type: 'default', value: `"${n}"` }
+  }
+
+pragma_stmt
+  = 'PRAGMA'i __ s:(ident __ DOT __)? n:ident_name __ v:(LPAREN __ pragma_value __ RPAREN / '=' __ pragma_value)? {
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: 'pragma',
+        schema: s && s[0],
+        name: n,
+        value: v && v[2],
+        operator: v && (v[0] === '=' ? '=' : null),
+        parentheses: !!(v && v[0] !== '='),
       }
     }
   }

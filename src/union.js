@@ -1,5 +1,5 @@
 import { alterToSQL } from './alter'
-import { analyzeToSQL, attachToSQL } from './analyze'
+import { analyzeToSQL, attachToSQL, pragmaToSQL } from './analyze'
 import { createToSQL } from './create'
 import { commentOnToSQL } from './comment'
 import { explainToSQL } from './explain'
@@ -39,6 +39,7 @@ const typeToSQLFn = {
   alter       : alterToSQL,
   analyze     : analyzeToSQL,
   attach      : attachToSQL,
+  pragma      : pragmaToSQL,
   create      : createToSQL,
   comment     : commentOnToSQL,
   select      : selectToSQL,

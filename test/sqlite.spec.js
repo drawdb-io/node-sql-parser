@@ -440,4 +440,12 @@ describe('sqlite', () => {
     expect(getParsedSql("ROLLBACK")).to.equal("ROLLBACK")
     expect(getParsedSql("CREATE TRIGGER tr AFTER INSERT ON co BEGIN DELETE FROM a; END")).to.equal("CREATE TRIGGER \"tr\" AFTER INSERT ON \"co\" BEGIN DELETE FROM \"a\" END")
   })
+
+  it("should support pragma statements", () => {
+    expect(getParsedSql("PRAGMA foreign_keys=OFF;")).to.equal("PRAGMA foreign_keys = OFF")
+    expect(getParsedSql("PRAGMA main.journal_mode = WAL")).to.equal("PRAGMA \"main\".journal_mode = WAL")
+    expect(getParsedSql("PRAGMA table_info('users')")).to.equal("PRAGMA table_info('users')")
+    expect(getParsedSql("PRAGMA cache_size=-2000")).to.equal("PRAGMA cache_size = -2000")
+    expect(getParsedSql("pragma integrity_check")).to.equal("PRAGMA integrity_check")
+  })
 })

@@ -1,6 +1,6 @@
 import { exprToSQL } from './expr'
 import { tableToSQL } from './tables'
-import { hasVal, identifierToSql, toUpper } from './util'
+import { hasVal, identifierToSql, literalToSQL, toUpper } from './util'
 
 function analyzeToSQL(stmt) {
   const { type, table } = stmt
@@ -14,7 +14,16 @@ function attachToSQL(stmt) {
   return [toUpper(type), toUpper(database), exprToSQL(expr), toUpper(as), identifierToSql(schema)].filter(hasVal).join(' ')
 }
 
+function pragmaToSQL(stmt) {
+  const { schema, name, value, operator, parentheses } = stmt
+  const target = [schema && identifierToSql(schema), name].filter(hasVal).join('.')
+  if (!value) return `PRAGMA ${target}`
+  const val = literalToSQL(value)
+  return parentheses ? `PRAGMA ${target}(${val})` : `PRAGMA ${target} ${operator} ${val}`
+}
+
 export {
   attachToSQL,
+  pragmaToSQL,
   analyzeToSQL,
 }
