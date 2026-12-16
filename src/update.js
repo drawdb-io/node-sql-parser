@@ -2,7 +2,7 @@ import { tablesToSQL } from './tables'
 import { exprToSQL, orderOrPartitionByToSQL } from './expr'
 import { columnRefToSQL } from './column'
 import { limitToSQL } from './limit'
-import { hasVal, commonOptionConnector, returningToSQL } from './util'
+import { hasVal, commonOptionConnector, literalToSQL, returningToSQL } from './util'
 import { withToSQL } from './with'
 
 /**
@@ -32,10 +32,11 @@ function setToSQL(sets) {
 }
 
 function updateToSQL(stmt) {
-  const { from, table, set, where, orderby, with: withInfo, limit, returning } = stmt
+  const { from, table, set, where, orderby, with: withInfo, limit, returning, or: orExpr = [] } = stmt
   const clauses = [
     withToSQL(withInfo),
     'UPDATE',
+    orExpr.map(literalToSQL).join(' '),
     tablesToSQL(table),
     commonOptionConnector('SET', setToSQL, set),
     commonOptionConnector('FROM', tablesToSQL, from),

@@ -1890,9 +1890,11 @@ limit_clause
 
 update_stmt
   = KW_UPDATE    __
+    uo:(KW_OR __ ('ABORT'i / 'FAIL'i / 'IGNORE'i / 'REPLACE'i / 'ROLLBACK'i))? __
     t:table_ref_list __
     KW_SET       __
     l:set_list   __
+    f:(KW_FROM __ table_ref_list)? __
     w:where_clause? __
     r:returning_stmt? __
     or:order_by_clause? __
@@ -1920,8 +1922,10 @@ update_stmt
         columnList: columnListTableAlias(columnList),
         ast: {
           type: 'update',
+          ...(uo ? { or: [{ type: 'origin', value: 'or' }, { type: 'origin', value: uo[2] }] } : {}),
           table: t,
           set: l,
+          ...(f ? { from: f[2] } : {}),
           where: w,
           returning: r,
           orderby: or,

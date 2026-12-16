@@ -551,4 +551,9 @@ describe('sqlite', () => {
   it("should support filter clauses on aggregates", () => {
     expect(getParsedSql("CREATE VIEW af AS SELECT count(*) FILTER (WHERE c > 0) AS n, sum(b) FILTER (WHERE c > 0) AS s FROM t")).to.equal("CREATE VIEW \"af\" AS SELECT COUNT(*) FILTER (WHERE \"c\" > 0) AS \"n\", SUM(\"b\") FILTER (WHERE \"c\" > 0) AS \"s\" FROM \"t\"")
   })
+
+  it("should support update or and update from", () => {
+    expect(getParsedSql("UPDATE OR IGNORE b SET x = 1")).to.equal("UPDATE OR IGNORE \"b\" SET \"x\" = 1")
+    expect(getParsedSql("UPDATE c SET y = d.y FROM d WHERE d.id = c.id")).to.equal("UPDATE \"c\" SET \"y\" = \"d\".\"y\" FROM \"d\" WHERE \"d\".\"id\" = \"c\".\"id\"")
+  })
 })
