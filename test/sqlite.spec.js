@@ -547,4 +547,8 @@ describe('sqlite', () => {
   it("should support and/or in trigger when conditions", () => {
     expect(getParsedSql("CREATE TRIGGER tw AFTER INSERT ON a FOR EACH ROW WHEN new.x IS NOT NULL AND new.x > 0 BEGIN SELECT 1; END")).to.equal("CREATE TRIGGER \"tw\" AFTER INSERT ON \"a\" FOR EACH ROW WHEN \"new\".\"x\" IS NOT NULL AND \"new\".\"x\" > 0 BEGIN SELECT 1 ; END")
   })
+
+  it("should support filter clauses on aggregates", () => {
+    expect(getParsedSql("CREATE VIEW af AS SELECT count(*) FILTER (WHERE c > 0) AS n, sum(b) FILTER (WHERE c > 0) AS s FROM t")).to.equal("CREATE VIEW \"af\" AS SELECT COUNT(*) FILTER (WHERE \"c\" > 0) AS \"n\", SUM(\"b\") FILTER (WHERE \"c\" > 0) AS \"s\" FROM \"t\"")
+  })
 })

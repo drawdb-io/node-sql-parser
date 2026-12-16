@@ -2541,13 +2541,14 @@ aggr_func
   / aggr_fun_smma
 
 aggr_fun_smma
-  = name:KW_SUM_MAX_MIN_AVG  __ LPAREN __ e:additive_expr __ RPAREN __ bc:over_partition?  {
+  = name:KW_SUM_MAX_MIN_AVG  __ LPAREN __ e:additive_expr __ RPAREN __ fl:aggr_filter? __ bc:over_partition?  {
       return {
         type: 'aggr_func',
         name: name,
         args: {
           expr: e
         },
+        filter: fl,
         over: bc,
         ...getLocationObject(),
       };
@@ -2581,14 +2582,20 @@ over_partition
   }
   / on_update_current_timestamp
 aggr_fun_count
-  = name:(KW_COUNT / KW_GROUP_CONCAT) __ LPAREN __ arg:count_arg __ RPAREN __ bc:over_partition? {
+  = name:(KW_COUNT / KW_GROUP_CONCAT) __ LPAREN __ arg:count_arg __ RPAREN __ fl:aggr_filter? __ bc:over_partition? {
       return {
         type: 'aggr_func',
         name: name,
         args: arg,
+        filter: fl,
         over: bc
       };
     }
+
+aggr_filter
+  = 'FILTER'i __ LPAREN __ w:where_clause __ RPAREN {
+    return { keyword: 'filter', parentheses: true, where: w }
+  }
 
 count_arg
   = e:star_expr { return { expr: e }; }
