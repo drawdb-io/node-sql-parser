@@ -1836,6 +1836,8 @@ alter_action
   / ALTER_DROP_COLUMN
   / ALTER_ADD_INDEX_OR_KEY
   / ALTER_ADD_FULLETXT_SPARITAL_INDEX
+  / ALTER_RENAME_CONSTRAINT
+  / ALTER_RENAME_COLUMN
   / ALTER_RENAME
   / ALTER_ALGORITHM
   / ALTER_LOCK
@@ -1940,6 +1942,48 @@ ALTER_ADD_INDEX_OR_KEY
         ...id,
       }
     }
+
+ALTER_RENAME_COLUMN
+  = KW_RENAME __ kc:KW_COLUMN? __ !KW_TO c:column_ref __ KW_TO __ tn:column_ref {
+    /* => {
+        action: 'rename';
+        type: 'alter';
+        resource: 'column';
+        keyword?: KW_COLUMN;
+        old_column: column_ref;
+        prefix: 'to';
+        column: column_ref;
+      } */
+    return {
+      action: 'rename',
+      type: 'alter',
+      resource: 'column',
+      keyword: kc,
+      old_column: c,
+      prefix: 'to',
+      column: tn
+    }
+  }
+
+ALTER_RENAME_CONSTRAINT
+  = KW_RENAME __ kc:KW_CONSTRAINT __ c:ident __ KW_TO __ tn:ident {
+    /* => {
+        action: 'rename';
+        type: 'alter';
+        resource: 'constraint';
+        keyword: 'constraint';
+        constraint: ident;
+        suffix: { keyword: 'to'; expr: column_ref; };
+      } */
+    return {
+      action: 'rename',
+      type: 'alter',
+      resource: 'constraint',
+      keyword: 'constraint',
+      constraint: c,
+      suffix: { keyword: 'to', expr: { type: 'column_ref', table: null, column: tn } }
+    }
+  }
 
 ALTER_RENAME
   = KW_RENAME __ kw:(KW_TO / KW_AS)? __ tn:ident {

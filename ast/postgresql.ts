@@ -460,7 +460,7 @@ export type alter_table_stmt = AstStatement<alter_table_stmt_node>;
 
 export type alter_action_list = alter_action[];
 
-export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_REPLICA_IDENTITY;
+export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_REPLICA_IDENTITY;
 
 
 
@@ -508,6 +508,29 @@ export type ALTER_ADD_INDEX_OR_KEY = {
          action: 'add';
          type: 'alter';
          } & create_index_definition;
+
+
+
+export type ALTER_RENAME_COLUMN = {
+        action: 'rename';
+        type: 'alter';
+        resource: 'column';
+        keyword?: KW_COLUMN;
+        old_column: column_ref;
+        prefix: 'to';
+        column: column_ref;
+      };
+
+
+
+export type ALTER_RENAME_CONSTRAINT = {
+        action: 'rename';
+        type: 'alter';
+        resource: 'constraint';
+        keyword: 'constraint';
+        constraint: ident;
+        suffix: { keyword: 'to'; expr: column_ref; };
+      };
 
 export interface alter_rename_owner {
         action: string;

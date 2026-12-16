@@ -2706,4 +2706,11 @@ describe('Postgres', () => {
     expect(getParsedSql('create table t2 (id uuid not null primary key, ref_id uuid references table1, other_id uuid references test.table1 on delete cascade)', opt)).to.equal('CREATE TABLE "t2" (id UUID NOT NULL PRIMARY KEY, ref_id UUID REFERENCES "table1", other_id UUID REFERENCES "test"."table1" ON DELETE CASCADE)')
     expect(getParsedSql('ALTER TABLE a ADD CONSTRAINT f FOREIGN KEY (b) REFERENCES c', opt)).to.equal('ALTER TABLE "a" ADD CONSTRAINT "f" FOREIGN KEY (b) REFERENCES "c"')
   })
+
+  it('should support ALTER TABLE RENAME COLUMN and RENAME CONSTRAINT', () => {
+    expect(getParsedSql('ALTER TABLE users RENAME COLUMN username TO login', opt)).to.equal('ALTER TABLE "users" RENAME COLUMN username TO login')
+    expect(getParsedSql('ALTER TABLE users RENAME username TO login', opt)).to.equal('ALTER TABLE "users" RENAME username TO login')
+    expect(getParsedSql('ALTER TABLE users RENAME TO people', opt)).to.equal('ALTER TABLE "users" RENAME TO "people"')
+    expect(getParsedSql('ALTER TABLE ONLY users RENAME CONSTRAINT a_pk TO b_pk', opt)).to.equal('ALTER TABLE ONLY "users" RENAME CONSTRAINT "a_pk" TO "b_pk"')
+  })
 })
