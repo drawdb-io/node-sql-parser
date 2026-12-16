@@ -1,3 +1,4 @@
+import { alterArgsToSQL } from './alter'
 import { columnDataType, columnRefToSQL } from './column'
 import { createDefinitionToSQL } from './create'
 import { identifierToSql, hasVal, toUpper, literalToSQL } from './util'
@@ -267,7 +268,10 @@ function grantAndRevokeToSQL(stmt) {
       case 'priv':
         result.push(
           literalToSQL(on.object_type),
-          on.priv_level.map(privLevel => [identifierToSql(privLevel.prefix), identifierToSql(privLevel.name)].filter(hasVal).join('.')).join(', '),
+          on.priv_level.map(privLevel => [
+            [identifierToSql(privLevel.prefix), identifierToSql(privLevel.name)].filter(hasVal).join('.'),
+            privLevel.args && `(${privLevel.args.map(alterArgsToSQL).join(', ')})`,
+          ].filter(hasVal).join('')).join(', '),
         )
         break
       case 'proxy':
@@ -277,6 +281,8 @@ function grantAndRevokeToSQL(stmt) {
   }
   result.push(toUpper(to_from), user_or_roles.map(grantUserOrRoleToSQL).join(', '))
   result.push(literalToSQL(withOpt))
+  if (stmt.granted_by) result.push('GRANTED BY', grantUserOrRoleToSQL(stmt.granted_by))
+  result.push(toUpper(stmt.suffix))
   return result.filter(hasVal).join(' ')
 }
 

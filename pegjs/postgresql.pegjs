@@ -152,7 +152,8 @@ create_stmt
   / create_policy_stmt
 
 alter_stmt
-  = alter_table_stmt
+  = alter_default_privileges_stmt
+  / alter_table_stmt
   / alter_index_stmt
   / alter_schema_stmt
   / alter_domain_type_stmt
@@ -1973,6 +1974,51 @@ alter_domain_type_stmt
       };
   }
 
+default_privileges_object
+  = o:('TABLES'i / 'SEQUENCES'i / 'FUNCTIONS'i / 'ROUTINES'i / 'TYPES'i / 'SCHEMAS'i) !ident_part {
+    // => origin_str_stmt
+    return { type: 'origin', value: o.toUpperCase() }
+  }
+
+alter_default_privileges_stmt
+  = KW_ALTER __ 'DEFAULT'i __ 'PRIVILEGES'i __
+    fr:('FOR'i __ k:('ROLE'i / 'USER'i) __ r:user_or_role_list { return { keyword: `for ${k.toLowerCase()}`, value: r } })? __
+    sc:(KW_IN __ KW_SCHEMA __ head:ident tail:(__ COMMA __ n:ident { return n })* { return [head, ...tail] })? __
+    g:grant_revoke_keyword __ pl:priv_list __ KW_ON __ ot:default_privileges_object __ t:(KW_TO / KW_FROM) __ to:user_or_role_list __ wo:with_grant_option? __ db:drop_behavior? {
+      /* export interface alter_default_privileges_stmt_t {
+        type: 'alter';
+        keyword: 'default privileges';
+        for?: { keyword: string; value: user_or_role_list; };
+        in_schema?: ident_list;
+        expr: grant_revoke_stmt_t;
+      }
+      => AstStatement<alter_default_privileges_stmt_t>
+     */
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: 'alter',
+        keyword: 'default privileges',
+        ...(fr ? { for: fr } : {}),
+        ...(sc ? { in_schema: sc } : {}),
+        expr: {
+          ...g,
+          keyword: 'priv',
+          objects: pl,
+          on: {
+            object_type: ot,
+            priv_level: [],
+          },
+          to_from: t[0],
+          user_or_roles: to,
+          with: wo,
+          ...(db ? { suffix: db } : {}),
+        },
+      }
+    }
+  }
+
 alter_index_stmt
   = KW_ALTER __ KW_INDEX __ ife:if_exists? __ s:table_name __ ac:(
       'ATTACH'i __ KW_PARTITION __ t:table_name {
@@ -3414,26 +3460,34 @@ priv_list
       return createList(head, tail)
     }
 object_type
-  = o:(KW_TABLE / 'SEQUENCE'i / 'DATABASE'i / 'DOMAIN' / 'FUNCTION' / 'PROCEDURE'i / 'ROUTINE'i / 'LANGUAGE'i / 'LARGE'i / 'SCHEMA') {
-    // => origin_str_stmt
-    return {
-      type: 'origin',
-      value: o.toUpperCase()
-    }
-  }
-  / KW_ALL __ i:('TABLES'i / 'SEQUENCE'i / 'FUNCTIONS'i / 'PROCEDURES'i / 'ROUTINES'i) __ KW_IN __ KW_SCHEMA {
+  = KW_ALL __ i:('TABLES'i / 'SEQUENCES'i / 'SEQUENCE'i / 'FUNCTIONS'i / 'PROCEDURES'i / 'ROUTINES'i) __ KW_IN __ KW_SCHEMA {
     // => origin_str_stmt
     return {
       type: 'origin',
       value: `all ${i} in schema`
     }
   }
+  / 'FOREIGN'i __ o:(KW_TABLE / 'SERVER'i / 'DATA'i __ 'WRAPPER'i { return 'DATA WRAPPER' }) {
+    // => origin_str_stmt
+    return {
+      type: 'origin',
+      value: `FOREIGN ${o.toUpperCase()}`
+    }
+  }
+  / o:(KW_TABLE / 'SEQUENCE'i / 'DATABASE'i / 'DOMAIN'i / 'FUNCTION'i / 'PROCEDURE'i / 'ROUTINE'i / 'LANGUAGE'i / 'LARGE'i __ 'OBJECT'i { return 'LARGE OBJECT' } / 'SCHEMA'i / 'TYPE'i / KW_TABLESPACE) !ident_part {
+    // => origin_str_stmt
+    return {
+      type: 'origin',
+      value: o.toUpperCase()
+    }
+  }
 priv_level
-  = prefix:(ident __ DOT)? __ name:(ident / STAR) {
-    // => { prefix: string; name: string; }
+  = prefix:(ident __ DOT)? __ name:(ident / STAR) __ args:(LPAREN __ a:alter_func_args? __ RPAREN { return a || [] })? {
+    // => { prefix: string; name: string; args?: alter_func_args; }
       return {
           prefix: prefix && prefix[0],
           name,
+          ...(args ? { args } : {}),
       }
     }
 priv_level_list
@@ -3496,7 +3550,7 @@ grant_revoke_stmt
   = g:grant_revoke_keyword __ pl:priv_list __ KW_ON __ ot:object_type? __ le:priv_level_list __ t:(KW_TO / KW_FROM) &{
       const obj = { revoke: 'from', grant: 'to' }
       return obj[g.type].toLowerCase() === t[0].toLowerCase()
-    } __ to:user_or_role_list __ wo:with_grant_option? {
+    } __ to:user_or_role_list __ wo:with_grant_option? __ gb:('GRANTED'i __ KW_BY __ r:user_or_role { return r })? __ db:drop_behavior? {
       /* export interface grant_revoke_stmt_t {
         type: string;
         grant_option_for?: origin_str_stmt;
@@ -3509,6 +3563,8 @@ grant_revoke_stmt
         to_from: 'to' | 'from';
         user_or_roles?: user_or_role_list;
         with?: with_grant_option;
+        granted_by?: user_or_role;
+        suffix?: drop_behavior;
       }
       => AstStatement<grant_revoke_stmt_t>
      */
@@ -3525,7 +3581,9 @@ grant_revoke_stmt
         },
         to_from: t[0],
         user_or_roles: to,
-        with: wo
+        with: wo,
+        ...(gb ? { granted_by: gb } : {}),
+        ...(db ? { suffix: db } : {}),
       }
     }
   }

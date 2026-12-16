@@ -11,7 +11,7 @@ export type cmd_stmt = drop_stmt | create_stmt | do_stmt | declare_stmt | trunca
 
 export type create_stmt = create_table_stmt | create_constraint_trigger | create_extension_stmt | create_index_stmt | create_sequence | create_db_stmt | create_domain_stmt | create_type_stmt | create_view_stmt | create_aggregate_stmt | create_policy_stmt;
 
-export type alter_stmt = alter_table_stmt | alter_index_stmt | alter_schema_stmt | alter_domain_type_stmt | alter_function_stmt | alter_aggregate_stmt | alter_sequence_stmt;
+export type alter_stmt = alter_default_privileges_stmt | alter_table_stmt | alter_index_stmt | alter_schema_stmt | alter_domain_type_stmt | alter_function_stmt | alter_aggregate_stmt | alter_sequence_stmt;
 
 export type crud_stmt = union_stmt | update_stmt | replace_insert_stmt | insert_no_columns_stmt | delete_stmt | cmd_stmt | proc_stmts;
 
@@ -495,6 +495,18 @@ export interface alter_resource_stmt_node {
       }
 
 export type alter_domain_type_stmt = AstStatement<alter_resource_stmt_node>;
+
+export type default_privileges_object = origin_str_stmt;
+
+export interface alter_default_privileges_stmt_t {
+        type: 'alter';
+        keyword: 'default privileges';
+        for?: { keyword: string; value: user_or_role_list; };
+        in_schema?: ident_list;
+        expr: grant_revoke_stmt_t;
+      }
+
+export type alter_default_privileges_stmt = AstStatement<alter_default_privileges_stmt_t>;
 
 export interface alter_index_stmt_node {
         type: 'alter';
@@ -1016,7 +1028,7 @@ export type priv_list = priv_item[];
 
 export type object_type = origin_str_stmt;
 
-export type priv_level = { prefix: string; name: string; };
+export type priv_level = { prefix: string; name: string; args?: alter_func_args; };
 
 export type priv_level_list = priv_level[];
 
@@ -1042,6 +1054,8 @@ export interface grant_revoke_stmt_t {
         to_from: 'to' | 'from';
         user_or_roles?: user_or_role_list;
         with?: with_grant_option;
+        granted_by?: user_or_role;
+        suffix?: drop_behavior;
       }
 
 export type grant_revoke_stmt = AstStatement<grant_revoke_stmt_t>;

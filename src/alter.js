@@ -1,4 +1,5 @@
 import { columnDefinitionToSQL, columnRefToSQL, columnsToSQL } from './column'
+import { grantAndRevokeToSQL, grantUserOrRoleToSQL } from './command'
 import { createDefinitionToSQL, forValuesToSQL } from './create'
 import { indexTypeAndOptionToSQL } from './index-definition'
 import { tablesToSQL, tableToSQL, tableWithOptionToSQL } from './tables'
@@ -185,9 +186,20 @@ function alterSequenceToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 
+function alterDefaultPrivilegesToSQL(stmt) {
+  const { type, keyword, for: forRole, in_schema: inSchema, expr } = stmt
+  const result = [toUpper(type), toUpper(keyword)]
+  if (forRole) result.push(toUpper(forRole.keyword), forRole.value.map(grantUserOrRoleToSQL).join(', '))
+  if (inSchema) result.push('IN SCHEMA', inSchema.map(name => identifierToSql(name)).join(', '))
+  result.push(grantAndRevokeToSQL(expr))
+  return result.filter(hasVal).join(' ')
+}
+
 function alterToSQL(stmt) {
   const { keyword = 'table' } = stmt
   switch (keyword) {
+    case 'default privileges':
+      return alterDefaultPrivilegesToSQL(stmt)
     case 'aggregate':
       return alterAggregateToSQL(stmt)
     case 'table':
