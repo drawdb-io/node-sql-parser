@@ -765,4 +765,19 @@ describe('transactsql', () => {
     expect(getParsedSql('ALTER TABLE x SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.h))')).to.equal('ALTER TABLE [x] SET (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [dbo].[h]))')
     expect(getParsedSql('ALTER TABLE dbo.Emp ADD PERIOD FOR SYSTEM_TIME (ValidFrom, ValidTo)')).to.equal('ALTER TABLE [dbo].[Emp] ADD PERIOD FOR SYSTEM_TIME ([ValidFrom], [ValidTo])')
   })
+
+  it('should support ALTER TABLE action lists, IF EXISTS drops and constraint storage options', () => {
+    let sql = 'ALTER TABLE t ADD a int NULL, b int NULL, CONSTRAINT ck CHECK (a > 0)'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.expr.map(action => [action.action, action.resource])).to.eql([['add', 'column'], ['add', 'column'], ['add', 'constraint']])
+    expect(getParsedSql(sql)).to.equal('ALTER TABLE [t] ADD [a] INT NULL, [b] INT NULL, CONSTRAINT [ck] CHECK ([a] > 0)')
+    expect(getParsedSql('ALTER TABLE t DROP CONSTRAINT IF EXISTS [FK_x]')).to.equal('ALTER TABLE [t] DROP CONSTRAINT IF EXISTS [FK_x]')
+    expect(getParsedSql('ALTER TABLE t DROP COLUMN IF EXISTS a, b')).to.equal('ALTER TABLE [t] DROP COLUMN IF EXISTS [a], [b]')
+    expect(getParsedSql('ALTER TABLE t DROP CONSTRAINT a, CONSTRAINT IF EXISTS b, COLUMN c')).to.equal('ALTER TABLE [t] DROP CONSTRAINT [a], CONSTRAINT IF EXISTS [b], COLUMN [c]')
+    sql = 'ALTER TABLE [dbo].[x] ADD CONSTRAINT [UQ_x] UNIQUE NONCLUSTERED ([a] ASC) WITH (PAD_INDEX = OFF) ON [PRIMARY]'
+    expect(getParsedSql(sql)).to.equal('ALTER TABLE [dbo].[x] ADD CONSTRAINT [UQ_x] UNIQUE NONCLUSTERED ([a] ASC) WITH (PAD_INDEX = OFF) ON [PRIMARY]')
+    sql = 'ALTER TABLE t ADD CONSTRAINT FK FOREIGN KEY (a) REFERENCES u (a) ON UPDATE CASCADE NOT FOR REPLICATION'
+    expect(getParsedSql(sql)).to.equal('ALTER TABLE [t] ADD CONSTRAINT [FK] FOREIGN KEY ([a]) REFERENCES [u] ([a]) ON UPDATE CASCADE NOT FOR REPLICATION')
+    expect(getParsedSql('CREATE TABLE t (a int, CONSTRAINT pk PRIMARY KEY (a) ON [PRIMARY])')).to.equal('CREATE TABLE [t] ([a] INT, CONSTRAINT [pk] PRIMARY KEY ([a]) ON [PRIMARY])')
+  })
 })

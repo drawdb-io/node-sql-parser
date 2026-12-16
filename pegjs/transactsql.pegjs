@@ -1006,9 +1006,51 @@ alter_table_stmt
     }
 
 alter_action_list
-  = head:alter_action tail:(__ COMMA __ alter_action)* {
-      return createList(head, tail);
+  = head:alter_action tail:(__ COMMA __ alter_action_continued)* {
+      const actions = [head]
+      for (const [, , , item] of tail) {
+        const prev = actions[actions.length - 1]
+        if (!item.continuation) {
+          actions.push(item)
+          continue
+        }
+        const { continuation, definition, keyword, if_exists: ifExists } = item
+        if (prev.action === 'drop' && continuation === 'column' && !definition.definition && !definition.as) {
+          actions.push(prev.resource === 'constraint'
+            ? { action: 'drop', constraint: definition.column.column, keyword, if_exists: ifExists, resource: 'constraint', type: 'alter', continued: true }
+            : { action: 'drop', column: definition.column, keyword, if_exists: ifExists, resource: 'column', type: 'alter', continued: true })
+        } else if (prev.action === 'drop' && continuation === 'drop_column') {
+          actions.push({ action: 'drop', column: definition, keyword, if_exists: ifExists, resource: 'column', type: 'alter', continued: true })
+        } else if (prev.action === 'drop' && continuation === 'drop_constraint') {
+          actions.push({ action: 'drop', constraint: definition, keyword, if_exists: ifExists, resource: 'constraint', type: 'alter', continued: true })
+        } else if (prev.action === 'add' && continuation === 'constraint') {
+          actions.push({ action: 'add', create_definitions: definition, resource: 'constraint', type: 'alter', continued: true })
+        } else if (prev.action === 'add' && continuation === 'column') {
+          actions.push({ action: 'add', ...definition, resource: 'column', type: 'alter', continued: true })
+        } else {
+          error('unexpected item in alter table action list')
+        }
+      }
+      return actions
     }
+
+alter_action_continued
+  = alter_action
+  / c:create_constraint_definition {
+    return { continuation: 'constraint', definition: c }
+  }
+  / kc:KW_COLUMN __ ie:if_exists? __ c:column_ref {
+    return { continuation: 'drop_column', keyword: kc.toLowerCase(), if_exists: ie, definition: c }
+  }
+  / kc:KW_CONSTRAINT __ ie:if_exists? __ c:ident {
+    return { continuation: 'drop_constraint', keyword: kc.toLowerCase(), if_exists: ie, definition: c }
+  }
+  / ie:if_exists __ c:column_ref {
+    return { continuation: 'column', if_exists: ie, definition: { column: c } }
+  }
+  / c:create_column_definition {
+    return { continuation: 'column', definition: c }
+  }
 
 alter_action
   = ALTER_SET_TABLE_OPTIONS
@@ -1061,10 +1103,12 @@ ALTER_ADD_COLUMN
 ALTER_DROP_COLUMN
   = KW_DROP __
     kc:KW_COLUMN? __
+    ie:(i:if_exists &{ return kc } { return i })? __
     c:column_ref {
       return {
         action: 'drop',
         column: c,
+        if_exists: ie,
         keyword: kc,
         resource: 'column',
         type: 'alter',
@@ -1129,10 +1173,11 @@ ALTER_ADD_CONSTRAINT
     }
 
 ALTER_DROP_CONSTRAINT
-  = KW_DROP __ kc:KW_CONSTRAINT __ c:ident_name {
+  = KW_DROP __ kc:KW_CONSTRAINT __ ie:if_exists? __ c:ident {
       return {
         action: 'drop',
         constraint: c,
+        if_exists: ie,
         keyword: kc.toLowerCase(),
         resource: 'constraint',
         type: 'alter',
@@ -1248,8 +1293,11 @@ constraint_name
   }
 
 create_with_index_options
-  = KW_WITH __ LPAREN __ l: index_options_list __ RPAREN __ KW_ON __ LBRAKE __ o:ident_name __ RBRAKE {
-    return { with: l, on:o }
+  = KW_WITH __ LPAREN __ l: index_options_list __ RPAREN __ o:(KW_ON __ LBRAKE? __ n:ident_name __ RBRAKE? { return n })? {
+    return { with: l, on: o }
+  }
+  / KW_ON __ LBRAKE? __ o:ident_name __ RBRAKE? {
+    return { on: o }
   }
   / l:(index_options / index_options_list) {
     return { index_options: l }
@@ -1276,10 +1324,10 @@ create_constraint_unique
   = kc:constraint_name? __
   u:KW_UNIQUE __
   p:(KW_INDEX / KW_KEY)? __
-  i:column? __
+  i:(!(KW_CLUSTERED / KW_NONCLUSTERED) c:column { return c })? __
   t:index_type? __
   de:cte_column_definition __
-  id:index_options? {
+  id:create_with_index_options? {
     return {
         constraint: kc && kc.constraint,
         definition: de,
@@ -1288,7 +1336,7 @@ create_constraint_unique
         index_type: t,
         index: i,
         resource: 'constraint',
-        index_options: id
+        ...id
       }
   }
 
@@ -1322,7 +1370,8 @@ create_constraint_foreign
   p:('FOREIGN KEY'i) __
   i:column? __
   de:cte_column_definition __
-  id:reference_definition? {
+  id:reference_definition? __
+  nfr:('NOT'i __ 'FOR'i __ 'REPLICATION'i)? {
     return {
         constraint: kc && kc.constraint,
         definition: de,
@@ -1330,7 +1379,8 @@ create_constraint_foreign
         keyword: kc && kc.keyword,
         index: i,
         resource: 'constraint',
-        reference_definition: id
+        reference_definition: id,
+        not_for_replication: nfr ? 'not for replication' : undefined,
       }
   }
 

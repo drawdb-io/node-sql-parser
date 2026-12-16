@@ -20,6 +20,7 @@ function alterExprToSQL(expr) {
   const {
     action,
     check_option: checkOption,
+    continued,
     create_definitions: createDefinition,
     if_not_exists: ifNotExists, keyword,
     if_exists: ifExists,
@@ -76,7 +77,7 @@ function alterExprToSQL(expr) {
   }
   const alterArray = [
     toUpper(checkOption),
-    toUpper(action),
+    !continued && toUpper(action),
     toUpper(keyword),
     toUpper(ifNotExists),
     toUpper(ifExists),

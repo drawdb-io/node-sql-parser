@@ -20,6 +20,7 @@ function constraintDefinitionToSQL(constraintDefinition) {
     reference_definition: referenceDefinition,
     for: forColumn,
     with_values: withValues,
+    not_for_replication: notForReplication,
   } = constraintDefinition
   const constraintSQL = []
   const { database } = getParserOpt()
@@ -31,6 +32,7 @@ function constraintDefinitionToSQL(constraintDefinition) {
   constraintSQL.push(database.toLowerCase() !== 'sqlite' && identifierToSql(index))
   constraintSQL.push(...indexTypeAndOptionToSQL(constraintDefinition))
   constraintSQL.push(...columnReferenceDefinitionToSQL(referenceDefinition))
+  constraintSQL.push(toUpper(notForReplication))
   constraintSQL.push(toUpper(enforced))
   constraintSQL.push(commonOptionConnector('FOR', identifierToSql, forColumn))
   constraintSQL.push(literalToSQL(withValues))
