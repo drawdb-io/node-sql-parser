@@ -1010,6 +1010,23 @@ create_sequence_definition
   / sequence_definition_cycle
   / sequence_definition_owned
 
+identity_sequence_option
+  = create_sequence_definition
+  / 'SEQUENCE'i __ 'NAME'i __ t:table_name {
+    // => sequence_definition
+    return {
+      resource: 'sequence',
+      prefix: 'sequence name',
+      value: { type: 'column_ref', table: t.schema || t.db || null, column: t.table }
+    }
+  }
+
+identity_sequence_options
+  = LPAREN __ head:identity_sequence_option tail:(__ identity_sequence_option)* __ RPAREN {
+    // => identity_sequence_option[]
+    return createList(head, tail, 1)
+  }
+
 create_sequence_definition_list
   = head: create_sequence_definition tail:(__ create_sequence_definition)* {
     // => create_sequence_definition[]
@@ -1237,12 +1254,20 @@ column_definition_opt
     // => { comment: keyword_comment; }
     return { comment: co }
   }
-  / gbd:('GENERATED'i)? __ 'BY'i __ 'DEFAULT'i __ 'AS'i __ 'IDENTITY'i {
-    // => { generated_by_default: { type: 'origin', value: string } }
+  / gbd:('GENERATED'i)? __ 'BY'i __ 'DEFAULT'i __ 'AS'i __ 'IDENTITY'i __ so:identity_sequence_options? {
+    // => { generated_by_default: { type: 'origin', value: string, sequence_options?: identity_sequence_options } }
     const sql = []
     if (gbd) sql.push('generated')
     sql.push('by', 'default', 'as', 'identity')
-    return { generated_by_default: { type: 'origin', value: sql.join(' ').toLowerCase('') } }
+    return { generated_by_default: { type: 'origin', value: sql.join(' ').toLowerCase(''), ...(so ? { sequence_options: so } : {}) } }
+  }
+  / 'GENERATED'i __ 'ALWAYS'i __ 'AS'i __ 'IDENTITY'i __ so:identity_sequence_options? {
+    // => { generated_always: { type: 'origin', value: string, sequence_options?: identity_sequence_options } }
+    return { generated_always: { type: 'origin', value: 'generated always as identity', ...(so ? { sequence_options: so } : {}) } }
+  }
+  / 'GENERATED'i __ 'ALWAYS'i __ 'AS'i __ LPAREN __ e:expr __ RPAREN __ st:'STORED'i? {
+    // => { generated: { type: 'generated'; expr: expr; value: 'generated always as'; storage_type?: 'stored'; } }
+    return { generated: { type: 'generated', expr: e, value: 'generated always as', storage_type: st && st.toLowerCase() } }
   }
   / ca:collate_expr {
     // => { collate: collate_expr; }
@@ -1850,6 +1875,7 @@ alter_action
   / ALTER_COLUMN_DATA_TYPE
   / ALTER_COLUMN_DEFAULT
   / ALTER_COLUMN_NOT_NULL
+  / ALTER_COLUMN_ADD_IDENTITY
   / ALTER_REPLICA_IDENTITY
   / ALTER_ROW_LEVEL_SECURITY
 
@@ -2152,6 +2178,28 @@ ALTER_COLUMN_DEFAULT
         default_val: {
           type: 'drop default',
         },
+        type: 'alter',
+      }
+  }
+
+ALTER_COLUMN_ADD_IDENTITY
+  = KW_ALTER __ kc:KW_COLUMN? __ c:column_ref __ KW_ADD __ 'GENERATED'i __ g:('ALWAYS'i / 'BY'i __ 'DEFAULT'i) __ 'AS'i __ 'IDENTITY'i __ so:identity_sequence_options? {
+    /* => {
+        action: 'alter';
+        keyword?: KW_COLUMN;
+        generated_always?: { type: 'origin', value: string, sequence_options?: identity_sequence_options };
+        generated_by_default?: { type: 'origin', value: string, sequence_options?: identity_sequence_options };
+        type: 'alter';
+      } & create_column_definition;
+      */
+      const always = !Array.isArray(g)
+      const identity = { type: 'origin', value: `add generated ${always ? 'always' : 'by default'} as identity`, ...(so ? { sequence_options: so } : {}) }
+      return {
+        action: 'alter',
+        column: c,
+        keyword: kc,
+        resource: 'column',
+        [always ? 'generated_always' : 'generated_by_default']: identity,
         type: 'alter',
       }
   }

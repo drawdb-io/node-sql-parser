@@ -144,7 +144,10 @@ function columnOption(definition) {
     primary_key_order: primaryKeyOrder,
     primary_key_on_conflict: primaryKeyOnConflict,
     unique_on_conflict: uniqueOnConflict,
+    generated_always: generatedAlways,
   } = definition
+  const identity = generateByDefault || generatedAlways
+  const identityOptions = identity && identity.sequence_options && `(${identity.sequence_options.map(opt => [toUpper(opt.prefix), exprToSQL(opt.value)].filter(hasVal).join(' ')).join(' ')})`
   const nullSQL = [toUpper(nullable && nullable.action), toUpper(nullable && nullable.value), toUpper(nullable && nullable.on_conflict)].filter(hasVal).join(' ')
   columnOpt.push(toUpper(persisted), toUpper(filestream), toUpper(rowguidcol), toUpper(sparse))
   if (masked) columnOpt.push(`MASKED WITH (FUNCTION = ${literalToSQL(masked.function)})`)
@@ -160,7 +163,7 @@ function columnOption(definition) {
   if (generated) columnOpt.push(nullSQL)
   if (database.toLowerCase() === 'sqlite') columnOpt.push(toUpper(primaryKey), toUpper(primaryKeyOrder), toUpper(primaryKeyOnConflict), autoIncrementToSQL(autoIncrement), toUpper(uniqueKey), toUpper(uniqueOnConflict))
   else columnOpt.push(autoIncrementToSQL(autoIncrement), toUpper(notForReplication), keyToSQL(primaryKey, primaryKeyOptions), keyToSQL(uniqueKey, uniqueOptions), inlineIndex && indexDefinitionToSQL(inlineIndex))
-  columnOpt.push(literalToSQL(generateByDefault), commentToSQL(comment))
+  columnOpt.push(literalToSQL(identity), identityOptions, commentToSQL(comment))
   columnOpt.push(...commonTypeValue(characterSet))
   if (database.toLowerCase() !== 'sqlite') columnOpt.push(exprToSQL(collate))
   columnOpt.push(...commonTypeValue(columnFormat))

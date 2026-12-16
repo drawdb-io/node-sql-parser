@@ -213,6 +213,10 @@ export type sequence_definition_owned = sequence_definition;
 
 export type create_sequence_definition = sequence_definition_increment | sequence_definition_minval | sequence_definition_maxval | sequence_definition_start | sequence_definition_cache | sequence_definition_cycle | sequence_definition_owned;
 
+export type identity_sequence_option = create_sequence_definition | sequence_definition;
+
+export type identity_sequence_options = identity_sequence_option[];
+
 export type create_sequence_definition_list = create_sequence_definition[];
 
 export type include_column = { type: 'include', keyword: 'include', columns: column_list };
@@ -296,7 +300,7 @@ export type create_table_definition = create_definition[];
 
 export type create_definition = create_column_definition | create_index_definition | create_fulltext_spatial_index_definition | create_constraint_definition;
 
-export type column_definition_opt = column_constraint | { auto_increment: 'auto_increment'; } | { unique: 'unique' | 'unique key'; } | { unique: 'key' | 'primary key'; } | { comment: keyword_comment; } | { generated_by_default: { type: 'origin', value: string } } | { collate: collate_expr; } | { column_format: column_format; } | { storage: storage } | { reference_definition: reference_definition; } | { check: check_constraint_definition; } | { deferrable: constraint_deferrable; } | { character_set: { type: 'CHARACTER SET'; symbol: '=' | null; value: ident_without_kw_type; } };
+export type column_definition_opt = column_constraint | { auto_increment: 'auto_increment'; } | { unique: 'unique' | 'unique key'; } | { unique: 'key' | 'primary key'; } | { comment: keyword_comment; } | { generated_by_default: { type: 'origin', value: string, sequence_options?: identity_sequence_options } } | { generated_always: { type: 'origin', value: string, sequence_options?: identity_sequence_options } } | { generated: { type: 'generated'; expr: expr; value: 'generated always as'; storage_type?: 'stored'; } } | { collate: collate_expr; } | { column_format: column_format; } | { storage: storage } | { reference_definition: reference_definition; } | { check: check_constraint_definition; } | { deferrable: constraint_deferrable; } | { character_set: { type: 'CHARACTER SET'; symbol: '=' | null; value: ident_without_kw_type; } };
 
 
 
@@ -460,7 +464,7 @@ export type alter_table_stmt = AstStatement<alter_table_stmt_node>;
 
 export type alter_action_list = alter_action[];
 
-export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_VALIDATE_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_REPLICA_IDENTITY | ALTER_ROW_LEVEL_SECURITY;
+export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_VALIDATE_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_COLUMN_ADD_IDENTITY | ALTER_REPLICA_IDENTITY | ALTER_ROW_LEVEL_SECURITY;
 
 
 
@@ -594,6 +598,16 @@ export type ALTER_COLUMN_DEFAULT = {
         action: 'alter';
         keyword?: KW_COLUMN;
         default_val?: { type: 'set default', value: expr };
+        type: 'alter';
+      } & create_column_definition;;
+
+
+
+export type ALTER_COLUMN_ADD_IDENTITY = {
+        action: 'alter';
+        keyword?: KW_COLUMN;
+        generated_always?: { type: 'origin', value: string, sequence_options?: identity_sequence_options };
+        generated_by_default?: { type: 'origin', value: string, sequence_options?: identity_sequence_options };
         type: 'alter';
       } & create_column_definition;;
 
