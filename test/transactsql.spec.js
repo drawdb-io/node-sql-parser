@@ -669,4 +669,16 @@ describe('transactsql', () => {
     expect(getParsedSql(sql)).to.equal('CREATE SEQUENCE [s] AS INT START WITH -5 INCREMENT BY -1 MINVALUE -100 MAXVALUE 100 NO CYCLE CACHE 10')
     expect(getParsedSql('CREATE SEQUENCE s START WITH 1 NO CACHE CYCLE NO MINVALUE')).to.equal('CREATE SEQUENCE [s] START WITH 1 NO CACHE CYCLE NO MINVALUE')
   })
+
+  it('should support create type from a base type and as table', () => {
+    let sql = 'CREATE TYPE [dbo].[Phone] FROM [varchar](20) NULL'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.keyword).to.equal('type')
+    expect(ast.name).to.eql({ schema: 'dbo', name: 'Phone' })
+    expect(ast.base_type.dataType).to.equal('VARCHAR')
+    expect(getParsedSql(sql)).to.equal('CREATE TYPE [dbo].[Phone] FROM VARCHAR(20) NULL')
+    expect(getParsedSql('CREATE TYPE Flag FROM bit NOT NULL')).to.equal('CREATE TYPE [Flag] FROM BIT NOT NULL')
+    sql = 'CREATE TYPE dbo.Ids AS TABLE ([Id] INT NOT NULL, PRIMARY KEY CLUSTERED ([Id]))'
+    expect(getParsedSql(sql)).to.equal('CREATE TYPE [dbo].[Ids] AS TABLE ([Id] INT NOT NULL, PRIMARY KEY CLUSTERED ([Id]))')
+  })
 })

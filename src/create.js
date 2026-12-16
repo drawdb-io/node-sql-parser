@@ -306,13 +306,15 @@ function createDomainToSQL(stmt) {
 }
 
 function createTypeToSQL(stmt) {
-  const { as, create_definitions: createDefinition, keyword, name, resource, type } = stmt
+  const { as, base_type: baseType, create_definitions: createDefinition, keyword, name, nullable, resource, type } = stmt
   const sql = [
     toUpper(type),
     toUpper(keyword),
     [identifierToSql(name.schema), identifierToSql(name.name)].filter(hasVal).join('.'),
     toUpper(as),
     toUpper(resource),
+    baseType && exprToSQL(baseType),
+    toUpper(nullable && nullable.value),
   ]
   if (createDefinition) {
     const definitionSQL = []

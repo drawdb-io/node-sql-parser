@@ -154,6 +154,7 @@ cmd_stmt
 create_stmt
   = create_table_stmt
   / create_sequence
+  / create_type_stmt
   / create_view_stmt
   / create_index_stmt
   / create_db_stmt
@@ -274,6 +275,37 @@ create_index_stmt
         }
     }
   }
+
+create_type_stmt
+  = a:KW_CREATE __ k:KW_TYPE __ s:table_name __ 'FROM'i __ d:data_type __ n:(literal_not_null / literal_null)? {
+      if (n && !n.value) n.value = 'null'
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: k.toLowerCase(),
+          name: { schema: s.db, name: s.table },
+          as: 'from',
+          base_type: { type: 'datatype', ...d },
+          nullable: n,
+        }
+      }
+    }
+  / a:KW_CREATE __ k:KW_TYPE __ s:table_name __ KW_AS __ KW_TABLE __ c:create_table_definition {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: k.toLowerCase(),
+          name: { schema: s.db, name: s.table },
+          as: 'as',
+          resource: 'table',
+          create_definitions: c,
+        }
+      }
+    }
 
 create_sequence
   = a:KW_CREATE __
