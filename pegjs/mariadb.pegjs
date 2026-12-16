@@ -1513,13 +1513,14 @@ create_constraint_unique
   }
 
 create_constraint_check
-  = kc:constraint_name? __ u:'CHECK'i __ nfr:('NOT'i __ 'FOR'i __ 'REPLICATION'i __)? LPAREN __ c:or_and_expr __ RPAREN {
+  = kc:constraint_name? __ u:'CHECK'i __ nfr:('NOT'i __ 'FOR'i __ 'REPLICATION'i __)? LPAREN __ c:or_and_expr __ RPAREN __ ne:(KW_NOT? __ 'ENFORCED'i !ident_part)? {
     return {
         constraint_type: u.toLowerCase(),
         keyword: kc && kc.keyword,
         constraint: kc && kc.constraint,
         index_type: nfr && { keyword: 'not for replication' },
         definition: [c],
+        enforced: ne ? (ne[0] ? 'not enforced' : 'enforced') : undefined,
         resource: 'constraint',
       }
   }
@@ -1623,7 +1624,7 @@ create_option_character_set
   }
 
 table_option
-  = kw:('AUTO_INCREMENT'i / 'AVG_ROW_LENGTH'i / 'KEY_BLOCK_SIZE'i / 'MAX_ROWS'i / 'MIN_ROWS'i / 'STATS_SAMPLE_PAGES'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:literal_numeric {
+  = kw:('AUTO_INCREMENT'i / 'AVG_ROW_LENGTH'i / 'KEY_BLOCK_SIZE'i / 'MAX_ROWS'i / 'MIN_ROWS'i / 'STATS_SAMPLE_PAGES'i / 'IETF_QUOTES'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:literal_numeric {
     return {
       keyword: kw.toLowerCase(),
       symbol: s,
@@ -1638,7 +1639,7 @@ table_option
       value: v
     }
   }
-  / kw:('PACK_KEYS'i / 'STATS_PERSISTENT'i / 'STATS_AUTO_RECALC'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:([01] / 'DEFAULT'i) {
+  / kw:('PACK_KEYS'i / 'STATS_PERSISTENT'i / 'STATS_AUTO_RECALC'i / 'STATS_SAMPLE_PAGES'i) __ s:(KW_ASSIGIN_EQUAL)? __ v:([01] !ident_part { return text() } / 'DEFAULT'i) {
     return {
       keyword: kw.toLowerCase(),
       symbol: s,
@@ -1695,7 +1696,7 @@ table_option
       value: v.join('').toUpperCase()
     }
   }
-  / kw:'ENGINE'i __ s:(KW_ASSIGIN_EQUAL)? __ c:ident_name {
+  / kw:('ENGINE'i / 'SECONDARY_ENGINE'i) __ s:(KW_ASSIGIN_EQUAL)? __ c:ident_name {
     return {
       keyword: kw.toLowerCase(),
       symbol: s,
@@ -2701,6 +2702,11 @@ index_option
     return {
       type: k.toLowerCase(),
       expr: k.toLowerCase()
+    }
+  }
+  / k:(KW_NOT __ 'IGNORED'i / 'IGNORED'i) !ident_part {
+    return {
+      type: Array.isArray(k) ? 'not ignored' : 'ignored',
     }
   }
   / keyword_comment

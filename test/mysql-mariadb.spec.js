@@ -1756,4 +1756,10 @@ describe('mysql', () => {
       expect(getParsedSql('ALTER TABLE IF EXISTS t ADD COLUMN IF NOT EXISTS a int, DROP COLUMN IF EXISTS b, DROP INDEX IF EXISTS idx, DROP FOREIGN KEY IF EXISTS fk', opt)).to.equal('ALTER TABLE IF EXISTS `t` ADD COLUMN IF NOT EXISTS `a` INT, DROP COLUMN IF EXISTS `b`, DROP INDEX IF EXISTS idx, DROP FOREIGN KEY IF EXISTS `fk`')
     })
   })
+
+  it('should support enforced check constraints, ignored indexes and more table options', () => {
+    ;[undefined, mariadb].forEach(opt => {
+      expect(getParsedSql('CREATE TABLE t (id int, CONSTRAINT `t_chk_1` CHECK (`id` > 0) NOT ENFORCED, CHECK (id < 9) ENFORCED, KEY k (id) IGNORED, KEY k2 (id) NOT IGNORED) STATS_SAMPLE_PAGES = DEFAULT SECONDARY_ENGINE=RAPID', opt)).to.equal('CREATE TABLE `t` (`id` INT, CONSTRAINT `t_chk_1` CHECK (`id` > 0) NOT ENFORCED, CHECK (`id` < 9) ENFORCED, KEY k (`id`) IGNORED, KEY k2 (`id`) NOT IGNORED) STATS_SAMPLE_PAGES = DEFAULT SECONDARY_ENGINE = RAPID')
+    })
+  })
 })
