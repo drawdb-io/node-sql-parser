@@ -2805,4 +2805,14 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER TABLE IF EXISTS ONLY public.t DROP CONSTRAINT IF EXISTS t_fk', opt)).to.equal('ALTER TABLE IF EXISTS ONLY "public"."t" DROP CONSTRAINT IF EXISTS "t_fk"')
     expect(getParsedSql('ALTER TABLE t DROP CONSTRAINT c CASCADE', opt)).to.equal('ALTER TABLE "t" DROP CONSTRAINT "c" CASCADE')
   })
+
+  it('should support more ALTER TABLE actions', () => {
+    expect(getParsedSql('ALTER TABLE t ALTER COLUMN a SET STATISTICS 100, ALTER a SET STORAGE EXTERNAL', opt)).to.equal('ALTER TABLE "t" ALTER COLUMN a SET STATISTICS 100, ALTER a SET STORAGE EXTERNAL')
+    expect(getParsedSql('ALTER TABLE t CLUSTER ON t_idx', opt)).to.equal('ALTER TABLE "t" CLUSTER ON "t_idx"')
+    expect(getParsedSql('ALTER TABLE t SET (fillfactor = 50, autovacuum_enabled = false)', opt)).to.equal('ALTER TABLE "t" SET (fillfactor = 50, autovacuum_enabled = FALSE)')
+    expect(getParsedSql('ALTER TABLE t ENABLE TRIGGER ALL, DISABLE TRIGGER t_trig', opt)).to.equal('ALTER TABLE "t" ENABLE TRIGGER ALL, DISABLE TRIGGER "t_trig"')
+    expect(getParsedSql('ALTER TABLE t SET SCHEMA other', opt)).to.equal('ALTER TABLE "t" SET SCHEMA "other"')
+    expect(getParsedSql('ALTER TABLE t NO INHERIT public.parent', opt)).to.equal('ALTER TABLE "t" NO INHERIT "public"."parent"')
+    expect(getParsedSql('ALTER TABLE t SET TABLESPACE x, SET LOGGED', opt)).to.equal('ALTER TABLE "t" SET TABLESPACE "x", SET LOGGED')
+  })
 })

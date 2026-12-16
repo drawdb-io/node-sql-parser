@@ -496,7 +496,7 @@ export type alter_table_stmt = AstStatement<alter_table_stmt_node>;
 
 export type alter_action_list = alter_action[];
 
-export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_VALIDATE_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_COLUMN_ADD_IDENTITY | ALTER_REPLICA_IDENTITY | ALTER_ROW_LEVEL_SECURITY | ALTER_ATTACH_PARTITION | ALTER_DETACH_PARTITION;
+export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_VALIDATE_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_COLUMN_ADD_IDENTITY | ALTER_REPLICA_IDENTITY | ALTER_ROW_LEVEL_SECURITY | ALTER_ATTACH_PARTITION | ALTER_SET_SCHEMA | ALTER_TABLE_MISC | ALTER_COLUMN_MISC | ALTER_DETACH_PARTITION;
 
 
 
@@ -654,6 +654,28 @@ export type ALTER_COLUMN_NOT_NULL = {
         action: 'alter';
         keyword?: KW_COLUMN;
         nullable: literal_not_null;
+        type: 'alter';
+      } & create_column_definition;;
+
+
+
+export type ALTER_TABLE_MISC = {
+        action: string;
+        keyword?: string;
+        prefix?: string;
+        resource: 'object';
+        object?: ident | table_name;
+        options?: storage_parameter[];
+        type: 'alter';
+      } | { action: string; keyword: string; resource: 'object'; type: 'alter'; } | { action: string; resource: 'object'; options: storage_parameter[]; type: 'alter'; } | { action: 'cluster'; keyword: 'on'; resource: 'object'; object: ident; type: 'alter'; } | { action: string; resource: 'object'; object: table_name; type: 'alter'; } | { action: string; keyword: string; prefix?: string; resource: 'object'; object?: ident; type: 'alter'; };
+
+
+
+export type ALTER_COLUMN_MISC = {
+        action: 'alter';
+        keyword?: KW_COLUMN;
+        resource: 'column';
+        suffix: { keyword: string; };
         type: 'alter';
       } & create_column_definition;;
 

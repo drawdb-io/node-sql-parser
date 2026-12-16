@@ -71,6 +71,10 @@ function alterExprToSQL(expr) {
     case 'key':
       name = identifierToSql(expr[resource])
       break
+    case 'object':
+      if (expr.object) name = typeof expr.object === 'string' ? identifierToSql(expr.object) : tableToSQL(expr.object)
+      if (expr.options) dataType = [`(${expr.options.map(opt => [opt.keyword, opt.symbol, exprToSQL(opt.value)].filter(hasVal).join(' ')).join(', ')})`]
+      break
     case 'partition_table':
       name = tableToSQL(expr.table)
       if (expr.for_values) dataType = [forValuesToSQL(expr.for_values)]

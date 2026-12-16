@@ -1982,6 +1982,9 @@ alter_action
   / ALTER_REPLICA_IDENTITY
   / ALTER_ROW_LEVEL_SECURITY
   / ALTER_ATTACH_PARTITION
+  / ALTER_SET_SCHEMA
+  / ALTER_TABLE_MISC
+  / ALTER_COLUMN_MISC
   / ALTER_DETACH_PARTITION
 
 ALTER_ADD_COLUMN
@@ -2338,6 +2341,64 @@ ALTER_COLUMN_NOT_NULL
         keyword: kc,
         resource: 'column',
         nullable: n,
+        type: 'alter',
+      }
+  }
+
+ALTER_TABLE_MISC
+  = KW_SET __ KW_TABLESPACE __ t:ident {
+    /* => {
+        action: string;
+        keyword?: string;
+        prefix?: string;
+        resource: 'object';
+        object?: ident | table_name;
+        options?: storage_parameter[];
+        type: 'alter';
+      }
+      */
+      return { action: 'set', keyword: 'tablespace', resource: 'object', object: t, type: 'alter' }
+  }
+  / KW_SET __ k:('LOGGED'i / 'UNLOGGED'i / 'WITHOUT'i __ 'CLUSTER'i { return 'without cluster' } / 'WITHOUT'i __ 'OIDS'i { return 'without oids' }) !ident_part {
+      // => { action: string; keyword: string; resource: 'object'; type: 'alter'; }
+      return { action: 'set', keyword: k.toLowerCase(), resource: 'object', type: 'alter' }
+  }
+  / a:(KW_SET / 'RESET'i) __ LPAREN __ head:storage_parameter tail:(__ COMMA __ storage_parameter)* __ RPAREN {
+      // => { action: string; resource: 'object'; options: storage_parameter[]; type: 'alter'; }
+      return { action: a.toLowerCase(), resource: 'object', options: createList(head, tail), type: 'alter' }
+  }
+  / 'CLUSTER'i __ KW_ON __ i:ident {
+      // => { action: 'cluster'; keyword: 'on'; resource: 'object'; object: ident; type: 'alter'; }
+      return { action: 'cluster', keyword: 'on', resource: 'object', object: i, type: 'alter' }
+  }
+  / n:('NO'i __)? 'INHERIT'i __ t:table_name {
+      // => { action: string; resource: 'object'; object: table_name; type: 'alter'; }
+      return { action: n ? 'no inherit' : 'inherit', resource: 'object', object: t, type: 'alter' }
+  }
+  / a:('ENABLE'i / 'DISABLE'i) __ m:('REPLICA'i / 'ALWAYS'i)? __ k:('TRIGGER'i / 'RULE'i) __ t:(v:('ALL'i / 'USER'i) !ident_part { return { prefix: v.toLowerCase() } } / i:ident { return { object: i } }) {
+      // => { action: string; keyword: string; prefix?: string; resource: 'object'; object?: ident; type: 'alter'; }
+      return { action: [a, m].filter(Boolean).join(' ').toLowerCase(), keyword: k.toLowerCase(), resource: 'object', ...t, type: 'alter' }
+  }
+
+ALTER_COLUMN_MISC
+  = KW_ALTER __ kc:KW_COLUMN? __ c:column_ref __ o:(
+      KW_SET __ 'STATISTICS'i __ n:literal_numeric { return `set statistics ${n.value}` }
+      / KW_SET __ k:('STORAGE'i / 'COMPRESSION'i) __ v:ident_name { return `set ${k} ${v}` }
+    ) {
+    /* => {
+        action: 'alter';
+        keyword?: KW_COLUMN;
+        resource: 'column';
+        suffix: { keyword: string; };
+        type: 'alter';
+      } & create_column_definition;
+      */
+      return {
+        action: 'alter',
+        column: c,
+        keyword: kc,
+        resource: 'column',
+        suffix: { keyword: o.toLowerCase() },
         type: 'alter',
       }
   }
