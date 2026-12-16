@@ -421,4 +421,14 @@ describe('sqlite', () => {
     const sql = 'CREATE TABLE t (a NVARCHAR NOT NULL UNIQUE, b DATETIME2, c UUID, d UNIQUEIDENTIFIER NOT NULL DEFAULT 1, e BINARY, f VARBINARY(16))'
     expect(getParsedSql(sql)).to.equal('CREATE TABLE "t" ("a" NVARCHAR NOT NULL UNIQUE, "b" DATETIME2, "c" UUID, "d" UNIQUEIDENTIFIER NOT NULL DEFAULT 1, "e" BINARY, "f" VARBINARY(16))')
   })
+
+  it('should support right and full outer joins', () => {
+    expect(getParsedSql('SELECT * FROM "a" RIGHT JOIN "b" ON "a"."x" = "b"."y"')).to.equal('SELECT * FROM "a" RIGHT JOIN "b" ON "a"."x" = "b"."y"')
+    expect(getParsedSql('SELECT * FROM a RIGHT OUTER JOIN b ON a.x = b.y')).to.equal('SELECT * FROM "a" RIGHT JOIN "b" ON "a"."x" = "b"."y"')
+    expect(getParsedSql('SELECT * FROM a FULL OUTER JOIN b ON a.x = b.y')).to.equal('SELECT * FROM "a" FULL JOIN "b" ON "a"."x" = "b"."y"')
+  })
+
+  it('should support a table with no columns', () => {
+    expect(getParsedSql('CREATE TABLE IF NOT EXISTS "t" (\n\n);')).to.equal('CREATE TABLE IF NOT EXISTS "t" ()')
+  })
 })

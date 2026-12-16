@@ -152,6 +152,7 @@ cmd_stmt
 
 create_stmt
   = create_table_stmt
+  / create_view_stmt
   / create_index_stmt
   / create_db_stmt
 
@@ -305,6 +306,28 @@ create_table_stmt
     tp:KW_TEMPORARY? __
     KW_TABLE __
     ife:if_not_exists_stmt? __
+    t:table_name __
+    LPAREN __ RPAREN __
+    to:table_options? {
+      tableList.add(`create::${[t.server, t.db, t.schema].filter(Boolean).join('.') || null}::${t.table}`)
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: 'table',
+          temporary: tp && tp[0].toLowerCase(),
+          if_not_exists: ife,
+          table: [t],
+          create_definitions: [],
+          table_options: to
+        }
+      }
+    }
+  / a:KW_CREATE __
+    tp:KW_TEMPORARY? __
+    KW_TABLE __
+    ife:if_not_exists_stmt? __
     t:table_ref_list __
     c:create_table_definition __
     to:table_options? __
@@ -367,6 +390,9 @@ create_like_table
 create_table_definition
   = LPAREN __ head:create_definition tail:(__ COMMA __ create_definition)* __ COMMA? __ RPAREN {
       return createList(head, tail);
+    }
+  / LPAREN __ RPAREN {
+      return [];
     }
 
 create_definition
@@ -710,6 +736,32 @@ view_with
   = KW_WITH __ "CHECK"i __ "OPTION"i {
     return 'with check option'
   }
+
+create_view_stmt
+  = KW_CREATE __
+    or:(KW_OR __ KW_ALTER)? __
+    KW_VIEW __
+    t:table_name __
+    c:(LPAREN __ column_list __ RPAREN)? __
+    w:(KW_WITH __ view_attribute_list)? __
+    KW_AS __ s:select_stmt_nake __
+    e:view_with? {
+      tableList.add(`create::${[t.server, t.db, t.schema].filter(Boolean).join('.') || null}::${t.table}`)
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: 'create',
+          keyword: 'view',
+          replace: or && 'or alter',
+          view: { db: t.db, schema: t.schema, view: t.table },
+          columns: c && c[2],
+          attributes: w && w[2],
+          select: s,
+          with: e
+        }
+      };
+    }
 
 alter_view_stmt
   = KW_ALTER  __

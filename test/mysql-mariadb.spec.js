@@ -1548,4 +1548,21 @@ describe('mysql', () => {
       expect(getParsedSql('create table t (id int, index idx using btree (id))')).to.equal('CREATE TABLE `t` (`id` INT, INDEX idx USING BTREE (`id`))')
     })
   })
+
+  describe('mariadb export ddl', () => {
+    it('should support create or replace table', () => {
+      expect(getParsedSql('CREATE OR REPLACE TABLE `p` (`id` BIGINT AUTO_INCREMENT, PRIMARY KEY(`id`))', mariadb)).to.equal('CREATE OR REPLACE TABLE `p` (`id` BIGINT AUTO_INCREMENT, PRIMARY KEY (`id`))')
+      expect(getParsedSql('CREATE OR REPLACE TEMPORARY TABLE t LIKE p', mariadb)).to.equal('CREATE OR REPLACE TEMPORARY TABLE `t` LIKE `p`')
+    })
+
+    it('should support alter table add foreign key with or without a constraint name', () => {
+      expect(getParsedSql('ALTER TABLE `c`\nADD FOREIGN KEY(`a`, `b`) REFERENCES `p`(`x`, `y`)\nON UPDATE CASCADE ON DELETE SET NULL;', mariadb)).to.equal('ALTER TABLE `c` ADD FOREIGN KEY (`a`, `b`) REFERENCES `p` (`x`, `y`) ON UPDATE CASCADE ON DELETE SET NULL')
+      expect(getParsedSql('ALTER TABLE `c` ADD CONSTRAINT `fk` FOREIGN KEY (`a`) REFERENCES `p` (`id`)', mariadb)).to.equal('ALTER TABLE `c` ADD CONSTRAINT `fk` FOREIGN KEY (`a`) REFERENCES `p` (`id`)')
+    })
+  })
+
+  it('should support a table with no columns', () => {
+    expect(getParsedSql('CREATE TABLE IF NOT EXISTS `t` (\n\n);')).to.equal('CREATE TABLE IF NOT EXISTS `t` ()')
+    expect(getParsedSql('CREATE OR REPLACE TABLE `t` (\n\n);', mariadb)).to.equal('CREATE OR REPLACE TABLE `t` ()')
+  })
 })

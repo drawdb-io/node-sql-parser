@@ -503,6 +503,7 @@ create_index_stmt
 
 create_table_stmt
   = a:KW_CREATE __
+    or:(KW_OR __ KW_REPLACE)? __
     tp:KW_TEMPORARY? __
     KW_TABLE __
     ife:if_not_exists_stmt? __
@@ -519,6 +520,7 @@ create_table_stmt
         ast: {
           type: a[0].toLowerCase(),
           keyword: 'table',
+          replace: or && 'or replace',
           temporary: tp && tp[0].toLowerCase(),
           if_not_exists:ife,
           table: t,
@@ -531,6 +533,7 @@ create_table_stmt
       }
     }
   / a:KW_CREATE __
+    or:(KW_OR __ KW_REPLACE)? __
     tp:KW_TEMPORARY? __
     KW_TABLE __
     ife:if_not_exists_stmt? __
@@ -543,6 +546,7 @@ create_table_stmt
         ast: {
           type: a[0].toLowerCase(),
           keyword: 'table',
+          replace: or && 'or replace',
           temporary: tp && tp[0].toLowerCase(),
           if_not_exists:ife,
           table: t,
@@ -568,6 +572,9 @@ create_like_table
 create_table_definition
   = LPAREN __ head:create_definition tail:(__ COMMA __ create_definition)* __ RPAREN {
       return createList(head, tail);
+    }
+  / LPAREN __ RPAREN {
+      return [];
     }
 
 create_definition
@@ -933,7 +940,8 @@ alter_action_list
     }
 
 alter_action
-  = ALTER_ADD_COLUMN
+  = ALTER_ADD_CONSTRAINT
+  / ALTER_ADD_COLUMN
   / ALTER_DROP_KEY_INDEX
   / ALTER_DROP_COLUMN
   / ALTER_MODIFY_COLUMN
@@ -1051,6 +1059,16 @@ ALTER_DROP_COLUMN
         action: 'drop',
         column: c,
         resource: 'column',
+        type: 'alter',
+      }
+    }
+
+ALTER_ADD_CONSTRAINT
+  = KW_ADD __ c:create_constraint_definition {
+      return {
+        action: 'add',
+        create_definitions: c,
+        resource: 'constraint',
         type: 'alter',
       }
     }

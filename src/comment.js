@@ -6,6 +6,7 @@ function commentOptionToSQL(stmt) {
   switch (type) {
     case 'table':
     case 'view':
+    case 'materialized view':
       const fullTableName = [identifierToSql(name.db), identifierToSql(name.table)].filter(hasVal).join('.')
       return `${toUpper(type)} ${fullTableName}`
     case 'column':

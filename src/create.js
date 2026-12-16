@@ -77,6 +77,7 @@ function createTableToSQL(stmt) {
     query_expr: queryExpr,
     unlogged: unLogged,
     with: withExpr,
+    inherits,
   } = stmt
   const sql = [toUpper(type), toUpper(orReplace), toUpper(temporary), toUpper(unLogged), toUpper(keyword), toUpper(ifNotExists), tablesToSQL(table)]
   if (like) {
@@ -87,6 +88,7 @@ function createTableToSQL(stmt) {
   }
   if (partitionOf) return sql.concat([createTablePartitionOfToSQL(partitionOf)]).filter(hasVal).join(' ')
   if (createDefinition) sql.push(`(${createDefinition.map(createDefinitionToSQL).join(', ')})`)
+  if (inherits) sql.push(`INHERITS (${tablesToSQL(inherits)})`)
   if (tableOptions) {
     const { database } = getParserOpt()
     const symbol = database && database.toLowerCase() === 'sqlite' ? ', ' : ' '
@@ -244,6 +246,7 @@ function createViewToSQL(stmt) {
     algorithm, columns, definer, if_not_exists: ifNotExists, keyword,
     recursive, replace, select, sql_security: sqlSecurity,
     temporary, type, view, with: withClause, with_options: withOptions,
+    materialized, attributes,
   } = stmt
   const { db, schema, view: name } = view
   const viewName = [identifierToSql(db), identifierToSql(schema), identifierToSql(name)].filter(hasVal).join('.')
@@ -255,11 +258,13 @@ function createViewToSQL(stmt) {
     algorithm && `ALGORITHM = ${toUpper(algorithm)}`,
     exprToSQL(definer),
     sqlSecurity && `SQL SECURITY ${toUpper(sqlSecurity)}`,
+    toUpper(materialized),
     toUpper(keyword),
     toUpper(ifNotExists),
     viewName,
     columns && `(${columns.map(columnIdentifierToSql).join(', ')})`,
     withOptions && ['WITH', `(${withOptions.map(withOpt => commonTypeValue(withOpt).join(' ')).join(', ')})`].join(' '),
+    attributes && `WITH ${attributes.map(toUpper).join(', ')}`,
     'AS',
     unionToSQL(select),
     toUpper(withClause),

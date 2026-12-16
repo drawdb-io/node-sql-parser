@@ -2685,4 +2685,20 @@ describe('Postgres', () => {
     const sql = 'CREATE FUNCTION f(uname text, n integer DEFAULT 1) RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$'
     expect(getParsedSql(sql, opt)).to.equal('CREATE FUNCTION f(uname TEXT, n INTEGER DEFAULT 1) RETURNS "trigger" LANGUAGE plpgsql AS $$ BEGIN RETURN NEW END $$')
   })
+
+  it('should support table inheritance', () => {
+    expect(getParsedSql('CREATE TABLE IF NOT EXISTS "inherited" (\n\t"extra" TEXT\n) INHERITS ("parent");', opt)).to.equal('CREATE TABLE IF NOT EXISTS "inherited" ("extra" TEXT) INHERITS ("parent")')
+    expect(getParsedSql('CREATE TABLE c (x int) INHERITS (p1, public.p2)', opt)).to.equal('CREATE TABLE "c" (x INT) INHERITS ("p1", "public"."p2")')
+  })
+
+  it('should support materialized views', () => {
+    expect(getParsedSql('CREATE MATERIALIZED VIEW "v_left" AS\nSELECT "child"."id" FROM "child";', opt)).to.equal('CREATE MATERIALIZED VIEW "v_left" AS SELECT "child"."id" FROM "child"')
+    expect(getParsedSql('CREATE MATERIALIZED VIEW mv AS SELECT 1 WITH NO DATA', opt)).to.equal('CREATE MATERIALIZED VIEW "mv" AS SELECT 1 WITH NO DATA')
+    expect(getParsedSql('CREATE MATERIALIZED VIEW mv AS SELECT 1 WITH DATA', opt)).to.equal('CREATE MATERIALIZED VIEW "mv" AS SELECT 1 WITH DATA')
+  })
+
+  it('should support comment on type and materialized view', () => {
+    expect(getParsedSql(`COMMENT ON TYPE "address" IS 'postal';`, opt)).to.equal(`COMMENT ON TYPE "address" IS 'postal'`)
+    expect(getParsedSql(`COMMENT ON MATERIALIZED VIEW "v_left" IS 'mv';`, opt)).to.equal(`COMMENT ON MATERIALIZED VIEW "v_left" IS 'mv'`)
+  })
 })

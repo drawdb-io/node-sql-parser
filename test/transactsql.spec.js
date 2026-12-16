@@ -130,6 +130,21 @@ describe('transactsql', () => {
     expect(ast.create_definitions[0].definition).to.eql({ dataType: 'Phone', schema: 'dbo' })
   })
 
+  it('should support create [or alter] view', () => {
+    let sql = 'CREATE OR ALTER VIEW [v_left] AS\nSELECT\n  [child].[id] AS [child_id],\n  [parent].[code]\nFROM [child]\nLEFT JOIN [parent] ON [child].[p0] = [parent].[id]\nWHERE [child].[id] = 5;'
+    expect(getParsedSql(sql)).to.equal('CREATE OR ALTER VIEW [v_left] AS SELECT [child].[id] AS [child_id], [parent].[code] FROM [child] LEFT JOIN [parent] ON [child].[p0] = [parent].[id] WHERE [child].[id] = 5')
+    sql = 'CREATE VIEW [dbo].[ActiveCustomers] (a, b) WITH SCHEMABINDING AS SELECT CustomerID, Name FROM dbo.Customers WHERE IsActive = 1 WITH CHECK OPTION'
+    expect(getParsedSql(sql)).to.equal('CREATE VIEW [dbo].[ActiveCustomers] ([a], [b]) WITH SCHEMABINDING AS SELECT [CustomerID], [Name] FROM [dbo].[Customers] WHERE [IsActive] = 1 WITH CHECK OPTION')
+    const ast = parser.astify('CREATE VIEW v AS SELECT 1', tsqlOpt)
+    expect(ast.type).to.equal('create')
+    expect(ast.keyword).to.equal('view')
+  })
+
+  it('should support a table with no columns', () => {
+    expect(getParsedSql('CREATE TABLE [empty_table] (\n\n);')).to.equal('CREATE TABLE [empty_table] ()')
+    expect(getParsedSql('CREATE TABLE dbo.t ()')).to.equal('CREATE TABLE [dbo].[t] ()')
+  })
+
   it('should support execute stmt without parameters', () => {
     const sql = `EXECUTE sys.sp_who`
     expect(getParsedSql(sql)).to.equal("EXECUTE [sys].[sp_who]")

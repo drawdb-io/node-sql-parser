@@ -306,7 +306,11 @@ create_db_stmt
       }
     }
 view_with
-  = KW_WITH __ c:("CASCADED"i / "LOCAL"i) __ "CHECK"i __ "OPTION" {
+  = KW_WITH __ n:('NO'i __)? 'DATA'i !ident_part {
+    // => string
+    return n ? 'with no data' : 'with data'
+  }
+  / KW_WITH __ c:("CASCADED"i / "LOCAL"i) __ "CHECK"i __ "OPTION" {
     // => string
     return `with ${c.toLowerCase()} check option`
   }
@@ -331,7 +335,7 @@ with_view_options
     }
 create_view_stmt
   = a:KW_CREATE __ or:(KW_OR __ KW_REPLACE)? __ tp:(KW_TEMP / KW_TEMPORARY)? __ r:KW_RECURSIVE? __
-  KW_VIEW __ v:table_name __ c:(LPAREN __ column_list __ RPAREN)? __ wo:(KW_WITH __ LPAREN __ with_view_options __ RPAREN)? __
+  m:'MATERIALIZED'i? __ KW_VIEW __ v:table_name __ c:(LPAREN __ column_list __ RPAREN)? __ wo:(KW_WITH __ LPAREN __ with_view_options __ RPAREN)? __
   KW_AS __ s:select_stmt __ w:view_with? {
     /*
       export type create_view_stmt_t = {
@@ -359,6 +363,7 @@ create_view_stmt
         replace: or && 'or replace',
         temporary: tp && tp[0].toLowerCase(),
         recursive: r && r.toLowerCase(),
+        materialized: m ? 'materialized' : undefined,
         columns: c && c[2],
         select: s,
         view: v,
@@ -776,6 +781,7 @@ create_table_stmt
     ife:if_not_exists_stmt? __
     t:table_ref_list __
     c:create_table_definition? __
+    inh:('INHERITS'i __ LPAREN __ table_ref_list __ RPAREN)? __
     to:table_options? __
     ir: (KW_IGNORE / KW_REPLACE)? __
     as:KW_AS? __
@@ -814,6 +820,7 @@ create_table_stmt
           as: as && as[0].toLowerCase(),
           query_expr: qe && qe.ast,
           create_definitions: c,
+          inherits: inh ? inh[4] : undefined,
           table_options: to
         }
       }
@@ -3198,7 +3205,7 @@ transaction_stmt
     }
   }
 comment_on_option
-  = t:(KW_TABLE / KW_VIEW / KW_TABLESPACE) __ name:table_name {
+  = t:(KW_TABLE / KW_VIEW / 'MATERIALIZED'i __ KW_VIEW { return 'materialized view' } / KW_TABLESPACE) __ name:table_name {
     // => { type: string; name: table_name; }
     return {
       type: t.toLowerCase(),
@@ -3212,7 +3219,7 @@ comment_on_option
       name,
     }
   }
-  / t:(KW_INDEX / KW_COLLATION / KW_TABLESPACE / KW_SCHEMA / 'DOMAIN'i / KW_DATABASE / 'ROLE'i / 'SEQUENCE'i / 'SERVER'i / 'SUBSCRIPTION'i / 'EXTENSION'i) __ name:ident_type {
+  / t:(KW_INDEX / KW_COLLATION / KW_TABLESPACE / KW_SCHEMA / 'TYPE'i / 'DOMAIN'i / KW_DATABASE / 'ROLE'i / 'SEQUENCE'i / 'SERVER'i / 'SUBSCRIPTION'i / 'EXTENSION'i) __ name:ident_type {
     // => { type: string; name: ident; }
     return {
       type: t.toLowerCase(),

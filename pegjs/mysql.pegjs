@@ -765,6 +765,9 @@ create_table_definition
   = LPAREN __ head:create_definition tail:(__ COMMA __ create_definition)* __ RPAREN {
       return createList(head, tail);
     }
+  / LPAREN __ RPAREN {
+      return [];
+    }
 
 create_definition
   = create_constraint_definition
