@@ -336,7 +336,7 @@ with_view_options
 create_view_stmt
   = a:KW_CREATE __ or:(KW_OR __ KW_REPLACE)? __ tp:(KW_TEMP / KW_TEMPORARY)? __ r:KW_RECURSIVE? __
   m:'MATERIALIZED'i? __ KW_VIEW __ v:table_name __ c:(LPAREN __ column_list __ RPAREN)? __ wo:(KW_WITH __ LPAREN __ with_view_options __ RPAREN)? __
-  KW_AS __ s:select_stmt __ w:view_with? {
+  KW_AS __ s:union_stmt __ w:view_with? {
     /*
       export type create_view_stmt_t = {
         type: 'create',
@@ -365,7 +365,7 @@ create_view_stmt
         recursive: r && r.toLowerCase(),
         materialized: m ? 'materialized' : undefined,
         columns: c && c[2],
-        select: s,
+        select: s.ast,
         view: v,
         with_options: wo && wo[4],
         with: w,

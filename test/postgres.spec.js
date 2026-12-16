@@ -2760,4 +2760,9 @@ describe('Postgres', () => {
   it('should support an empty enum type', () => {
     expect(getParsedSql('CREATE TYPE "role_t" AS ENUM ()', opt)).to.equal('CREATE TYPE "role_t" AS ENUM ()')
   })
+
+  it('should support set operations in view definitions', () => {
+    expect(getParsedSql('CREATE VIEW public.v AS\n SELECT a.id\n   FROM (a\n     JOIN b ON ((a.id = b.id)))\nUNION\n SELECT c.id\n   FROM (c\n     JOIN d ON ((c.id = d.id)))', opt)).to.equal('CREATE VIEW "public"."v" AS SELECT "a".id FROM ("a" INNER JOIN "b" ON ("a".id = "b".id)) UNION SELECT "c".id FROM ("c" INNER JOIN "d" ON ("c".id = "d".id))')
+    expect(getParsedSql('CREATE MATERIALIZED VIEW mv AS SELECT 1 EXCEPT SELECT 2 WITH NO DATA', opt)).to.equal('CREATE MATERIALIZED VIEW "mv" AS SELECT 1 EXCEPT SELECT 2 WITH NO DATA')
+  })
 })
