@@ -2529,7 +2529,8 @@ create_fulltext_spatial_index_definition
     }
 
 create_constraint_definition
-  = create_constraint_primary
+  = create_constraint_using_index
+  / create_constraint_primary
   / create_constraint_unique
   / create_constraint_foreign
   / create_constraint_check
@@ -2591,7 +2592,7 @@ constraint_name
     }
   }
 create_constraint_check
-  = kc:constraint_name? __ p:'CHECK'i __ LPAREN __ e:or_and_where_expr __ RPAREN {
+  = kc:constraint_name? __ p:'CHECK'i __ LPAREN __ e:or_and_where_expr __ RPAREN __ ni:('NO'i __ 'INHERIT'i)? {
     /* => {
       constraint?: constraint_name['constraint'];
       definition: [or_and_where_expr];
@@ -2605,14 +2606,49 @@ create_constraint_check
         constraint_type: p.toLowerCase(),
         keyword: kc && kc.keyword,
         resource: 'constraint',
+        ...(ni ? { no_inherit: 'no inherit' } : {}),
       }
   }
+constraint_index_params
+  = inc:include_column? __ wr:(KW_WITH __ LPAREN __ o:index_options_list __ RPAREN { return o })? __ ts:(KW_USING __ KW_INDEX __ KW_TABLESPACE __ t:ident { return t })? {
+    // => { include?: include_column; with?: index_option[]; using_index_tablespace?: ident; }
+    const result = {}
+    if (inc) result.include = inc
+    if (wr) result.with = wr
+    if (ts) result.using_index_tablespace = ts
+    return result
+  }
+
+create_constraint_using_index
+  = kc:constraint_name? __
+  p:('PRIMARY KEY'i / KW_UNIQUE) __
+  KW_USING __ KW_INDEX __ i:ident __
+  df:constraint_deferrable? {
+    /* => {
+      constraint?: constraint_name['constraint'];
+      constraint_type: 'primary key' | 'unique';
+      keyword?: constraint_name['keyword'];
+      resource: 'constraint';
+      using_index: ident;
+      deferrable?: constraint_deferrable;
+    }*/
+    return {
+        constraint: kc && kc.constraint,
+        constraint_type: p.toLowerCase(),
+        keyword: kc && kc.keyword,
+        resource: 'constraint',
+        using_index: i,
+        ...(df ? { deferrable: df } : {}),
+      }
+  }
+
 create_constraint_primary
   = kc:constraint_name? __
   p:('PRIMARY KEY'i) __
   t:index_type? __
   de:cte_column_definition __
   id:index_options? __
+  ip:constraint_index_params __
   df:constraint_deferrable? {
     /* => {
       constraint?: constraint_name['constraint'];
@@ -2632,6 +2668,7 @@ create_constraint_primary
         index_type: t,
         resource: 'constraint',
         index_options: id,
+        ...ip,
         ...(df ? { deferrable: df } : {}),
       }
   }
@@ -2639,11 +2676,13 @@ create_constraint_primary
 create_constraint_unique
   = kc:constraint_name? __
   u:KW_UNIQUE __
+  nd:('NULLS'i __ n:KW_NOT? __ 'DISTINCT'i { return n ? 'nulls not distinct' : 'nulls distinct' })? __
   p:(KW_INDEX / KW_KEY)? __
   i:column? __
   t:index_type? __
   de:cte_column_definition __
   id:index_options? __
+  ip:constraint_index_params __
   df:constraint_deferrable? {
     /* => {
       constraint?: constraint_name['constraint'];
@@ -2658,12 +2697,13 @@ create_constraint_unique
     return {
         constraint: kc && kc.constraint,
         definition: de,
-        constraint_type: p && `${u.toLowerCase()} ${p.toLowerCase()}` || u.toLowerCase(),
+        constraint_type: p && `${u.toLowerCase()} ${p.toLowerCase()}` || [u.toLowerCase(), nd].filter(Boolean).join(' '),
         keyword: kc && kc.keyword,
         index_type: t,
         index: i,
         resource: 'constraint',
         index_options: id,
+        ...ip,
         ...(df ? { deferrable: df } : {}),
       }
   }

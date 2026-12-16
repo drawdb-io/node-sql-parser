@@ -741,7 +741,7 @@ export type create_fulltext_spatial_index_definition = {
           resource: 'index';
         };
 
-export type create_constraint_definition = create_constraint_primary | create_constraint_unique | create_constraint_foreign | create_constraint_check | create_constraint_exclude;
+export type create_constraint_definition = create_constraint_using_index | create_constraint_primary | create_constraint_unique | create_constraint_foreign | create_constraint_check | create_constraint_exclude;
 
 export type exclude_element = binary_expr;
 
@@ -769,6 +769,19 @@ export type create_constraint_check = {
       keyword?: constraint_name['keyword'];
       constraint_type: 'check';
       resource: 'constraint';
+    };
+
+export type constraint_index_params = { include?: include_column; with?: index_option[]; using_index_tablespace?: ident; };
+
+
+
+export type create_constraint_using_index = {
+      constraint?: constraint_name['constraint'];
+      constraint_type: 'primary key' | 'unique';
+      keyword?: constraint_name['keyword'];
+      resource: 'constraint';
+      using_index: ident;
+      deferrable?: constraint_deferrable;
     };
 
 

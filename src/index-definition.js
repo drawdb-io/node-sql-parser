@@ -1,4 +1,5 @@
 import {
+  identifierToSql,
   literalToSQL,
   toUpper,
   hasVal,
@@ -60,6 +61,7 @@ function indexTypeAndOptionToSQL(indexDefinition) {
     index_type: indexType,
     index_options: indexOptions = [],
     definition,
+    include,
     on, with: withExpr,
   } = indexDefinition
   const dataType = []
@@ -69,6 +71,7 @@ function indexTypeAndOptionToSQL(indexDefinition) {
     dataType.push(definitionSQL)
   }
   dataType.push(indexOptionListToSQL(indexOptions).join(' '))
+  if (include) dataType.push(`${toUpper(include.keyword)} (${include.columns.map(col => (typeof col === 'string' ? identifierToSql(col) : exprToSQL(col))).join(', ')})`)
   if (withExpr) dataType.push(`WITH (${indexOptionListToSQL(withExpr).join(', ')})`)
   if (on) dataType.push(`ON [${on}]`)
   return dataType

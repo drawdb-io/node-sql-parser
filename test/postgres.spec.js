@@ -2815,4 +2815,10 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER TABLE t NO INHERIT public.parent', opt)).to.equal('ALTER TABLE "t" NO INHERIT "public"."parent"')
     expect(getParsedSql('ALTER TABLE t SET TABLESPACE x, SET LOGGED', opt)).to.equal('ALTER TABLE "t" SET TABLESPACE "x", SET LOGGED')
   })
+
+  it('should support constraint index parameters, USING INDEX and NO INHERIT', () => {
+    expect(getParsedSql('ALTER TABLE ONLY t ADD CONSTRAINT t_pkey PRIMARY KEY USING INDEX t_idx', opt)).to.equal('ALTER TABLE ONLY "t" ADD CONSTRAINT "t_pkey" PRIMARY KEY USING INDEX "t_idx"')
+    expect(getParsedSql('ALTER TABLE t ADD CONSTRAINT u UNIQUE NULLS NOT DISTINCT (a)', opt)).to.equal('ALTER TABLE "t" ADD CONSTRAINT "u" UNIQUE NULLS NOT DISTINCT (a)')
+    expect(getParsedSql('CREATE TABLE t (id int, CONSTRAINT c CHECK (id > 0) NO INHERIT, CONSTRAINT pk PRIMARY KEY (id) INCLUDE (x) WITH (fillfactor = 90) USING INDEX TABLESPACE ts DEFERRABLE)', opt)).to.equal('CREATE TABLE "t" (id INT, CONSTRAINT "c" CHECK (id > 0) NO INHERIT, CONSTRAINT "pk" PRIMARY KEY (id) INCLUDE (x) WITH (FILLFACTOR = 90) USING INDEX TABLESPACE "ts" DEFERRABLE)')
+  })
 })
