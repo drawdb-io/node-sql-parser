@@ -22,7 +22,6 @@
     'CASCADE': true,
     'CASE': true,
     'CREATE': true,
-    'CONTAINS': true,
     'CROSS': true,
     'CURRENT_DATE': true,
     'CURRENT_TIME': true,
@@ -57,7 +56,6 @@
     'IS': true,
 
     'JOIN': true,
-    'JSON': true,
 
     'KEY': true,
 
@@ -88,13 +86,11 @@
     'SESSION_USER': true,
     'SET': true,
     'SHOW': true,
-    'STATUS': true, // reserved (MySQL)
     'SYSTEM_USER': true,
 
     'TABLE': true,
     'THEN': true,
     'TRUE': true,
-    'TRUNCATE': true,
     // 'TYPE': true,   // reserved (MySQL)
 
     'UNION': true,
@@ -108,10 +104,6 @@
     'WHERE': true,
     'WRITE': true, // for lock table
 
-    'GLOBAL': true,
-    'SESSION': true,
-    'LOCAL': true,
-    'PERSIST': true,
     'PERSIST_ONLY': true,
   };
 

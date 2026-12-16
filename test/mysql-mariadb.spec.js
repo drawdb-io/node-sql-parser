@@ -1724,4 +1724,9 @@ describe('mysql', () => {
       })
     })
   })
+
+  it('should accept non-reserved keywords as mariadb column names', () => {
+    expect(getParsedSql("CREATE TABLE t (status enum('a','b') DEFAULT NULL, local int, global int, session int, json json, contains int, persist int)", mariadb)).to.equal("CREATE TABLE `t` (`status` ENUM('a', 'b') DEFAULT NULL, `local` INT, `global` INT, `session` INT, `json` JSON, `contains` INT, `persist` INT)")
+    expect(getParsedSql("SET GLOBAL time_zone = '+00:00'", mariadb)).to.equal("SET GLOBAL time_zone = '+00:00'")
+  })
 })
