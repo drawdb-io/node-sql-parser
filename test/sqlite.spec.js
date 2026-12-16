@@ -534,4 +534,9 @@ describe('sqlite', () => {
     expect(getParsedSql("CREATE VIEW ie AS SELECT DISTINCT a FROM t INTERSECT SELECT a FROM u EXCEPT SELECT a FROM w")).to.equal("CREATE VIEW \"ie\" AS SELECT DISTINCT \"a\" FROM \"t\" INTERSECT SELECT \"a\" FROM \"u\" EXCEPT SELECT \"a\" FROM \"w\"")
     expect(getParsedSql("SELECT a FROM t ORDER BY a DESC NULLS LAST, b NULLS FIRST")).to.equal("SELECT \"a\" FROM \"t\" ORDER BY \"a\" DESC NULLS LAST, \"b\" ASC NULLS FIRST")
   })
+
+  it("should support not glob and match", () => {
+    expect(getParsedSql("CREATE TABLE g (a TEXT CHECK (a NOT GLOB '*[^0-9]*'), b TEXT CHECK (b GLOB a))")).to.equal("CREATE TABLE \"g\" (\"a\" TEXT CHECK (\"a\" NOT GLOB '*[^0-9]*'), \"b\" TEXT CHECK (\"b\" GLOB \"a\"))")
+    expect(getParsedSql("SELECT * FROM docs WHERE docs MATCH 'x'")).to.equal("SELECT * FROM \"docs\" WHERE \"docs\" MATCH 'x'")
+  })
 })

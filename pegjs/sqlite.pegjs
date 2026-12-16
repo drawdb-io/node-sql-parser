@@ -2356,8 +2356,9 @@ regexp_op_right
   = op:regexp_op __ b:'BINARY'i? __ e:(func_call / literal_string / column_ref) {
     return  { op: b ? `${op} ${b}` :  op, right: e };
   }
-  / 'glob'i __ e:literal_string {
-    return { op: 'GLOB', right: e }
+  / n:(KW_NOT __)? k:('GLOB'i / 'MATCH'i) !ident_part __ e:(func_call / literal_string / column_ref) {
+    const op = k.toUpperCase()
+    return { op: n ? `NOT ${op}` : op, right: e }
   }
 
 like_op_right
