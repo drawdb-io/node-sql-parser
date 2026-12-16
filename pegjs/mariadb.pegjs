@@ -6,6 +6,13 @@
     'AND': true,
     'AS': true,
     'ASC': true,
+    'CHECK': true,
+    'CONSTRAINT': true,
+    'FOREIGN': true,
+    'FULLTEXT': true,
+    'PRIMARY': true,
+    'SPATIAL': true,
+    'UNIQUE': true,
 
     'BETWEEN': true,
     'BY': true,

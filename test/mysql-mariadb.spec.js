@@ -1633,4 +1633,11 @@ describe('mysql', () => {
       })
     })
   })
+
+  describe('mariadb index definitions', () => {
+    it('should parse unique, spatial and fulltext index definitions', () => {
+      expect(getParsedSql('CREATE TABLE t (g point, SPATIAL INDEX sp (g), FULLTEXT KEY f (g), UNIQUE INDEX u (g) VISIBLE, CONSTRAINT UNIQUE KEY u2 (g))', mariadb)).to.equal('CREATE TABLE `t` (`g` POINT, SPATIAL INDEX sp (`g`), FULLTEXT KEY f (`g`), UNIQUE INDEX `u` (`g`) VISIBLE, CONSTRAINT UNIQUE KEY `u2` (`g`))')
+      expect(getParsedSql('ALTER TABLE t ADD SPATIAL INDEX sp (g), ADD FULLTEXT INDEX ft (n)', mariadb)).to.equal('ALTER TABLE `t` ADD SPATIAL INDEX sp (`g`), ADD FULLTEXT INDEX ft (`n`)')
+    })
+  })
 })
