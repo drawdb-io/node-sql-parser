@@ -153,6 +153,7 @@ cmd_stmt
 
 create_stmt
   = create_table_stmt
+  / create_sequence
   / create_view_stmt
   / create_index_stmt
   / create_db_stmt
@@ -272,6 +273,51 @@ create_index_stmt
           filestream_on: fo && { value: fo[2] },
         }
     }
+  }
+
+create_sequence
+  = a:KW_CREATE __
+    KW_SEQUENCE __
+    t:table_name __
+    c:create_sequence_definition_list? {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          keyword: 'sequence',
+          sequence: [t],
+          create_definitions: c,
+        }
+      }
+    }
+
+sequence_numeric
+  = s:'-'? __ n:literal_numeric {
+    if (!s) return n
+    return { ...n, value: -n.value }
+  }
+
+create_sequence_definition
+  = KW_AS __ t:data_type {
+    return { resource: 'sequence', prefix: 'as', value: { type: 'datatype', ...t } }
+  }
+  / k:'START'i __ w:KW_WITH? __ n:sequence_numeric {
+    return { resource: 'sequence', prefix: w ? 'start with' : 'start', value: n }
+  }
+  / k:'INCREMENT'i __ b:KW_BY? __ n:sequence_numeric {
+    return { resource: 'sequence', prefix: b ? 'increment by' : 'increment', value: n }
+  }
+  / k:('MINVALUE'i / 'MAXVALUE'i / 'CACHE'i) __ n:sequence_numeric {
+    return { resource: 'sequence', prefix: k.toLowerCase(), value: n }
+  }
+  / n:'NO'i? __ k:('MINVALUE'i / 'MAXVALUE'i / 'CYCLE'i / 'CACHE'i) !ident_part {
+    return { resource: 'sequence', value: { type: 'origin', value: n ? `no ${k.toLowerCase()}` : k.toLowerCase() } }
+  }
+
+create_sequence_definition_list
+  = head:create_sequence_definition tail:(__ create_sequence_definition)* {
+    return createList(head, tail, 1)
   }
 
 create_db_definition

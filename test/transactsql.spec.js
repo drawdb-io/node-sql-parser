@@ -660,4 +660,13 @@ describe('transactsql', () => {
     expect(getParsedSql(sql)).to.equal('CREATE UNIQUE NONCLUSTERED INDEX [UX_Name] ON [dbo].[Customers] ([Name]) WHERE [Name] IS NOT NULL')
     expect(getParsedSql('CREATE UNIQUE CLUSTERED INDEX ix ON t (a DESC)')).to.equal('CREATE UNIQUE CLUSTERED INDEX [ix] ON [t] ([a] DESC)')
   })
+
+  it('should support create sequence', () => {
+    let sql = 'CREATE SEQUENCE [dbo].[OrderNo] AS [bigint] START WITH 1 INCREMENT BY 1'
+    expect(parser.astify(sql, tsqlOpt).keyword).to.equal('sequence')
+    expect(getParsedSql(sql)).to.equal('CREATE SEQUENCE [dbo].[OrderNo] AS BIGINT START WITH 1 INCREMENT BY 1')
+    sql = 'CREATE SEQUENCE s AS int START WITH -5 INCREMENT BY -1 MINVALUE -100 MAXVALUE 100 NO CYCLE CACHE 10'
+    expect(getParsedSql(sql)).to.equal('CREATE SEQUENCE [s] AS INT START WITH -5 INCREMENT BY -1 MINVALUE -100 MAXVALUE 100 NO CYCLE CACHE 10')
+    expect(getParsedSql('CREATE SEQUENCE s START WITH 1 NO CACHE CYCLE NO MINVALUE')).to.equal('CREATE SEQUENCE [s] START WITH 1 NO CACHE CYCLE NO MINVALUE')
+  })
 })
