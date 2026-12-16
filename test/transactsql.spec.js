@@ -806,4 +806,18 @@ describe('transactsql', () => {
     expect(getParsedSql(sql)).to.equal('CREATE FUNCTION [dbo].[f] (@a int) RETURNS int AS BEGIN RETURN @a + 1 END GO CREATE TABLE [t] ([a] INT)')
     expect(getParsedSql('CREATE TRIGGER trg ON dbo.Emp AFTER INSERT AS SET NOCOUNT ON')).to.equal('CREATE TRIGGER [trg] ON dbo.Emp AFTER INSERT AS SET NOCOUNT ON')
   })
+
+  it('should keep security, database and maintenance statements as utility statements', () => {
+    let sql = 'GRANT SELECT, INSERT ON dbo.Emp TO [app_user]'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.type).to.equal('utility')
+    expect(ast.keyword).to.equal('grant')
+    expect(getParsedSql(sql)).to.equal(sql)
+    sql = 'ALTER AUTHORIZATION ON SCHEMA::[sales] TO [dbo]'
+    expect(parser.astify(sql, tsqlOpt).keyword).to.equal('alter authorization')
+    expect(getParsedSql(sql)).to.equal(sql)
+    expect(parser.astify('CREATE STATISTICS st_x ON dbo.Emp (Id)', tsqlOpt).keyword).to.equal('create statistics')
+    expect(getParsedSql("PRINT 'a;b'; SELECT 1")).to.equal("PRINT 'a;b' ; SELECT 1")
+    expect(parser.astify('UPDATE t SET a = 1', tsqlOpt).type).to.equal('update')
+  })
 })

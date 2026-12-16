@@ -6,6 +6,10 @@ import { tablesToSQL, tableToSQL } from './tables'
 import astToSQL from './sql'
 import { multipleToSQL } from './union'
 
+function utilityToSQL(stmt) {
+  return stmt.statement
+}
+
 function blockToSQL(stmt) {
   const { body, keyword } = stmt
   const statements = body.map(bodyStmt => `${astToSQL(bodyStmt)};`).join(' ')
@@ -273,6 +277,7 @@ function grantAndRevokeToSQL(stmt) {
 
 export {
   blockToSQL,
+  utilityToSQL,
   callToSQL,
   commonCmdToSQL,
   deallocateToSQL,

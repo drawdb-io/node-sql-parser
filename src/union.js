@@ -20,6 +20,7 @@ import {
   grantAndRevokeToSQL,
   ifToSQL,
   useToSQL,
+  utilityToSQL,
   raiseToSQL,
   renameToSQL,
   setVarToSQL,
@@ -71,6 +72,7 @@ const typeToSQLFn = {
   raise       : raiseToSQL,
   transaction : transactionToSQL,
   block       : blockToSQL,
+  utility     : utilityToSQL,
 }
 
 function unionToSQL(stmt) {
