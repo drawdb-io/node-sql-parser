@@ -1762,4 +1762,10 @@ describe('mysql', () => {
       expect(getParsedSql('CREATE TABLE t (id int, CONSTRAINT `t_chk_1` CHECK (`id` > 0) NOT ENFORCED, CHECK (id < 9) ENFORCED, KEY k (id) IGNORED, KEY k2 (id) NOT IGNORED) STATS_SAMPLE_PAGES = DEFAULT SECONDARY_ENGINE=RAPID', opt)).to.equal('CREATE TABLE `t` (`id` INT, CONSTRAINT `t_chk_1` CHECK (`id` > 0) NOT ENFORCED, CHECK (`id` < 9) ENFORCED, KEY k (`id`) IGNORED, KEY k2 (`id`) NOT IGNORED) STATS_SAMPLE_PAGES = DEFAULT SECONDARY_ENGINE = RAPID')
     })
   })
+
+  it('should support DEC, FIXED and MIDDLEINT types', () => {
+    ;[undefined, mariadb].forEach(opt => {
+      expect(getParsedSql('CREATE TABLE t (e dec(5,2) unsigned, f fixed(5), g middleint unsigned zerofill, h dec)', opt)).to.equal('CREATE TABLE `t` (`e` DEC(5, 2) UNSIGNED, `f` FIXED(5), `g` MIDDLEINT UNSIGNED ZEROFILL, `h` DEC)')
+    })
+  })
 })

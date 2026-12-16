@@ -4546,6 +4546,7 @@ data_type_core
     if (b) t.suffix = [...(t.suffix || []), 'BINARY']
     return t
   }
+  / numeric_alias_type
   / numeric_type
   / datetime_type
   / json_type
@@ -4559,6 +4560,17 @@ data_type_core
   / generic_data_type
 
 @import 'common/datatype/generic.pegjs'
+
+numeric_alias_type
+  = t:('DEC'i / 'FIXED'i / 'MIDDLEINT'i) !ident_part p:(__ LPAREN __ [0-9]+ __ (COMMA __ [0-9]+)? __ RPAREN)? __ s:numeric_type_suffix? {
+    const result = { dataType: t.toUpperCase(), suffix: s }
+    if (p) {
+      result.length = parseInt(p[3].join(''), 10)
+      if (p[5]) result.scale = parseInt(p[5][2].join(''), 10)
+      result.parentheses = true
+    }
+    return result
+  }
 
 national_character_type
   = t:('NATIONAL'i __ k:(KW_VARCHAR / KW_CHAR __ 'VARYING'i { return 'CHAR VARYING' } / KW_CHARACTER __ 'VARYING'i { return 'CHARACTER VARYING' } / KW_CHAR / KW_CHARACTER) { return `NATIONAL ${k}` } / 'NCHAR'i __ k:(KW_VARCHAR / 'VARYING'i) { return `NCHAR ${k.toUpperCase()}` } / 'NVARCHAR'i { return 'NVARCHAR' } / 'NCHAR'i { return 'NCHAR' }) !ident_part num:(__ LPAREN __ [0-9]+ __ RPAREN)? {
