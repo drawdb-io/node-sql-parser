@@ -1320,6 +1320,7 @@ use_stmt
 alter_table_stmt
   = KW_ALTER  __
     KW_TABLE __
+    ife:if_exists? __
     t:table_name __
     e:alter_action_list {
       tableList.add(`alter::${t.db}::${t.table}`)
@@ -1328,6 +1329,7 @@ alter_table_stmt
         columnList: columnListTableAlias(columnList),
         ast: {
           type: 'alter',
+          if_exists: ife,
           table: [t],
           expr: e
         }
@@ -1422,11 +1424,13 @@ ALTER_OPERATE_PARTITION
 ALTER_ADD_COLUMN
   = KW_ADD __
     kc:KW_COLUMN __
+    ife:if_not_exists_stmt? __
     cd:create_column_definition __ af:alter_column_suffix? {
       return {
         action: 'add',
         ...cd,
         keyword: kc,
+        if_not_exists: ife,
         suffix: af,
         resource: 'column',
         type: 'alter',
@@ -1460,11 +1464,13 @@ ALTER_MODIFY_COLUMN
 ALTER_DROP_COLUMN
   = KW_DROP __
     kc:KW_COLUMN __
+    ife:if_exists? __
     c:column_ref {
       return {
         action: 'drop',
         column: c,
         keyword: kc,
+        if_exists: ife,
         resource: 'column',
         type: 'alter',
       }
@@ -1572,10 +1578,11 @@ ALTER_DROP_KEY_INDEX
         type: 'alter',
     }
   }
-  / KW_DROP __ k:(('FOREIGN'i? __ KW_KEY) / (KW_INDEX)) __ c:ident {
+  / KW_DROP __ k:(('FOREIGN'i? __ KW_KEY) / (KW_INDEX)) __ ife:if_exists? __ c:ident {
     const resource = Array.isArray(k) ? 'key' : 'index'
     return {
         action: 'drop',
+        if_exists: ife,
         [resource]: c,
         keyword: Array.isArray(k) ? `${[k[0], k[2]].filter(v => v).join(' ').toLowerCase()}` : k.toLowerCase(),
         resource,

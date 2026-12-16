@@ -1750,4 +1750,10 @@ describe('mysql', () => {
       expect(getParsedSql("ALTER TABLE t ENGINE=InnoDB AUTO_INCREMENT=5 COMMENT='x'", opt)).to.equal("ALTER TABLE `t` ENGINE = INNODB, AUTO_INCREMENT = 5, COMMENT = 'x'")
     })
   })
+
+  it('should support IF EXISTS and IF NOT EXISTS in alter table', () => {
+    ;[undefined, mariadb].forEach(opt => {
+      expect(getParsedSql('ALTER TABLE IF EXISTS t ADD COLUMN IF NOT EXISTS a int, DROP COLUMN IF EXISTS b, DROP INDEX IF EXISTS idx, DROP FOREIGN KEY IF EXISTS fk', opt)).to.equal('ALTER TABLE IF EXISTS `t` ADD COLUMN IF NOT EXISTS `a` INT, DROP COLUMN IF EXISTS `b`, DROP INDEX IF EXISTS idx, DROP FOREIGN KEY IF EXISTS `fk`')
+    })
+  })
 })
