@@ -5834,6 +5834,7 @@ mem_chain
 data_type_core
   = array_type
   / character_string_type
+  / bit_type
   / numeric_type
   / datetime_type
   / json_type
@@ -5848,7 +5849,6 @@ data_type_core
   / oid_type
   / record_type
   / network_address_type
-  / bit_type
   / byte_type
   / money_type
   / custom_types

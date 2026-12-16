@@ -2273,7 +2273,7 @@ export type without_prefix_var_decl = { type: 'var'; prefix: string; name: ident
 
 export type mem_chain = ident_name[];;
 
-export type data_type_core = array_type | character_string_type | numeric_type | datetime_type | json_type | geometry_type | text_type | uuid_type | boolean_type | enum_type | serial_type | interval_type | binary_type | oid_type | record_type | network_address_type | bit_type | byte_type | money_type | custom_types | generic_data_type;
+export type data_type_core = array_type | character_string_type | bit_type | numeric_type | datetime_type | json_type | geometry_type | text_type | uuid_type | boolean_type | enum_type | serial_type | interval_type | binary_type | oid_type | record_type | network_address_type | byte_type | money_type | custom_types | generic_data_type;
 
 export type data_type = {
                     dataType: string;
