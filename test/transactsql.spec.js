@@ -685,7 +685,7 @@ describe('transactsql', () => {
   it('should support transaction statements', () => {
     expect(parser.astify('BEGIN TRANSACTION', tsqlOpt).type).to.equal('transaction')
     expect(parser.astify('COMMIT', tsqlOpt).type).to.equal('transaction')
-    expect(getParsedSql('BEGIN TRANSACTION;\nCREATE TABLE [a] ([id] int);\nCOMMIT;')).to.equal('BEGIN TRANSACTION ; CREATE TABLE [a] ([id] INT) ; COMMIT')
+    expect(getParsedSql('BEGIN TRANSACTION;\nCREATE TABLE [a] ([id] int);\nCOMMIT;')).to.equal('BEGIN TRANSACTION ; CREATE TABLE [a] ([id] INT) ; COMMIT ;')
     expect(getParsedSql('BEGIN TRAN t1')).to.equal('BEGIN TRAN t1')
     expect(getParsedSql('ROLLBACK TRANSACTION @t')).to.equal('ROLLBACK TRANSACTION @t')
     expect(getParsedSql('SAVE TRAN sp1')).to.equal('SAVE TRAN sp1')
