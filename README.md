@@ -1,5 +1,7 @@
 # Nodejs SQL Parser
 
+> `@drawdb/node-sql-parser` is drawDB's fork of [node-sql-parser](https://github.com/taozhi8833998/node-sql-parser) with wider DDL coverage. Install with `npm install @drawdb/node-sql-parser`.
+
 [![Build Status](https://travis-ci.org/taozhi8833998/node-sql-parser.svg?branch=master)](https://travis-ci.org/taozhi8833998/node-sql-parser)
 [![Codacy Badge](https://api.codacy.com/project/badge/Grade/d923c9f2853f44f295c383d9943b56cc)](https://www.codacy.com/manual/taozhi8833998/node-sql-parser?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=taozhi8833998/node-sql-parser&amp;utm_campaign=Badge_Grade)
 [![Coverage Status](https://img.shields.io/coveralls/github/taozhi8833998/node-sql-parser/master.svg)](https://coveralls.io/github/taozhi8833998/node-sql-parser?branch=master)

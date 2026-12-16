@@ -151,7 +151,7 @@ if (isProd) {
                             './parser.single'
                         ),
                         new webpack.NormalModuleReplacementPlugin(
-                            /lib\/parser\/mysql/,
+                            /^\.\.\/lib\/parser\/mysql$/,
                             '../lib/parser/' + parser
                         ),
                     ])
