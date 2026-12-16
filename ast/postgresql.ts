@@ -1614,7 +1614,7 @@ export type scalar_time_func = KW_CURRENT_DATE | KW_CURRENT_TIME | KW_CURRENT_TI
 
 export type scalar_func = scalar_time_func | KW_CURRENT_USER | KW_USER | KW_SESSION_USER | KW_SYSTEM_USER | "NTILE";
 
-export type cast_data_type = data_type & { quoted?: string };
+export type cast_data_type = data_type | data_type & { quoted?: string };
 
 
 
@@ -2419,7 +2419,7 @@ export type without_prefix_var_decl = { type: 'var'; prefix: string; name: ident
 
 export type mem_chain = ident_name[];;
 
-export type data_type_core = array_type | character_string_type | bit_type | numeric_type | datetime_type | json_type | geometry_type | text_type | uuid_type | boolean_type | enum_type | serial_type | interval_type | binary_type | oid_type | record_type | network_address_type | byte_type | money_type | custom_types | generic_data_type;
+export type data_type_core = array_type | character_string_type | bit_type | numeric_type | datetime_type | json_type | geometry_type | text_type | uuid_type | boolean_type | enum_type | serial_type | pg_interval_type | interval_type | binary_type | oid_type | record_type | network_address_type | byte_type | money_type | custom_types | generic_data_type | quoted_type_name;
 
 export type data_type = {
                     dataType: string;
@@ -2442,13 +2442,25 @@ type generic_data_type = never;
 
 export type array_type = data_type;
 
-export type array_element_type = character_string_type | bit_type | numeric_type | datetime_type | json_type | geometry_type | text_type | uuid_type | boolean_type | serial_type | interval_type | binary_type | oid_type | network_address_type | byte_type | money_type | custom_types | generic_data_type;
+export type array_element_type = character_string_type | bit_type | numeric_type | datetime_type | json_type | geometry_type | text_type | uuid_type | boolean_type | serial_type | pg_interval_type | interval_type | binary_type | oid_type | network_address_type | byte_type | money_type | custom_types | generic_data_type | quoted_type_name;
 
 export type geometry_type_args = { length: string, scale?: number | null };
 
 
 
+
+
 export type geometry_type = data_type;
+
+export type interval_field = string;
+
+
+
+export type pg_interval_type = data_type;
+
+
+
+export type quoted_type_name = data_type;
 
 
 

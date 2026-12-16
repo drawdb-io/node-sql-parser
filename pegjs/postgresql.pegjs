@@ -5852,7 +5852,11 @@ scalar_func
   / "NTILE"i
 
 cast_data_type
-  = p:'"'? t:data_type s:'"'? {
+  = t:array_type &{ return t.dataType[0] === '"' } {
+    // => data_type
+    return t
+  }
+  / p:'"'? t:data_type s:'"'? {
     // => data_type & { quoted?: string }
     if ((p && !s) || (!p && s)) throw new Error('double quoted not match')
     if (p && s) t.quoted = '"'
@@ -6355,6 +6359,7 @@ data_type_core
   / boolean_type
   / enum_type
   / serial_type
+  / pg_interval_type
   / interval_type
   / binary_type
   / oid_type
@@ -6364,6 +6369,7 @@ data_type_core
   / money_type
   / custom_types
   / generic_data_type
+  / quoted_type_name
 
 @import 'common/datatype/generic.pegjs'
 
@@ -6389,6 +6395,7 @@ array_element_type
   / uuid_type
   / boolean_type
   / serial_type
+  / pg_interval_type
   / interval_type
   / binary_type
   / oid_type
@@ -6397,10 +6404,11 @@ array_element_type
   / money_type
   / custom_types
   / generic_data_type
+  / quoted_type_name
 
 
 geometry_type_args
-  = t:('POINT'i / 'LINESTRING'i / 'POLYGON'i / 'MULTIPOINT'i / 'MULTILINESTRING'i / 'MULTIPOLYGON'i / 'GEOMETRYCOLLECTION'i) __ srid:(COMMA __ [0-9]+)? {
+  = t:ident_name __ srid:(COMMA __ [0-9]+)? {
     // => { length: string, scale?: number | null }
     return {
       length: t,
@@ -6409,6 +6417,28 @@ geometry_type_args
   }
 geometry_type
   = t:KW_GEOMETRY geo:(__ LPAREN __ geometry_type_args __ RPAREN )? {/* =>  data_type */  return { dataType: t, ...(geo && geo[3] || {}), parentheses: geo ? true : false }; }
+  / sc:(n:ident_name __ DOT __ { return n })? t:('GEOMETRY'i / 'GEOGRAPHY'i) !ident_part __ LPAREN __ g:geometry_type_args __ RPAREN {
+    /* =>  data_type */
+    return { ...(sc ? { schema: sc } : {}), dataType: t, ...g, parentheses: true }
+  }
+
+interval_field
+  = f:('YEAR'i / 'MONTH'i / 'DAY'i / 'HOUR'i / 'MINUTE'i / 'SECOND'i) !ident_part p:(__ LPAREN __ n:[0-9]+ __ RPAREN { return n.join('') })? {
+    // => string
+    return p ? `${f.toUpperCase()}(${p})` : f.toUpperCase()
+  }
+
+pg_interval_type
+  = t:KW_INTERVAL __ f:interval_field to:(__ KW_TO __ e:interval_field { return e })? {
+    /* =>  data_type */
+    return { dataType: t, suffix: to ? [f, 'TO', to] : [f] }
+  }
+
+quoted_type_name
+  = sc:(n:(double_quoted_ident / ident_name) __ DOT __ { return typeof n === 'string' ? n : `"${n.value}"` })? n:double_quoted_ident {
+    /* =>  data_type */
+    return { ...(sc ? { schema: sc } : {}), dataType: `"${n.value}"` }
+  }
 
 text_type
   = t:(KW_TINYTEXT / KW_TEXT / KW_MEDIUMTEXT / KW_LONGTEXT) s:(LBRAKE __ RBRAKE)? {

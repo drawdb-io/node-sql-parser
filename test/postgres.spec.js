@@ -2855,4 +2855,10 @@ describe('Postgres', () => {
     expect(getParsedSql(`COMMENT ON TRIGGER tr ON t IS 'x'`, opt)).to.equal(`COMMENT ON TRIGGER "tr" ON "t" IS 'x'`)
     expect(getParsedSql(`COMMENT ON TYPE public.mood IS 'x'`, opt)).to.equal(`COMMENT ON TYPE "public"."mood" IS 'x'`)
   })
+
+  it('should support quoted type names, interval fields and PostGIS types', () => {
+    expect(getParsedSql(`CREATE TABLE t (a "Role"[], b "public"."Role", c public."Role"[], d "Role" NOT NULL DEFAULT 'USER')`, opt)).to.equal(`CREATE TABLE "t" (a "Role"[], b "public"."Role", c public."Role"[], d "Role" NOT NULL DEFAULT 'USER')`)
+    expect(getParsedSql('CREATE TABLE t (e interval DAY TO SECOND(3), f interval minute)', opt)).to.equal('CREATE TABLE "t" (e INTERVAL DAY TO SECOND(3), f INTERVAL MINUTE)')
+    expect(getParsedSql('CREATE TABLE t (g geometry(PointZ, 4326), h extensions.geography(MultiPolygon,4326))', opt)).to.equal('CREATE TABLE "t" (g GEOMETRY(PointZ, 4326), h extensions.geography(MultiPolygon, 4326))')
+  })
 })
