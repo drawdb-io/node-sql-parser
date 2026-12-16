@@ -9,7 +9,7 @@ export type start = multiple_stmt | create_function_stmt;
 
 export type cmd_stmt = drop_stmt | create_stmt | do_stmt | declare_stmt | truncate_stmt | rename_stmt | call_stmt | use_stmt | alter_stmt | set_stmt | lock_stmt | show_stmt | deallocate_stmt | grant_revoke_stmt | if_else_stmt | raise_stmt | execute_stmt | for_loop_stmt | transaction_stmt | comment_on_stmt;
 
-export type create_stmt = create_table_stmt | create_constraint_trigger | create_extension_stmt | create_index_stmt | create_sequence | create_db_stmt | create_domain_stmt | create_type_stmt | create_view_stmt | create_aggregate_stmt | create_policy_stmt;
+export type create_stmt = create_table_stmt | create_function_core | create_constraint_trigger | create_extension_stmt | create_index_stmt | create_sequence | create_db_stmt | create_domain_stmt | create_type_stmt | create_view_stmt | create_aggregate_stmt | create_policy_stmt;
 
 export type alter_stmt = alter_default_privileges_stmt | alter_table_stmt | alter_index_stmt | alter_schema_stmt | alter_domain_type_stmt | alter_function_stmt | alter_aggregate_stmt | alter_sequence_stmt;
 
@@ -130,17 +130,21 @@ export type raw_routine_body = { symbol: string; raw: string; };
 
 export type create_func_opt = literal_string | { type: 'as'; begin?: string; declare?: declare_stmt; expr: multiple_stmt; end?: string; symbol: string; } | { type: 'as'; symbol: string; raw: string; } | literal_numeric | { type: "set"; parameter: ident_name; value?: { prefix: string; expr: expr }} | return_stmt;
 
+export type func_set_value_list = (literal_string | ident)[];
+
+export type create_function_stmt = AstStatement<create_function_stmt_t>;
+
 export type create_function_stmt_t = {
         type: 'create';
         replace?: string;
         name: proc_func_name;
         args?: alter_func_args;
         returns?: func_returns;
-        keyword: 'function';
+        keyword: 'function' | 'procedure';
         options?: create_func_opt[];
       }
 
-export type create_function_stmt = AstStatement<create_function_stmt_t>;
+export type create_function_core = AstStatement<create_function_stmt_t>;
 
 export type policy_role = { type: 'origin'; value: string; } | ident_type;
 
@@ -442,7 +446,7 @@ export type use_stmt = AstStatement<use_stmt_node>;
 
 export type aggregate_signature = { name: "*" } | alter_func_args;
 
-export type alter_func_argmode = "IN" | "OUT" | "VARIADIC";
+export type alter_func_argmode = "IN" | "OUT" | "INOUT" | "VARIADIC";
 
 export type alter_func_arg_item = { mode?: string; name?: string; type: data_type;  default: default_arg_expr; };
 

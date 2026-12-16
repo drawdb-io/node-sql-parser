@@ -109,7 +109,7 @@
 }
 
 start
-  = __ n:(create_function_stmt / multiple_stmt) {
+  = __ n:(f:create_function_stmt !. { return f } / multiple_stmt) {
     // => multiple_stmt
     return n
   }
@@ -140,6 +140,7 @@ cmd_stmt
 
 create_stmt
   = create_table_stmt
+  / create_function_core
   / create_constraint_trigger
   / create_extension_stmt
   / create_index_stmt
@@ -654,14 +655,14 @@ create_func_opt
       value: [n.schema && n.schema.value, n.name.value].filter(v => v).join('.')
     }
   }
-  / KW_SET __ ca:ident_name __ e:((('TO'i / '=') __ ident_list) / (KW_FROM __ 'CURRENT'i))? __ {
+  / KW_SET __ ca:ident_name __ e:((('TO'i / '=') __ func_set_value_list) / (KW_FROM __ 'CURRENT'i))? __ {
     // => { type: "set"; parameter: ident_name; value?: { prefix: string; expr: expr }}
     let value
     if (e) {
       const val = Array.isArray(e[2]) ? e[2] : [e[2]]
       value = {
         prefix: e[0],
-        expr: val.map(v => ({ type: 'default', value: v }))
+        expr: val.map(v => (typeof v === 'string' ? { type: 'default', value: v } : v))
       }
     }
     return {
@@ -672,13 +673,25 @@ create_func_opt
   }
   / return_stmt
 
+func_set_value_list
+  = head:(literal_string / ident) tail:(__ COMMA __ v:(literal_string / ident) { return v })* {
+    // => (literal_string | ident)[]
+    return [head, ...tail]
+  }
+
 create_function_stmt
+  = f:create_function_core __ SEMICOLON? __ {
+    // => AstStatement<create_function_stmt_t>
+    return f
+  }
+
+create_function_core
   = a:KW_CREATE __
   or:(KW_OR __ KW_REPLACE)? __
-  t:'FUNCTION'i __
+  t:('FUNCTION'i / 'PROCEDURE'i) __
   c:proc_func_name __ LPAREN __ args:alter_func_args? __ RPAREN __
   r:func_returns? __
-  fo:create_func_opt* __ SEMICOLON? __ {
+  fo:create_func_opt* {
     /*
       export type create_function_stmt_t = {
         type: 'create';
@@ -686,7 +699,7 @@ create_function_stmt
         name: proc_func_name;
         args?: alter_func_args;
         returns?: func_returns;
-        keyword: 'function';
+        keyword: 'function' | 'procedure';
         options?: create_func_opt[];
       }
       => AstStatement<create_function_stmt_t>
@@ -1751,8 +1764,8 @@ aggregate_signature
   / alter_func_args
 
 alter_func_argmode
-  = t:(KW_IN / 'OUT'i / 'VARIADIC'i) {
-    // => "IN" | "OUT" | "VARIADIC"
+  = t:('INOUT'i / KW_IN / 'OUT'i / 'VARIADIC'i) !ident_part {
+    // => "IN" | "OUT" | "INOUT" | "VARIADIC"
     return t.toUpperCase()
   }
 

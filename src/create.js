@@ -361,6 +361,7 @@ function createFunctionReturnsOptToSQL(stmt) {
 }
 
 function createFunctionReturnsToSQL(stmt) {
+  if (!stmt) return
   const { type, keyword, expr } = stmt
   const sql = [
     toUpper(type),

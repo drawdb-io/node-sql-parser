@@ -2889,4 +2889,11 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated', opt)).to.equal('ALTER DEFAULT PRIVILEGES FOR ROLE POSTGRES IN SCHEMA "public" GRANT ALL ON SEQUENCES TO ANON, AUTHENTICATED')
     expect(getParsedSql('ALTER DEFAULT PRIVILEGES GRANT EXECUTE ON FUNCTIONS TO app', opt)).to.equal('ALTER DEFAULT PRIVILEGES GRANT EXECUTE ON FUNCTIONS TO APP')
   })
+
+  it('should support CREATE PROCEDURE and functions among other statements', () => {
+    expect(getParsedSql('CREATE OR REPLACE PROCEDURE p(a int) LANGUAGE plpgsql AS $$ BEGIN NULL; END $$', opt)).to.equal('CREATE OR REPLACE PROCEDURE p(a INT) LANGUAGE plpgsql AS $$ BEGIN NULL; END $$')
+    expect(getParsedSql(`CREATE PROCEDURE public.p(IN a integer, INOUT b text DEFAULT NULL) LANGUAGE sql AS 'SELECT 1'`, opt)).to.equal(`CREATE PROCEDURE public.p(IN a INTEGER, INOUT b TEXT DEFAULT NULL) LANGUAGE sql AS 'SELECT 1'`)
+    expect(getParsedSql('CREATE TABLE a (x int); CREATE FUNCTION f() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$; CREATE TABLE b (y int);', opt)).to.equal('CREATE TABLE "a" (x INT) ; CREATE FUNCTION f() RETURNS INT LANGUAGE sql AS $$ SELECT 1 $$ ; CREATE TABLE "b" (y INT)')
+    expect(getParsedSql(`CREATE FUNCTION public.f(VARIADIC a int[]) RETURNS SETOF public.users LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$ SELECT 1 $$`, opt)).to.equal(`CREATE FUNCTION public.f(VARIADIC a INT[]) RETURNS SETOF "public"."users" LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$ SELECT 1 $$`)
+  })
 })

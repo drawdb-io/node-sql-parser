@@ -1,11 +1,11 @@
-import { columnDefinitionToSQL, columnRefToSQL, columnsToSQL } from './column'
+import { columnDataType, columnDefinitionToSQL, columnRefToSQL, columnsToSQL } from './column'
 import { grantAndRevokeToSQL, grantUserOrRoleToSQL } from './command'
 import { createDefinitionToSQL, forValuesToSQL } from './create'
 import { indexTypeAndOptionToSQL } from './index-definition'
 import { tablesToSQL, tableToSQL, tableWithOptionToSQL } from './tables'
 import { exprToSQL } from './expr'
 import { selectToSQL } from './select'
-import { dataTypeToSQL, hasVal, toUpper, identifierToSql, literalToSQL } from './util'
+import { hasVal, toUpper, identifierToSql, literalToSQL } from './util'
 
 function alterExprPartition(action, expr) {
   switch (action) {
@@ -127,7 +127,7 @@ function alterViewToSQL(stmt) {
 }
 function alterArgsToSQL(arg) {
   const defaultSQL = arg.default && [toUpper(arg.default.keyword), exprToSQL(arg.default.value)].join(' ')
-  return [toUpper(arg.mode), arg.name, dataTypeToSQL(arg.type), defaultSQL].filter(hasVal).join(' ')
+  return [toUpper(arg.mode), arg.name, columnDataType(arg.type), defaultSQL].filter(hasVal).join(' ')
 }
 
 function alterSchemaToSQL(stmt) {
