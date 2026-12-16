@@ -395,8 +395,14 @@ transaction_stmt
   }
 
 create_db_definition
-  = head:create_option_character_set tail:(__ create_option_character_set)* {
+  = head:create_db_option tail:(__ create_db_option)* {
     return createList(head, tail, 1)
+  }
+
+create_db_option
+  = create_option_character_set
+  / k:'AUTHORIZATION'i __ v:ident {
+    return { keyword: 'authorization', value: { type: 'default', value: v } }
   }
 
 if_not_exists_stmt

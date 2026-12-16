@@ -722,4 +722,12 @@ describe('transactsql', () => {
     expect(getParsedSql("EXEC('SELECT 1')")).to.equal("EXEC ('SELECT 1')")
     expect(getParsedSql('EXECUTE (@sql)')).to.equal('EXECUTE (@sql)')
   })
+
+  it('should support create schema authorization', () => {
+    const sql = 'CREATE SCHEMA [sales] AUTHORIZATION [dbo]'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.keyword).to.equal('schema')
+    expect(ast.create_definitions[0]).to.eql({ keyword: 'authorization', value: { type: 'default', value: 'dbo' } })
+    expect(getParsedSql(sql)).to.equal('CREATE SCHEMA sales AUTHORIZATION dbo')
+  })
 })
