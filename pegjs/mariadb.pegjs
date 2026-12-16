@@ -178,7 +178,8 @@ crud_stmt
 multiple_stmt
   = head:crud_stmt tail:(__ SEMICOLON __ crud_stmt)* {
       const headAst = head && head.ast || head
-      const cur = tail && tail.length && tail[0].length >= 4 ? [headAst] : headAst;
+      const isEmpty = Array.isArray(headAst) && headAst.length === 0
+      const cur = tail && tail.length && tail[0].length >= 4 ? (isEmpty ? [] : [headAst]) : headAst;
       for (let i = 0; i < tail.length; i++) {
         if(!tail[i][3] || tail[i][3].length === 0) continue;
         cur.push(tail[i][3] && tail[i][3].ast || tail[i][3]);

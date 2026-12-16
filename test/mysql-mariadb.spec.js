@@ -1612,4 +1612,15 @@ describe('mysql', () => {
       })
     })
   })
+
+  describe('mysqldump preamble', () => {
+    it('should skip empty statements left by versioned comments', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        const sql = '/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;\n/*!40101 SET NAMES utf8mb4 */;\nCREATE TABLE `t` (`pos` point NOT NULL /*!80003 SRID 4326 */);\n/*!40000 ALTER TABLE `t` DISABLE KEYS */;\nLOCK TABLES `t` WRITE;\nUNLOCK TABLES;'
+        const ast = parser.astify(sql, opt)
+        expect(ast.map(a => a.type)).to.eql(['create', 'lock', 'unlock'])
+        expect(parser.sqlify(ast, opt)).to.equal('CREATE TABLE `t` (`pos` POINT NOT NULL) ; LOCK TABLES `t` WRITE ; UNLOCK TABLES')
+      })
+    })
+  })
 })
