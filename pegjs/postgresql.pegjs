@@ -2012,13 +2012,15 @@ ALTER_DROP_COLUMN
   = KW_DROP __
     kc:KW_COLUMN? __
     ife:if_exists? __
-    c:column_ref {
+    c:column_ref __
+    o:drop_behavior? {
       /* => {
         action: 'drop';
         collumn: column_ref;
         keyword: KW_COLUMN;
         if_exists: if_exists;
         resource: 'column';
+        suffix?: { keyword: drop_behavior; };
         type: 'alter';
       } */
       return {
@@ -2027,6 +2029,7 @@ ALTER_DROP_COLUMN
         if_exists: ife,
         keyword: kc,
         resource: 'column',
+        ...(o ? { suffix: { keyword: o } } : {}),
         type: 'alter',
       }
     }
@@ -2068,22 +2071,32 @@ ALTER_VALIDATE_CONSTRAINT
     }
 
 ALTER_DROP_CONSTRAINT
-  = KW_DROP __ kc:'CONSTRAINT'i __ c:ident {
+  = KW_DROP __ kc:'CONSTRAINT'i __ ife:if_exists? __ c:ident __ o:drop_behavior? {
   /* => {
         action: 'drop';
         constraint: ident,
         keyword: 'constraint',
+        if_exists?: if_exists;
         resource: 'constraint',
+        suffix?: { keyword: drop_behavior; };
         type: 'alter';
       } */
       return {
         action: 'drop',
         constraint: c,
         keyword: kc.toLowerCase(),
+        ...(ife ? { if_exists: ife } : {}),
         resource: 'constraint',
+        ...(o ? { suffix: { keyword: o } } : {}),
         type: 'alter',
       }
     }
+
+drop_behavior
+  = o:('CASCADE'i / 'RESTRICT'i) !ident_part {
+    // => 'cascade' | 'restrict'
+    return o.toLowerCase()
+  }
 
 ALTER_ADD_INDEX_OR_KEY
   = KW_ADD __

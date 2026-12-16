@@ -2799,4 +2799,10 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER TABLE p ATTACH PARTITION p3 DEFAULT', opt)).to.equal('ALTER TABLE "p" ATTACH PARTITION "p3" DEFAULT')
     expect(getParsedSql('ALTER TABLE p DETACH PARTITION p1 CONCURRENTLY', opt)).to.equal('ALTER TABLE "p" DETACH PARTITION "p1" CONCURRENTLY')
   })
+
+  it('should support IF EXISTS and CASCADE when dropping columns and constraints', () => {
+    expect(getParsedSql('ALTER TABLE t DROP COLUMN IF EXISTS a CASCADE', opt)).to.equal('ALTER TABLE "t" DROP COLUMN IF EXISTS a CASCADE')
+    expect(getParsedSql('ALTER TABLE IF EXISTS ONLY public.t DROP CONSTRAINT IF EXISTS t_fk', opt)).to.equal('ALTER TABLE IF EXISTS ONLY "public"."t" DROP CONSTRAINT IF EXISTS "t_fk"')
+    expect(getParsedSql('ALTER TABLE t DROP CONSTRAINT c CASCADE', opt)).to.equal('ALTER TABLE "t" DROP CONSTRAINT "c" CASCADE')
+  })
 })

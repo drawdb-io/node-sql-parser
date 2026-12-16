@@ -516,6 +516,7 @@ export type ALTER_DROP_COLUMN = {
         keyword: KW_COLUMN;
         if_exists: if_exists;
         resource: 'column';
+        suffix?: { keyword: drop_behavior; };
         type: 'alter';
       };
 
@@ -545,9 +546,13 @@ export type ALTER_DROP_CONSTRAINT = {
         action: 'drop';
         constraint: ident,
         keyword: 'constraint',
+        if_exists?: if_exists;
         resource: 'constraint',
+        suffix?: { keyword: drop_behavior; };
         type: 'alter';
       };
+
+export type drop_behavior = 'cascade' | 'restrict';
 
 
 
