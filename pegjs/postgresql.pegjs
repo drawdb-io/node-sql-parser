@@ -1123,14 +1123,17 @@ create_index_stmt
   = a:KW_CREATE __
   kw:KW_UNIQUE? __
   t:KW_INDEX __
-  ife:if_not_exists_stmt?
+  ife1:if_not_exists_stmt? __
   co:KW_CONCURRENTLY? __
+  ife2:if_not_exists_stmt? __
   n:ident? __
   on:KW_ON __
+  only:'ONLY'i? __
   ta:table_name __
   um:index_type? __
   LPAREN __ cols:column_order_list __ RPAREN __
   include:include_column? __
+  nd:('NULLS'i __ nn:KW_NOT? __ 'DISTINCT'i { return nn ? 'nulls not distinct' : 'nulls distinct' })? __
   wr:(KW_WITH __ LPAREN __ index_options_list __ RPAREN)? __
   ts:(KW_TABLESPACE __ ident_name)? __
   w:where_clause? __ {
@@ -1163,12 +1166,14 @@ create_index_stmt
           keyword: t.toLowerCase(),
           concurrently: co && co.toLowerCase(),
           index: n,
-          if_not_exists: ife,
+          if_not_exists: ife1 || ife2,
           on_kw: on[0].toLowerCase(),
+          ...(only ? { only: 'only' } : {}),
           table: ta,
           index_using: um,
           index_columns: cols,
           include,
+          ...(nd ? { nulls_distinct: nd } : {}),
           with: wr && wr[4],
           with_before_where: true,
           tablespace: ts && { type: 'origin', value: ts[2] },
@@ -1186,7 +1191,7 @@ column_order_list
 column_order
   = c:expr __
   ca:collate_expr? __
-  op:ident? __
+  op:(sc:ident __ DOT __ n:ident { return `${sc}.${n}` } / ident)? __
   o:(KW_ASC / KW_DESC)? __
   nf:('NULLS'i __ ('FIRST'i / 'LAST'i))? {
     /*
@@ -2676,7 +2681,7 @@ create_constraint_primary
 create_constraint_unique
   = kc:constraint_name? __
   u:KW_UNIQUE __
-  nd:('NULLS'i __ n:KW_NOT? __ 'DISTINCT'i { return n ? 'nulls not distinct' : 'nulls distinct' })? __
+  nd:('NULLS'i __ nn:KW_NOT? __ 'DISTINCT'i { return nn ? 'nulls not distinct' : 'nulls distinct' })? __
   p:(KW_INDEX / KW_KEY)? __
   i:column? __
   t:index_type? __

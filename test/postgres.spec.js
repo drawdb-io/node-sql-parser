@@ -2821,4 +2821,15 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER TABLE t ADD CONSTRAINT u UNIQUE NULLS NOT DISTINCT (a)', opt)).to.equal('ALTER TABLE "t" ADD CONSTRAINT "u" UNIQUE NULLS NOT DISTINCT (a)')
     expect(getParsedSql('CREATE TABLE t (id int, CONSTRAINT c CHECK (id > 0) NO INHERIT, CONSTRAINT pk PRIMARY KEY (id) INCLUDE (x) WITH (fillfactor = 90) USING INDEX TABLESPACE ts DEFERRABLE)', opt)).to.equal('CREATE TABLE "t" (id INT, CONSTRAINT "c" CHECK (id > 0) NO INHERIT, CONSTRAINT "pk" PRIMARY KEY (id) INCLUDE (x) WITH (FILLFACTOR = 90) USING INDEX TABLESPACE "ts" DEFERRABLE)')
   })
+
+  it('should support CREATE INDEX CONCURRENTLY IF NOT EXISTS, ON ONLY, NULLS NOT DISTINCT and WITH before TABLESPACE', () => {
+    expect(getParsedSql('CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS i ON t USING btree (a) INCLUDE (b) WHERE (deleted_at IS NULL)', opt)).to.equal('CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS "i" ON "t" USING BTREE (a) INCLUDE (b) WHERE (deleted_at IS NULL)')
+    expect(getParsedSql('CREATE INDEX i ON ONLY public.t USING btree (a)', opt)).to.equal('CREATE INDEX "i" ON ONLY "public"."t" USING BTREE (a)')
+    expect(getParsedSql('CREATE UNIQUE INDEX i ON t (a) NULLS NOT DISTINCT', opt)).to.equal('CREATE UNIQUE INDEX "i" ON "t" (a) NULLS NOT DISTINCT')
+    expect(getParsedSql('CREATE INDEX i ON t (a) WITH (fillfactor = 70) TABLESPACE x', opt)).to.equal('CREATE INDEX "i" ON "t" (a) WITH (FILLFACTOR = 70) TABLESPACE X')
+  })
+
+  it('should support schema-qualified index operator classes', () => {
+    expect(getParsedSql('CREATE INDEX trgm_idx ON public.users USING gin (name extensions.gin_trgm_ops)', opt)).to.equal('CREATE INDEX "trgm_idx" ON "public"."users" USING GIN (name extensions.gin_trgm_ops)')
+  })
 })

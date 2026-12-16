@@ -201,7 +201,7 @@ function createIndexToSQL(stmt) {
   const {
     clustered, columnstore, concurrently, filestream_on: fileStream, keyword, if_not_exists: ifNotExists, include, index_columns: indexColumns,
     index_type: indexType, index_using: indexUsing, index, on, index_options: indexOpt, algorithm_option: algorithmOpt, lock_option: lockOpt, on_kw: onKw, table, tablespace, type, where,
-    with: withExpr, with_before_where: withBeforeWhere,
+    with: withExpr, with_before_where: withBeforeWhere, only, nulls_distinct: nullsDistinct,
   } = stmt
   const withIndexOpt = withExpr && `WITH (${indexOptionListToSQL(withExpr).join(', ')})`
   const includeColumns = include && `${toUpper(include.keyword)} (${include.columns.map(col => (typeof col === 'string' ? identifierToSql(col) : exprToSQL(col))).join(', ')})`
@@ -210,15 +210,14 @@ function createIndexToSQL(stmt) {
     indexName = typeof index === 'string' ? identifierToSql(index) : [identifierToSql(index.schema), identifierToSql(index.name)].filter(hasVal).join('.')
   }
   const sql = [
-    toUpper(type), toUpper(indexType), toUpper(clustered), toUpper(columnstore), toUpper(keyword), toUpper(ifNotExists), toUpper(concurrently),
-    indexName, toUpper(onKw), tableToSQL(table), ...indexTypeToSQL(indexUsing),
-    indexColumns && indexColumns.length > 0 && `(${columnOrderListToSQL(indexColumns)})`, includeColumns, indexOptionListToSQL(indexOpt).join(' '), alterExprToSQL(algorithmOpt), alterExprToSQL(lockOpt),
-    commonOptionConnector('TABLESPACE', literalToSQL, tablespace),
+    toUpper(type), toUpper(indexType), toUpper(clustered), toUpper(columnstore), toUpper(keyword), toUpper(concurrently), toUpper(ifNotExists),
+    indexName, toUpper(onKw), toUpper(only), tableToSQL(table), ...indexTypeToSQL(indexUsing),
+    indexColumns && indexColumns.length > 0 && `(${columnOrderListToSQL(indexColumns)})`, includeColumns, toUpper(nullsDistinct), indexOptionListToSQL(indexOpt).join(' '), alterExprToSQL(algorithmOpt), alterExprToSQL(lockOpt),
   ]
   if (withBeforeWhere) {
-    sql.push(withIndexOpt, commonOptionConnector('WHERE', exprToSQL, where))
+    sql.push(withIndexOpt, commonOptionConnector('TABLESPACE', literalToSQL, tablespace), commonOptionConnector('WHERE', exprToSQL, where))
   } else {
-    sql.push(commonOptionConnector('WHERE', exprToSQL, where), withIndexOpt)
+    sql.push(commonOptionConnector('TABLESPACE', literalToSQL, tablespace), commonOptionConnector('WHERE', exprToSQL, where), withIndexOpt)
   }
   sql.push(commonOptionConnector('ON', exprToSQL, on), commonOptionConnector('FILESTREAM_ON', literalToSQL, fileStream))
   return sql.filter(hasVal).join(' ')
