@@ -31,7 +31,12 @@ function commonCmdToSQL(stmt) {
     case 'database':
     case 'schema':
     case 'procedure':
-      clauses.push(identifierToSql(name))
+      clauses.push(Array.isArray(name) ? tablesToSQL(name) : identifierToSql(name))
+      break
+    case 'function':
+    case 'sequence':
+    case 'synonym':
+      clauses.push(tablesToSQL(name))
       break
     case 'view':
       clauses.push(tablesToSQL(name), stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' '))

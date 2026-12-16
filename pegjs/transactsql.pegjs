@@ -848,6 +848,52 @@ drop_stmt
       };
     }
   / a:KW_DROP __
+    r:('FUNCTION'i / 'SEQUENCE'i / 'SYNONYM'i / 'PROCEDURE'i / 'PROC'i) !ident_part __
+    ife:if_exists? __
+    t:table_ref_list {
+      const keyword = r.toLowerCase() === 'proc' ? 'procedure' : r.toLowerCase()
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          keyword,
+          prefix: ife,
+          name: t
+        }
+      }
+    }
+  / a:KW_DROP __
+    r:KW_TYPE __
+    ife:if_exists? __
+    t:table_name {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          keyword: 'type',
+          prefix: ife,
+          name: [{ type: 'column_ref', table: t.db, column: t.table }]
+        }
+      }
+    }
+  / a:KW_DROP __
+    r:KW_SCHEMA __
+    ife:if_exists? __
+    n:ident {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          keyword: 'schema',
+          prefix: ife,
+          name: n
+        }
+      }
+    }
+  / a:KW_DROP __
   r:'PROCEDURE'i __
   p:ident {
     return {
@@ -862,6 +908,7 @@ drop_stmt
   }
   / a:KW_DROP __
     r:KW_INDEX __
+    ife:if_exists? __
     i:column_ref __
     KW_ON __
     t:table_name __
@@ -872,6 +919,7 @@ drop_stmt
         ast: {
           type: a.toLowerCase(),
           keyword: r.toLowerCase(),
+          prefix: ife,
           name: i,
           table: t,
           options: op

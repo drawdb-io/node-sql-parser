@@ -780,4 +780,15 @@ describe('transactsql', () => {
     expect(getParsedSql(sql)).to.equal('ALTER TABLE [t] ADD CONSTRAINT [FK] FOREIGN KEY ([a]) REFERENCES [u] ([a]) ON UPDATE CASCADE NOT FOR REPLICATION')
     expect(getParsedSql('CREATE TABLE t (a int, CONSTRAINT pk PRIMARY KEY (a) ON [PRIMARY])')).to.equal('CREATE TABLE [t] ([a] INT, CONSTRAINT [pk] PRIMARY KEY ([a]) ON [PRIMARY])')
   })
+
+  it('should support dropping indexes, routines, types, schemas and sequences', () => {
+    expect(getParsedSql('DROP INDEX IF EXISTS ix ON dbo.t')).to.equal('DROP INDEX IF EXISTS [ix] ON [dbo].[t]')
+    expect(parser.astify('DROP PROCEDURE IF EXISTS dbo.p', tsqlOpt).keyword).to.equal('procedure')
+    expect(getParsedSql('DROP PROCEDURE IF EXISTS dbo.p')).to.equal('DROP PROCEDURE IF EXISTS [dbo].[p]')
+    expect(getParsedSql('DROP PROC p')).to.equal('DROP PROCEDURE [p]')
+    expect(getParsedSql('DROP FUNCTION IF EXISTS dbo.f, dbo.g')).to.equal('DROP FUNCTION IF EXISTS [dbo].[f], [dbo].[g]')
+    expect(getParsedSql('DROP TYPE IF EXISTS dbo.Phone')).to.equal('DROP TYPE IF EXISTS [dbo].[Phone]')
+    expect(getParsedSql('DROP SCHEMA IF EXISTS [x]')).to.equal('DROP SCHEMA IF EXISTS [x]')
+    expect(getParsedSql('DROP SEQUENCE dbo.s')).to.equal('DROP SEQUENCE [dbo].[s]')
+  })
 })
