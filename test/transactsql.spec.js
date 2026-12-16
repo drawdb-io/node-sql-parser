@@ -703,4 +703,11 @@ describe('transactsql', () => {
     expect(getParsedSql(sql)).to.equal("IF NOT EXISTS (SELECT 1 FROM [sys].[tables] WHERE [name] = 'a') BEGIN CREATE TABLE [a] ([id] INT); CREATE INDEX [ix] ON [a] ([id]); END ELSE BEGIN SELECT 1; END")
     expect(getParsedSql('BEGIN TRY BEGIN TRANSACTION; CREATE TABLE a (id int); COMMIT; END TRY')).to.equal('BEGIN TRY BEGIN TRANSACTION; CREATE TABLE [a] ([id] INT); COMMIT; END TRY')
   })
+
+  it('should support statements without semicolon separators', () => {
+    const sql = 'CREATE TABLE a (id int PRIMARY KEY)\nCREATE TABLE b (id int, a_id int)\nALTER TABLE b ADD CONSTRAINT fk_b_a FOREIGN KEY (a_id) REFERENCES a (id)'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.map(stmt => stmt.type)).to.eql(['create', 'create', 'alter'])
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [a] ([id] INT PRIMARY KEY) ; CREATE TABLE [b] ([id] INT, [a_id] INT) ; ALTER TABLE [b] ADD CONSTRAINT [fk_b_a] FOREIGN KEY ([a_id]) REFERENCES [a] ([id])')
+  })
 })

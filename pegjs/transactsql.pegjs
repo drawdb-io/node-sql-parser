@@ -175,7 +175,7 @@ crud_stmt
   / proc_stmts
 
 multiple_stmt
-  = head:crud_stmt tail:(__ SEMICOLON __ crud_stmt)* {
+  = head:crud_stmt tail:(__ SEMICOLON? __ crud_stmt)* {
       const headAst = head && head.ast || head
       const cur = tail && tail.length && tail[0].length >= 4 ? [headAst] : headAst;
       for (let i = 0; i < tail.length; i++) {
