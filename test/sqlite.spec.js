@@ -539,4 +539,8 @@ describe('sqlite', () => {
     expect(getParsedSql("CREATE TABLE g (a TEXT CHECK (a NOT GLOB '*[^0-9]*'), b TEXT CHECK (b GLOB a))")).to.equal("CREATE TABLE \"g\" (\"a\" TEXT CHECK (\"a\" NOT GLOB '*[^0-9]*'), \"b\" TEXT CHECK (\"b\" GLOB \"a\"))")
     expect(getParsedSql("SELECT * FROM docs WHERE docs MATCH 'x'")).to.equal("SELECT * FROM \"docs\" WHERE \"docs\" MATCH 'x'")
   })
+
+  it("should support a trigger without semicolon at the end of input", () => {
+    expect(getParsedSql("CREATE TRIGGER t AFTER INSERT ON a BEGIN SELECT 1; END\n")).to.equal("CREATE TRIGGER \"t\" AFTER INSERT ON \"a\" BEGIN SELECT 1 ; END")
+  })
 })

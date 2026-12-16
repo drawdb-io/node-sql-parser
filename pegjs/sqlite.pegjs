@@ -107,7 +107,7 @@
 }
 
 start
-  = __ n:(multiple_stmt) {
+  = __ n:(multiple_stmt) __ {
     return n
   }
 
