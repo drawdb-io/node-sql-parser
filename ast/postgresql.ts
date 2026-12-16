@@ -890,6 +890,7 @@ export type create_constraint_trigger = {
       table: table_name;
       from?: table_name;
       deferrable?: trigger_deferrable;
+      referencing?: trigger_referencing;
       for_each?: trigger_for_row;
       when?: trigger_when;
       execute: {
@@ -905,6 +906,10 @@ export type create_constraint_trigger = {
 export type trigger_event = { keyword: 'insert' | 'delete' | 'truncate' } | { keyword: 'update'; args?: { keyword: 'of', columns: column_ref_list; }};
 
 export type trigger_event_list = trigger_event[];;
+
+export type trigger_referencing = trigger_transition[];
+
+export type trigger_transition = { keyword: string; as?: string; name: ident; };
 
 export type trigger_deferrable = { keyword: 'deferrable' | 'not deferrable'; args: 'initially immediate' | 'initially deferred' };
 

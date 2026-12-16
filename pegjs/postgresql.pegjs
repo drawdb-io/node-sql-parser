@@ -2931,13 +2931,14 @@ create_constraint_trigger
   or:(KW_OR __ KW_REPLACE)? __
   kc:KW_CONSTRAINT? __
   t:('TRIGGER'i) __
-  c:ident_name __
-  p:('BEFORE'i / 'AFTER'i / 'INSTEAD OF'i) __
+  c:(ident / ident_name) __
+  p:('BEFORE'i / 'AFTER'i / 'INSTEAD'i __ 'OF'i { return 'instead of' }) __
   te:trigger_event_list __
   on:'ON'i __
   tn:table_name __
   fr:(KW_FROM __ table_name)? __
   de:trigger_deferrable? __
+  rf:trigger_referencing? __
   fe:trigger_for_row? __
   tw:trigger_when? __
   fc:'EXECUTE'i __ e:('PROCEDURE'i / 'FUNCTION'i) __
@@ -2952,6 +2953,7 @@ create_constraint_trigger
       table: table_name;
       from?: table_name;
       deferrable?: trigger_deferrable;
+      referencing?: trigger_referencing;
       for_each?: trigger_for_row;
       when?: trigger_when;
       execute: {
@@ -2973,6 +2975,7 @@ create_constraint_trigger
         table: tn,
         from: fr && fr[2],
         deferrable: de,
+        ...(rf ? { referencing: rf } : {}),
         for_each: fe,
         when: tw,
         execute: {
@@ -3008,8 +3011,20 @@ trigger_event_list
     return createList(head, tail)
   }
 
+trigger_referencing
+  = 'REFERENCING'i __ head:trigger_transition tail:(__ trigger_transition)* {
+    // => trigger_transition[]
+    return createList(head, tail, 1)
+  }
+
+trigger_transition
+  = w:('OLD'i / 'NEW'i) __ 'TABLE'i __ a:KW_AS? __ n:ident {
+    // => { keyword: string; as?: string; name: ident; }
+    return { keyword: `${w.toLowerCase()} table`, ...(a ? { as: 'as' } : {}), name: n }
+  }
+
 trigger_deferrable
-  = kw:(('NOT'i)?  __ 'DEFERRABLE'i) __ args:('INITIALLY IMMEDIATE'i / 'INITIALLY DEFERRED'i) {
+  = kw:(('NOT'i)?  __ 'DEFERRABLE'i) __ args:('INITIALLY'i __ v:('IMMEDIATE'i / 'DEFERRED'i) { return `initially ${v}` })? {
     // => { keyword: 'deferrable' | 'not deferrable'; args: 'initially immediate' | 'initially deferred' }
     return {
       keyword: kw && kw[0] ? `${kw[0].toLowerCase()} deferrable` : 'deferrable',

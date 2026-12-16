@@ -166,14 +166,18 @@ function createConstraintTriggerToSQL(stmt) {
     location,
     keyword,
     or,
+    referencing,
+    replace,
     type, table,
     when,
   } = stmt
-  const sql = [toUpper(type), toUpper(or), toUpper(constraintKw), toUpper(keyword), identifierToSql(constraint), toUpper(location)]
+  const sql = [toUpper(type), toUpper(or || replace), toUpper(constraintKw), toUpper(keyword), identifierToSql(constraint), toUpper(location)]
   const event = triggerEventToSQL(events)
   sql.push(event, 'ON', tableToSQL(table))
   if (from) sql.push('FROM', tableToSQL(from))
-  sql.push(...commonKeywordArgsToSQL(deferrable), ...commonKeywordArgsToSQL(forEach))
+  sql.push(...commonKeywordArgsToSQL(deferrable))
+  if (referencing) sql.push('REFERENCING', referencing.map(transition => [toUpper(transition.keyword), toUpper(transition.as), identifierToSql(transition.name)].filter(hasVal).join(' ')).join(' '))
+  sql.push(...commonKeywordArgsToSQL(forEach))
   if (when) sql.push(toUpper(when.type), exprToSQL(when.cond))
   sql.push(toUpper(execute.keyword), funcToSQL(execute.expr))
   return sql.filter(hasVal).join(' ')
