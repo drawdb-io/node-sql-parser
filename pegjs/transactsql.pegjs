@@ -150,6 +150,7 @@ cmd_stmt
   / declare_stmt
   / exec_stmt
   / if_else_stmt
+  / transaction_stmt
 
 create_stmt
   = create_table_stmt
@@ -350,6 +351,26 @@ create_sequence_definition
 create_sequence_definition_list
   = head:create_sequence_definition tail:(__ create_sequence_definition)* {
     return createList(head, tail, 1)
+  }
+
+transaction_stmt
+  = a:('BEGIN'i / 'COMMIT'i / 'ROLLBACK'i / 'SAVE'i) __ k:('TRANSACTION'i / 'TRAN'i / 'WORK'i) !ident_part __ n:(!KW_GO i:ident { return i } / var_decl)? {
+    return {
+      type: 'transaction',
+      expr: {
+        action: { type: 'origin', value: a.toUpperCase() },
+        keyword: k,
+        modes: n ? [{ type: 'default', value: typeof n === 'string' ? n : `@${n.name}` }] : undefined,
+      }
+    }
+  }
+  / a:('COMMIT'i / 'ROLLBACK'i) !ident_part {
+    return {
+      type: 'transaction',
+      expr: {
+        action: { type: 'origin', value: a.toUpperCase() },
+      }
+    }
   }
 
 create_db_definition
