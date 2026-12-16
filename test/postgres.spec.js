@@ -2713,4 +2713,10 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER TABLE users RENAME TO people', opt)).to.equal('ALTER TABLE "users" RENAME TO "people"')
     expect(getParsedSql('ALTER TABLE ONLY users RENAME CONSTRAINT a_pk TO b_pk', opt)).to.equal('ALTER TABLE ONLY "users" RENAME CONSTRAINT "a_pk" TO "b_pk"')
   })
+
+  it('should support row level security table actions', () => {
+    expect(getParsedSql('ALTER TABLE orders ENABLE ROW LEVEL SECURITY', opt)).to.equal('ALTER TABLE "orders" ENABLE ROW LEVEL SECURITY')
+    expect(getParsedSql('ALTER TABLE ONLY public.orders NO FORCE ROW LEVEL SECURITY', opt)).to.equal('ALTER TABLE ONLY "public"."orders" NO FORCE ROW LEVEL SECURITY')
+    expect(getParsedSql('ALTER TABLE orders force row level security, DISABLE ROW LEVEL SECURITY', opt)).to.equal('ALTER TABLE "orders" FORCE ROW LEVEL SECURITY, DISABLE ROW LEVEL SECURITY')
+  })
 })

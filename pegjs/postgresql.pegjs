@@ -1846,6 +1846,7 @@ alter_action
   / ALTER_COLUMN_DEFAULT
   / ALTER_COLUMN_NOT_NULL
   / ALTER_REPLICA_IDENTITY
+  / ALTER_ROW_LEVEL_SECURITY
 
 ALTER_ADD_COLUMN
   = KW_ADD __
@@ -2146,6 +2147,23 @@ ALTER_COLUMN_NOT_NULL
         keyword: kc,
         resource: 'column',
         nullable: n,
+        type: 'alter',
+      }
+  }
+
+ALTER_ROW_LEVEL_SECURITY
+  = a:('ENABLE'i / 'DISABLE'i / 'FORCE'i / 'NO'i __ 'FORCE'i) __ 'ROW'i __ 'LEVEL'i __ 'SECURITY'i {
+    /* => {
+        action: 'enable' | 'disable' | 'force' | 'no force';
+        keyword: 'row level security';
+        resource: 'row_level_security';
+        type: 'alter';
+      }
+      */
+      return {
+        action: (Array.isArray(a) ? 'no force' : a).toLowerCase(),
+        keyword: 'row level security',
+        resource: 'row_level_security',
         type: 'alter',
       }
   }
