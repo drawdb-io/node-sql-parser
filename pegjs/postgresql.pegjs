@@ -2705,6 +2705,56 @@ table_option
       value: v
     }
   }
+  / KW_TABLESPACE __ v:ident_name {
+    // => { keyword: 'tablespace'; value: ident_name; }
+    return {
+      keyword: 'tablespace',
+      value: v
+    }
+  }
+  / KW_USING __ v:ident_name {
+    // => { keyword: 'using'; value: ident_name; }
+    return {
+      keyword: 'using',
+      value: v
+    }
+  }
+  / 'WITHOUT'i __ 'OIDS'i {
+    // => { keyword: 'without oids'; }
+    return {
+      keyword: 'without oids',
+    }
+  }
+  / KW_ON __ 'COMMIT'i __ v:('PRESERVE'i __ 'ROWS'i { return 'preserve rows' } / KW_DELETE __ 'ROWS'i { return 'delete rows' } / KW_DROP { return 'drop' }) {
+    // => { keyword: 'on commit'; value: { type: 'origin'; value: string; }; }
+    return {
+      keyword: 'on commit',
+      value: { type: 'origin', value: v }
+    }
+  }
+  / KW_WITH __ LPAREN __ head:storage_parameter tail:(__ COMMA __ storage_parameter)* __ RPAREN {
+    // => { keyword: 'with'; value: storage_parameter[]; }
+    return {
+      keyword: 'with',
+      value: createList(head, tail)
+    }
+  }
+
+storage_parameter
+  = k:ident_name n:(DOT ident_name)? __ s:KW_ASSIGIN_EQUAL __ v:(literal / ident_name) {
+    // => { keyword: string; symbol: '='; value: literal | { type: 'origin'; value: string; }; }
+    return {
+      keyword: n ? `${k}.${n[1]}` : k,
+      symbol: s,
+      value: typeof v === 'string' ? { type: 'origin', value: v } : v
+    }
+  }
+  / k:ident_name n:(DOT ident_name)? {
+    // => { keyword: string; }
+    return {
+      keyword: n ? `${k}.${n[1]}` : k,
+    }
+  }
 
 
 ALTER_ADD_FULLETXT_SPARITAL_INDEX

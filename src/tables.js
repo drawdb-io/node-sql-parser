@@ -3,7 +3,7 @@ import { columnRefToSQL } from './column'
 import { exprToSQL } from './expr'
 import { valuesToSQL } from './insert'
 import { intervalToSQL } from './interval'
-import { commonOptionConnector, commonTypeValue, hasVal, identifierToSql, literalToSQL, toUpper } from './util'
+import { commonOptionConnector, commonTypeValue, getParserOpt, hasVal, identifierToSql, literalToSQL, toUpper } from './util'
 
 function unnestToSQL(unnestExpr) {
   const { type, as, expr, with_offset: withOffset } = unnestExpr
@@ -212,13 +212,15 @@ function tableOptionToSQL(tableOption) {
       val = exprToSQL(value)
       break
     case 'options':
-      val = `(${value.map(tableOptionItem => [tableOptionItem.keyword, tableOptionItem.symbol, exprToSQL(tableOptionItem.value)].join(' ')).join(', ')})`
+      val = `(${value.map(tableOptionItem => [tableOptionItem.keyword, tableOptionItem.symbol, exprToSQL(tableOptionItem.value)].filter(hasVal).join(' ')).join(', ')})`
       break
     case 'cluster by':
       val = value.map(exprToSQL).join(', ')
       break
     case 'with':
-      val = `(${value.map(tableWithOptionToSQL).join(', ')})`
+      val = getParserOpt().database.toLowerCase() === 'postgresql' ?
+        `(${value.map(tableOptionItem => [tableOptionItem.keyword, tableOptionItem.symbol, exprToSQL(tableOptionItem.value)].filter(hasVal).join(' ')).join(', ')})` :
+        `(${value.map(tableWithOptionToSQL).join(', ')})`
       break
   }
   sql.push(val)

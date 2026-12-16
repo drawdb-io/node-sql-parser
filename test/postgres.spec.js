@@ -2749,4 +2749,11 @@ describe('Postgres', () => {
   it('should support casts on the right of regex and LIKE operators in CHECK', () => {
     expect(getParsedSql("CREATE TABLE r (email text CHECK (email ~* '^a'::text), code text CHECK ((code)::text ~ '^[A-Z]{3}$'::text), n text CHECK (n !~ 'x'::text AND n LIKE '%a'::text ESCAPE '!'))", opt)).to.equal("CREATE TABLE \"r\" (email TEXT CHECK (email ~* '^a'::TEXT), code TEXT CHECK ((code)::TEXT ~ '^[A-Z]{3}$'::TEXT), n TEXT CHECK (n !~ 'x'::TEXT AND n LIKE '%a'::TEXT ESCAPE '!'))")
   })
+
+  it('should support table storage parameters, tablespace, access method and ON COMMIT', () => {
+    expect(getParsedSql('CREATE TABLE m (a int) WITH (fillfactor=70, autovacuum_enabled=false, toast.autovacuum_enabled = off) TABLESPACE pg_default', opt)).to.equal('CREATE TABLE "m" (a INT) WITH (fillfactor = 70, autovacuum_enabled = FALSE, toast.autovacuum_enabled = OFF) TABLESPACE pg_default')
+    expect(getParsedSql('CREATE TABLE m (a int) PARTITION BY RANGE (a) TABLESPACE x', opt)).to.equal('CREATE TABLE "m" (a INT) PARTITION BY RANGE(a) TABLESPACE x')
+    expect(getParsedSql('CREATE TABLE m (a int) USING heap WITHOUT OIDS', opt)).to.equal('CREATE TABLE "m" (a INT) USING heap WITHOUT OIDS')
+    expect(getParsedSql('CREATE TEMP TABLE m (a int) ON COMMIT DELETE ROWS', opt)).to.equal('CREATE TEMP TABLE "m" (a INT) ON COMMIT DELETE ROWS')
+  })
 })
