@@ -1833,6 +1833,7 @@ alter_action
   = ALTER_ADD_COLUMN
   / ALTER_ADD_CONSTRAINT
   / ALTER_DROP_CONSTRAINT
+  / ALTER_VALIDATE_CONSTRAINT
   / ALTER_DROP_COLUMN
   / ALTER_ADD_INDEX_OR_KEY
   / ALTER_ADD_FULLETXT_SPARITAL_INDEX
@@ -1896,16 +1897,36 @@ ALTER_DROP_COLUMN
     }
 
 ALTER_ADD_CONSTRAINT
-  = KW_ADD __ c:create_constraint_definition {
+  = KW_ADD __ c:create_constraint_definition __ nv:(KW_NOT __ 'VALID'i)? {
     /* => {
         action: 'add';
         create_definitions: create_db_definition;
         resource: 'constraint';
         type: 'alter';
+        suffix?: { keyword: 'not valid'; };
       } */
       return {
         action: 'add',
         create_definitions: c,
+        resource: 'constraint',
+        type: 'alter',
+        ...(nv ? { suffix: { keyword: 'not valid' } } : {}),
+      }
+    }
+
+ALTER_VALIDATE_CONSTRAINT
+  = 'VALIDATE'i __ KW_CONSTRAINT __ c:ident {
+  /* => {
+        action: 'validate';
+        constraint: ident,
+        keyword: 'constraint',
+        resource: 'constraint',
+        type: 'alter';
+      } */
+      return {
+        action: 'validate',
+        constraint: c,
+        keyword: 'constraint',
         resource: 'constraint',
         type: 'alter',
       }

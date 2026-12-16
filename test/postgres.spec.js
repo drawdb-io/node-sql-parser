@@ -2719,4 +2719,10 @@ describe('Postgres', () => {
     expect(getParsedSql('ALTER TABLE ONLY public.orders NO FORCE ROW LEVEL SECURITY', opt)).to.equal('ALTER TABLE ONLY "public"."orders" NO FORCE ROW LEVEL SECURITY')
     expect(getParsedSql('ALTER TABLE orders force row level security, DISABLE ROW LEVEL SECURITY', opt)).to.equal('ALTER TABLE "orders" FORCE ROW LEVEL SECURITY, DISABLE ROW LEVEL SECURITY')
   })
+
+  it('should support NOT VALID constraints and VALIDATE CONSTRAINT', () => {
+    expect(getParsedSql('ALTER TABLE ONLY public.a ADD CONSTRAINT a_fk FOREIGN KEY (b) REFERENCES public.b(id) NOT VALID', opt)).to.equal('ALTER TABLE ONLY "public"."a" ADD CONSTRAINT "a_fk" FOREIGN KEY (b) REFERENCES "public"."b" (id) NOT VALID')
+    expect(getParsedSql('ALTER TABLE a ADD CONSTRAINT c CHECK (x > 0) NOT VALID', opt)).to.equal('ALTER TABLE "a" ADD CONSTRAINT "c" CHECK (x > 0) NOT VALID')
+    expect(getParsedSql('ALTER TABLE public.a VALIDATE CONSTRAINT a_fk', opt)).to.equal('ALTER TABLE "public"."a" VALIDATE CONSTRAINT "a_fk"')
+  })
 })

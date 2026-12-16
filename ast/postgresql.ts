@@ -460,7 +460,7 @@ export type alter_table_stmt = AstStatement<alter_table_stmt_node>;
 
 export type alter_action_list = alter_action[];
 
-export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_REPLICA_IDENTITY | ALTER_ROW_LEVEL_SECURITY;
+export type alter_action = ALTER_ADD_COLUMN | ALTER_ADD_CONSTRAINT | ALTER_DROP_CONSTRAINT | ALTER_VALIDATE_CONSTRAINT | ALTER_DROP_COLUMN | ALTER_ADD_INDEX_OR_KEY | ALTER_ADD_FULLETXT_SPARITAL_INDEX | ALTER_RENAME_CONSTRAINT | ALTER_RENAME_COLUMN | ALTER_RENAME | ALTER_ALGORITHM | ALTER_LOCK | ALTER_OWNER_TO | ALTER_COLUMN_DATA_TYPE | ALTER_COLUMN_DEFAULT | ALTER_COLUMN_NOT_NULL | ALTER_REPLICA_IDENTITY | ALTER_ROW_LEVEL_SECURITY;
 
 
 
@@ -489,6 +489,17 @@ export type ALTER_ADD_CONSTRAINT = {
         action: 'add';
         create_definitions: create_db_definition;
         resource: 'constraint';
+        type: 'alter';
+        suffix?: { keyword: 'not valid'; };
+      };
+
+
+
+export type ALTER_VALIDATE_CONSTRAINT = {
+        action: 'validate';
+        constraint: ident,
+        keyword: 'constraint',
+        resource: 'constraint',
         type: 'alter';
       };
 
