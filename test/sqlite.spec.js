@@ -503,4 +503,9 @@ describe('sqlite', () => {
     expect(getParsedSql("VACUUM")).to.equal("VACUUM")
     expect(getParsedSql("REINDEX t")).to.equal("REINDEX \"t\"")
   })
+
+  it("should not treat backslash as an escape in string literals", () => {
+    expect(getParsedSql("CREATE TABLE paths (p TEXT DEFAULT 'C:\\', q TEXT CHECK (q NOT LIKE '%\\_%' ESCAPE '\\'))")).to.equal("CREATE TABLE \"paths\" (\"p\" TEXT DEFAULT 'C:\\', \"q\" TEXT CHECK (\"q\" NOT LIKE '%\\_%' ESCAPE '\\'))")
+    expect(getParsedSql("INSERT INTO t VALUES('it''s', 'a\\nb')")).to.equal("INSERT INTO \"t\" VALUES ('it''s','a\\nb')")
+  })
 })
