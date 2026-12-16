@@ -831,4 +831,12 @@ describe('transactsql', () => {
     expect(getParsedSql('CREATE TABLE t (id int) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY] FILESTREAM_ON fs')).to.equal('CREATE TABLE [t] ([id] INT) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY] FILESTREAM_ON [fs]')
     expect(getParsedSql('CREATE TABLE t (id int) ON PRIMARY')).to.equal('CREATE TABLE [t] ([id] INT) ON [PRIMARY]')
   })
+
+  it('should support typed xml columns', () => {
+    const sql = 'CREATE TABLE t ([x] [xml](CONTENT [dbo].[schema]) NULL, y xml(s))'
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.create_definitions[0].definition.dataType).to.equal('XML')
+    expect(ast.create_definitions[0].definition.xml_schema).to.eql({ keyword: 'content', schema: 'dbo', name: 'schema' })
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [t] ([x] XML(CONTENT [dbo].[schema]) NULL, [y] XML([s]))')
+  })
 })

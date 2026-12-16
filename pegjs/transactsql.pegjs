@@ -3510,6 +3510,15 @@ mem_chain
 
 data_type_core
   = '"' __ t:data_type_core __ '"' &{ return !t.parentheses } { return t }
+  / lb:LBRAKE? __ t:'XML'i __ rb:RBRAKE? !{ return (lb && !rb) || (!lb && rb) } __ LPAREN __ k:('CONTENT'i / 'DOCUMENT'i)? __ c:table_name __ RPAREN {
+    const name = [c.db, c.table].filter(Boolean).map(n => `[${n}]`).join('.')
+    return {
+      dataType: 'XML',
+      xml_schema: { keyword: k && k.toLowerCase(), schema: c.db, name: c.table },
+      expr: { type: 'default', value: `(${[k && k.toUpperCase(), name].filter(Boolean).join(' ')})` },
+      parentheses: true,
+    }
+  }
   / character_binary_type
   / numeric_type
   / datetime_type
