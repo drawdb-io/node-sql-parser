@@ -613,4 +613,9 @@ describe('transactsql', () => {
       expect(getParsedSql(sql[0], tsqlOpt)).to.equal(sql[1])
     })
   })
+
+  it('should support double-quoted data type names', () => {
+    const sql = 'CREATE TABLE "Employees" ("EmployeeID" "int" IDENTITY (1, 1) NOT NULL, "Photo" "image" NULL, "Notes" "ntext" NULL, "Name" "nvarchar" (20))'
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [Employees] ([EmployeeID] INT NOT NULL IDENTITY(1, 1), [Photo] image NULL, [Notes] NTEXT NULL, [Name] nvarchar(20))')
+  })
 })

@@ -3068,7 +3068,8 @@ mem_chain
   }
 
 data_type_core
-  = character_binary_type
+  = '"' __ t:data_type_core __ '"' &{ return !t.parentheses } { return t }
+  / character_binary_type
   / numeric_type
   / datetime_type
   / json_type
