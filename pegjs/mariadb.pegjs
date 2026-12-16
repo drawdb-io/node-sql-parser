@@ -3547,7 +3547,7 @@ column
 
 column_name
   =  start:ident_start parts:column_part* { return start + parts.join(''); }
-  / start:digits parts:column_part+ { return start + parts.join(''); }
+  / start:digits parts:column_part+ !{ return /^[0-9]+[eE][0-9]+$/.test(start + parts.join('')) } { return start + parts.join(''); }
 
 ident_name
   =  start:ident_start parts:ident_part* { return start + parts.join(''); }
@@ -4032,6 +4032,11 @@ number
       value: int_
     }
     return parseFloat(int_);
+  }
+  / op:('-' / '+')? '.' d:digits e:exp? {
+    const numStr = `${op || ''}0.${d}${e || ''}`
+    if (e) return { type: 'bigint', value: numStr }
+    return parseFloat(numStr).toFixed(d.length)
   }
 
 int

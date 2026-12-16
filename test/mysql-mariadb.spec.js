@@ -1729,4 +1729,11 @@ describe('mysql', () => {
     expect(getParsedSql("CREATE TABLE t (status enum('a','b') DEFAULT NULL, local int, global int, session int, json json, contains int, persist int)", mariadb)).to.equal("CREATE TABLE `t` (`status` ENUM('a', 'b') DEFAULT NULL, `local` INT, `global` INT, `session` INT, `json` JSON, `contains` INT, `persist` INT)")
     expect(getParsedSql("SET GLOBAL time_zone = '+00:00'", mariadb)).to.equal("SET GLOBAL time_zone = '+00:00'")
   })
+
+  it('should parse exponent and leading-dot numeric literals', () => {
+    ;[undefined, mariadb].forEach(opt => {
+      expect(getParsedSql('CREATE TABLE t (a float DEFAULT 1e3, b double DEFAULT -1.5e-3, c decimal DEFAULT .5, e int DEFAULT -.25)', opt)).to.equal('CREATE TABLE `t` (`a` FLOAT DEFAULT 1e3, `b` DOUBLE DEFAULT -1.5e-3, `c` DECIMAL DEFAULT 0.5, `e` INT DEFAULT -0.25)')
+      expect(getParsedSql('SELECT 1e3x, 12abc FROM t', opt)).to.equal('SELECT `1e3x`, `12abc` FROM `t`')
+    })
+  })
 })
