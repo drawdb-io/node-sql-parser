@@ -512,4 +512,9 @@ describe('sqlite', () => {
   it("should support trigger when conditions and raise", () => {
     expect(getParsedSql("CREATE TEMP TRIGGER t2 BEFORE UPDATE OF a, b ON t FOR EACH ROW WHEN NEW.a IS NULL BEGIN SELECT RAISE(ABORT, 'no'); SELECT raise(ignore); END")).to.equal("CREATE TEMP TRIGGER \"t2\" BEFORE UPDATE OF \"a\", \"b\" ON \"t\" FOR EACH ROW WHEN \"NEW\".\"a\" IS NULL BEGIN SELECT RAISE(ABORT, 'no') ; SELECT RAISE(IGNORE) ; END")
   })
+
+  it("should support compound selects in views", () => {
+    expect(getParsedSql("CREATE VIEW v AS SELECT a FROM t UNION ALL SELECT 1 UNION SELECT 2")).to.equal("CREATE VIEW \"v\" AS SELECT \"a\" FROM \"t\" UNION ALL SELECT 1 UNION SELECT 2")
+    expect(getParsedSql("CREATE VIEW v AS (SELECT 1)")).to.equal("CREATE VIEW \"v\" AS (SELECT 1)")
+  })
 })

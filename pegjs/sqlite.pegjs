@@ -460,7 +460,14 @@ view_with
 create_view_stmt
   = a:KW_CREATE __ tp:(KW_TEMP / KW_TEMPORARY)? __
   KW_VIEW __ ife:if_not_exists_stmt? __ v:table_name __ c:(LPAREN __ column_list __ RPAREN)? __
-  KW_AS __ s:select_stmt_nake {
+  KW_AS __ u:(select_stmt_nake / union_stmt) tail:(__ set_op __ select_stmt)* {
+    const s = u.ast || u
+    let cur = s
+    for (let i = 0; i < tail.length; i++) {
+      cur._next = tail[i][3]
+      cur.set_op = tail[i][1]
+      cur = cur._next
+    }
     v.view = v.table
     delete v.table
     return {
