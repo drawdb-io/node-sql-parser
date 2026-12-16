@@ -372,11 +372,11 @@ function createFunctionOptionToSQL(stmt) {
   }
 }
 function createFunctionToSQL(stmt) {
-  const { type, replace, keyword, name, args, returns, options, last } = stmt
-  const sql = [toUpper(type), toUpper(replace), toUpper(keyword)]
+  const { type, replace, definer, keyword, if_not_exists: ifNotExists, name, args, returns, options, last } = stmt
+  const sql = [toUpper(type), toUpper(replace), exprToSQL(definer), toUpper(keyword), toUpper(ifNotExists)]
   const functionName = [literalToSQL(name.schema), name.name.map(literalToSQL).join('.')].filter(hasVal).join('.')
   const argsSQL = args.map(alterArgsToSQL).filter(hasVal).join(', ')
-  sql.push(`${functionName}(${argsSQL})`, createFunctionReturnsToSQL(returns), options.map(createFunctionOptionToSQL).join(' '), last)
+  sql.push(`${functionName}(${argsSQL})`, returns && createFunctionReturnsToSQL(returns), options.map(createFunctionOptionToSQL).join(' '), last)
   return sql.filter(hasVal).join(' ')
 }
 
@@ -456,6 +456,7 @@ function createToSQL(stmt) {
       sql = createExtensionToSQL(stmt)
       break
     case 'function':
+    case 'procedure':
       sql = createFunctionToSQL(stmt)
       break
     case 'index':

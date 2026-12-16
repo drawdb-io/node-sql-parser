@@ -37,7 +37,12 @@ function commonCmdToSQL(stmt) {
     case 'procedure':
       clauses.push(Array.isArray(name) ? tablesToSQL(name) : identifierToSql(name))
       break
+    case 'event':
+      clauses.push(identifierToSql(name))
+      break
     case 'function':
+      clauses.push(typeof name === 'string' ? identifierToSql(name) : tablesToSQL(name))
+      break
     case 'sequence':
     case 'synonym':
       clauses.push(tablesToSQL(name))

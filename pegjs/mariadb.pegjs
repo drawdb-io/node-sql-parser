@@ -170,6 +170,7 @@ create_stmt
   / create_db_stmt
   / create_view_stmt
   / create_user_stmt
+  / create_routine_stmt
 
 alter_stmt
   = alter_table_stmt
@@ -797,6 +798,76 @@ trigger_body
   }
 
 
+
+routine_data_type
+  = t:data_type x:(__ (k:(create_option_character_set_kw / 'CHARSET'i) __ v:ident_name { return `${k.toUpperCase()} ${v}` } / KW_COLLATE __ v:ident_name { return `COLLATE ${v}` }))* {
+    if (!x.length) return t
+    return { ...t, suffix: [...(t.suffix || []), ...x.map(i => i[1])] }
+  }
+
+routine_param
+  = m:(('INOUT'i / 'IN'i / 'OUT'i) !ident_part __)? n:ident __ t:routine_data_type {
+    return {
+      mode: m && m[0].toLowerCase(),
+      name: n,
+      type: t,
+    }
+  }
+
+routine_param_list
+  = head:routine_param tail:(__ COMMA __ routine_param)* {
+    return createList(head, tail)
+  }
+
+routine_characteristic
+  = KW_COMMENT __ s:literal_string {
+    return { type: 'expr_list', separator: ' ', value: [{ type: 'origin', value: 'COMMENT' }, s] }
+  }
+  / v:('LANGUAGE'i __ 'SQL'i / KW_NOT __ 'DETERMINISTIC'i / 'DETERMINISTIC'i / 'CONTAINS'i __ 'SQL'i / 'NO'i __ 'SQL'i / 'READS'i __ 'SQL'i __ 'DATA'i / 'MODIFIES'i __ 'SQL'i __ 'DATA'i / 'SQL'i __ 'SECURITY'i __ ('DEFINER'i / 'INVOKER'i)) !ident_part {
+    return { type: 'origin', value: text().replace(/\s+/g, ' ') }
+  }
+
+raw_statement
+  = s:$(!(SEMICOLON / custom_delimiter) (raw_string / comment / compound_block / .))+ {
+    return { type: 'statement', value: s.trim() }
+  }
+
+routine_body
+  = compound_statement
+  / return_stmt
+  / raw_statement
+
+create_routine_stmt
+  = a:KW_CREATE __
+    or:(KW_OR __ KW_REPLACE)? __
+    df:trigger_definer? __
+    k:('PROCEDURE'i / 'FUNCTION'i) !ident_part __
+    ife:if_not_exists_stmt? __
+    n:table_name __
+    LPAREN __ p:routine_param_list? __ RPAREN __
+    r:('RETURNS'i __ routine_data_type)? __
+    c:(routine_characteristic __)*
+    b:routine_body {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a[0].toLowerCase(),
+          replace: or && 'or replace',
+          definer: df,
+          keyword: k.toLowerCase(),
+          if_not_exists: ife,
+          name: {
+            schema: n.db ? { type: 'backticks_quote_string', value: n.db } : null,
+            name: [{ type: 'backticks_quote_string', value: n.table }],
+          },
+          args: p || [],
+          returns: r ? { type: 'returns', expr: r[2] } : null,
+          options: [...c.map(i => i[0]), b],
+        }
+      }
+    }
+
 create_trigger_stmt
   = a:KW_CREATE __
     df:trigger_definer? __
@@ -964,6 +1035,22 @@ drop_stmt
             schema: t.db,
             trigger: t.table
           }]
+        }
+      };
+    }
+  / a:KW_DROP __
+    r:('PROCEDURE'i / 'FUNCTION'i / 'EVENT'i) !ident_part __
+    ife:if_exists? __
+    s:(ident __ DOT __)? t:ident {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          keyword: r.toLowerCase(),
+          prefix: ife,
+          schema: s ? s[0] : null,
+          name: t
         }
       };
     }

@@ -1694,4 +1694,24 @@ describe('mysql', () => {
       })
     })
   })
+
+  describe('stored routines', () => {
+    it('should support create procedure and function', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql('CREATE PROCEDURE p(IN a INT, OUT b VARCHAR(10)) BEGIN SELECT a INTO b; END', opt)).to.equal('CREATE PROCEDURE `p`(IN a INT, OUT b VARCHAR(10)) BEGIN SELECT a INTO b; END')
+        expect(getParsedSql('CREATE DEFINER=`root`@`localhost` FUNCTION `f`(a INT) RETURNS int(11) READS SQL DATA RETURN a + 1', opt)).to.equal('CREATE DEFINER = `root` @ `localhost` FUNCTION `f`(a INT) RETURNS INT(11) READS SQL DATA RETURN `a` + 1')
+        expect(getParsedSql("CREATE FUNCTION f() RETURNS varchar(20) CHARSET utf8mb4 COLLATE utf8mb4_general_ci NOT DETERMINISTIC COMMENT 'c' RETURN 'x'", opt)).to.equal("CREATE FUNCTION `f`() RETURNS VARCHAR(20) CHARSET utf8mb4 COLLATE utf8mb4_general_ci NOT DETERMINISTIC COMMENT 'c' RETURN 'x'")
+        expect(getParsedSql("CREATE PROCEDURE db.p() SELECT * FROM t WHERE a = ';'", opt)).to.equal("CREATE PROCEDURE `db`.`p`() SELECT * FROM t WHERE a = ';'")
+        expect(getParsedSql('DELIMITER ;;\nCREATE PROCEDURE `p`(INOUT x int)\n    SQL SECURITY INVOKER\nBEGIN\n  IF x THEN SELECT 1; END IF;\nEND ;;\nDELIMITER ;', opt)).to.equal('CREATE PROCEDURE `p`(INOUT x INT) SQL SECURITY INVOKER BEGIN\n  IF x THEN SELECT 1; END IF;\nEND')
+      })
+    })
+
+    it('should support drop procedure, function and event', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql('DROP PROCEDURE IF EXISTS p', opt)).to.equal('DROP PROCEDURE IF EXISTS `p`')
+        expect(getParsedSql('DROP FUNCTION `f`', opt)).to.equal('DROP FUNCTION `f`')
+        expect(getParsedSql('DROP EVENT IF EXISTS e', opt)).to.equal('DROP EVENT IF EXISTS `e`')
+      })
+    })
+  })
 })
