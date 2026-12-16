@@ -1366,14 +1366,16 @@ alter_action
   / ALTER_LOCK
   / ALTER_CHANGE_COLUMN
   / ALTER_OPERATE_PARTITION
-  / t:table_option {
-    t.resource = t.keyword
-    t[t.keyword] = t.value
-    delete t.value
-    return {
-      type: 'alter',
-      ...t,
-    }
+  / head:table_option tail:(__ table_option)* {
+    return [head, ...tail.map(i => i[1])].map(t => {
+      t.resource = t.keyword
+      t[t.keyword] = t.value && typeof t.value === 'object' ? t.value.value : t.value
+      delete t.value
+      return {
+        type: 'alter',
+        ...t,
+      }
+    })
   }
 
 alter_table_add_partition

@@ -1742,4 +1742,12 @@ describe('mysql', () => {
       expect(getParsedSql('DROP DATABASE IF EXISTS `my-db`', opt)).to.equal('DROP DATABASE IF EXISTS `my-db`')
     })
   })
+
+  it('should support space separated table options in alter table', () => {
+    ;[undefined, mariadb].forEach(opt => {
+      expect(getParsedSql('ALTER TABLE t DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci', opt)).to.equal('ALTER TABLE `t` DEFAULT CHARACTER SET = utf8mb4, COLLATE = utf8mb4_unicode_ci')
+      expect(getParsedSql('ALTER TABLE t CHARACTER SET utf8mb4', opt)).to.equal('ALTER TABLE `t` CHARACTER SET utf8mb4')
+      expect(getParsedSql("ALTER TABLE t ENGINE=InnoDB AUTO_INCREMENT=5 COMMENT='x'", opt)).to.equal("ALTER TABLE `t` ENGINE = INNODB, AUTO_INCREMENT = 5, COMMENT = 'x'")
+    })
+  })
 })
