@@ -526,8 +526,8 @@ create_table_definition
 
 create_definition
   = create_constraint_definition
-  / create_column_definition
   / create_index_definition
+  / create_column_definition
   / create_fulltext_spatial_index_definition
 
 column_definition_opt
@@ -548,6 +548,16 @@ column_definition_opt
   }
   / cn:constraint_name? __ fk:('FOREIGN'i __ 'KEY'i)? __ re:reference_definition &{ return cn || fk } {
     return { reference_definition: { ...re, constraint: cn, foreign_key: fk && 'foreign key' } }
+  }
+  / kc:KW_INDEX __ n:column __ ct:(KW_CLUSTERED / KW_NONCLUSTERED)? {
+    return {
+      inline_index: {
+        index: n,
+        keyword: kc.toLowerCase(),
+        index_type: ct ? { keyword: ct.toLowerCase() } : null,
+        resource: 'index',
+      }
+    }
   }
   / 'NOT'i __ 'FOR'i __ 'REPLICATION'i {
     return { not_for_replication: 'not for replication' }
@@ -1130,7 +1140,25 @@ ALTER_DISABLE_CONSTRAINT
     }
 
 create_index_definition
-  = kc:(KW_INDEX / KW_KEY) __
+  = kc:KW_INDEX __
+    c:column __
+    u:KW_UNIQUE? __
+    ct:(KW_CLUSTERED / KW_NONCLUSTERED)? __
+    LPAREN __ de:column_order_list __ RPAREN __
+    w:(KW_WITH __ LPAREN __ l:index_options_list __ RPAREN { return l })? __
+    o:(KW_ON __ LBRAKE? __ n:ident_name __ RBRAKE? { return n })?
+    {
+      return {
+        index: c,
+        definition: de,
+        keyword: kc.toLowerCase(),
+        index_type: (u || ct) ? { keyword: [u, ct].filter(Boolean).join(' ').toLowerCase() } : null,
+        resource: 'index',
+        with: w,
+        on: o,
+      }
+    }
+  / kc:(KW_INDEX / KW_KEY) __
     c:column? __
     t:index_type? __
     de:cte_column_definition __

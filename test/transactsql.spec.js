@@ -741,4 +741,16 @@ describe('transactsql', () => {
     expect(parser.astify('SET ANSI_NULL_DFLT_ON ON', tsqlOpt).type).to.equal('set')
     expect(getParsedSql('SET NUMERIC_ROUNDABORT OFF')).to.equal('SET NUMERIC_ROUNDABORT OFF')
   })
+
+  it('should support inline table and column indexes', () => {
+    const sql = 'CREATE TABLE t2 (a int NOT NULL INDEX ix_a1, b int INDEX ix_b1 NONCLUSTERED UNIQUE, INDEX ix_a NONCLUSTERED (a DESC, b), INDEX ix_b UNIQUE CLUSTERED ([b]) WITH (FILLFACTOR = 80) ON [PRIMARY])'
+    const ast = parser.astify(sql, tsqlOpt)
+    const [a, b, ixA, ixB] = ast.create_definitions
+    expect(a.inline_index.index).to.equal('ix_a1')
+    expect(b.unique).to.equal('unique')
+    expect(ixA.resource).to.equal('index')
+    expect(ixA.index_type).to.eql({ keyword: 'nonclustered' })
+    expect(ixB.index_type).to.eql({ keyword: 'unique clustered' })
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [t2] ([a] INT NOT NULL INDEX ix_a1, [b] INT UNIQUE INDEX ix_b1 NONCLUSTERED, INDEX ix_a NONCLUSTERED ([a] DESC, [b]), INDEX ix_b UNIQUE CLUSTERED ([b]) WITH (FILLFACTOR = 80) ON [PRIMARY])')
+  })
 })

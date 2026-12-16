@@ -1,6 +1,7 @@
 import { collateToSQL } from './collate'
 import { constraintDefinitionToSQL } from './constrain'
 import { exprToSQL } from './expr'
+import { indexDefinitionToSQL } from './index-definition'
 import { arrayDimensionToSymbol, castToSQL } from './func'
 import { tablesToSQL } from './tables'
 import {
@@ -135,6 +136,7 @@ function columnOption(definition) {
     primary_key_options: primaryKeyOptions,
     unique_options: uniqueOptions,
     not_for_replication: notForReplication,
+    inline_index: inlineIndex,
     rowguidcol, sparse, filestream, persisted,
   } = definition
   const nullSQL = [toUpper(nullable && nullable.action), toUpper(nullable && nullable.value)].filter(hasVal).join(' ')
@@ -149,7 +151,7 @@ function columnOption(definition) {
   columnOpt.push(constraintDefinitionToSQL(check))
   columnOpt.push(generatedExpressionToSQL(generated))
   if (generated) columnOpt.push(nullSQL)
-  columnOpt.push(autoIncrementToSQL(autoIncrement), toUpper(notForReplication), keyToSQL(primaryKey, primaryKeyOptions), keyToSQL(uniqueKey, uniqueOptions), literalToSQL(generateByDefault), commentToSQL(comment))
+  columnOpt.push(autoIncrementToSQL(autoIncrement), toUpper(notForReplication), keyToSQL(primaryKey, primaryKeyOptions), keyToSQL(uniqueKey, uniqueOptions), inlineIndex && indexDefinitionToSQL(inlineIndex), literalToSQL(generateByDefault), commentToSQL(comment))
   columnOpt.push(...commonTypeValue(characterSet))
   if (database.toLowerCase() !== 'sqlite') columnOpt.push(exprToSQL(collate))
   columnOpt.push(...commonTypeValue(columnFormat))
