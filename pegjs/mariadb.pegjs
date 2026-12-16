@@ -945,11 +945,16 @@ alter_column_suffix
 
 alter_action_list
   = head:alter_action tail:(__ COMMA __ alter_action)* {
-      return createList(head, tail);
+      return createList(head, tail).flat();
     }
 
 alter_action
   = ALTER_ADD_CONSTRAINT
+  / ALTER_DROP_CONSTRAINT
+  / ALTER_ADD_COLUMN_LIST
+  / ALTER_COLUMN_DEFAULT
+  / ALTER_RENAME_INDEX
+  / ALTER_CONVERT_CHARSET
   / ALTER_ADD_COLUMN
   / ALTER_DROP_KEY_INDEX
   / ALTER_DROP_COLUMN
@@ -1576,6 +1581,92 @@ partition_definition
 partition_definition_list
   = head:partition_definition tail:(__ COMMA __ partition_definition)* {
     return createList(head, tail)
+  }
+
+ALTER_COLUMN_DEFAULT
+  = KW_ALTER __ kc:KW_COLUMN? __ c:column_ref __ KW_SET __ KW_DEFAULT __ e:(literal / LPAREN __ expr __ RPAREN / expr) {
+      const value = Array.isArray(e) ? { ...e[2], parentheses: true } : e
+      return {
+        action: 'alter',
+        column: c,
+        keyword: kc,
+        resource: 'column',
+        default_val: {
+          type: 'set default',
+          value,
+        },
+        type: 'alter',
+      }
+  }
+  / KW_ALTER __ kc:KW_COLUMN? __ c:column_ref __ KW_DROP __ KW_DEFAULT {
+      return {
+        action: 'alter',
+        column: c,
+        keyword: kc,
+        resource: 'column',
+        default_val: {
+          type: 'drop default',
+        },
+        type: 'alter',
+      }
+  }
+
+ALTER_RENAME_INDEX
+  = KW_RENAME __ k:(KW_INDEX / KW_KEY) __ o:ident __ KW_TO __ n:ident {
+    return {
+      action: 'rename',
+      type: 'alter',
+      resource: 'key',
+      keyword: k.toLowerCase(),
+      old_column: { type: 'column_ref', table: null, column: o },
+      prefix: 'to',
+      key: n,
+    }
+  }
+
+ALTER_ADD_COLUMN_LIST
+  = KW_ADD __ kc:KW_COLUMN? __ LPAREN __ head:create_column_definition tail:(__ COMMA __ create_column_definition)* __ RPAREN {
+    return createList(head, tail).map(cd => ({
+      action: 'add',
+      ...cd,
+      keyword: kc,
+      resource: 'column',
+      type: 'alter',
+    }))
+  }
+
+ALTER_CONVERT_CHARSET
+  = 'CONVERT'i __ KW_TO __ k:(create_option_character_set_kw / 'CHARSET'i) __ s:KW_ASSIGIN_EQUAL? __ v:(KW_DEFAULT / ident_without_kw_type) __ c:(KW_COLLATE __ KW_ASSIGIN_EQUAL? __ ident)? {
+    const value = typeof v === 'string' ? v : v.value
+    return {
+      action: 'convert',
+      type: 'alter',
+      keyword: `to ${k.toLowerCase()}`,
+      resource: 'character_set',
+      symbol: s,
+      character_set: Array.isArray(v) ? 'DEFAULT' : value,
+      suffix: c ? { keyword: 'collate', expr: { type: 'column_ref', table: null, column: c[4] } } : null,
+    }
+  }
+
+ALTER_DROP_CONSTRAINT
+  = KW_DROP __ kc:'CHECK'i __ c:ident {
+      return {
+        action: 'drop',
+        constraint: c,
+        keyword: kc.toLowerCase(),
+        resource: 'constraint',
+        type: 'alter',
+      }
+    }
+  / KW_DROP __ kc:'CONSTRAINT'i __ c:ident {
+    return {
+      action: 'drop',
+      constraint: c,
+      keyword: kc.toLowerCase(),
+      resource: 'constraint',
+      type: 'alter',
+    }
   }
 
 ALTER_ADD_FULLETXT_SPARITAL_INDEX

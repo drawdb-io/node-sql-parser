@@ -1640,4 +1640,16 @@ describe('mysql', () => {
       expect(getParsedSql('ALTER TABLE t ADD SPATIAL INDEX sp (g), ADD FULLTEXT INDEX ft (n)', mariadb)).to.equal('ALTER TABLE `t` ADD SPATIAL INDEX sp (`g`), ADD FULLTEXT INDEX ft (`n`)')
     })
   })
+
+  describe('more alter table actions', () => {
+    it('should support alter column defaults, rename index, column lists, convert and drop check', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql('ALTER TABLE t ALTER COLUMN a SET DEFAULT 1, ALTER b DROP DEFAULT, ALTER c SET DEFAULT (uuid())', opt)).to.equal('ALTER TABLE `t` ALTER COLUMN `a` SET DEFAULT 1, ALTER `b` DROP DEFAULT, ALTER `c` SET DEFAULT (uuid())')
+        expect(getParsedSql('ALTER TABLE t RENAME INDEX a TO b, RENAME KEY `c` TO `d`', opt)).to.equal('ALTER TABLE `t` RENAME INDEX `a` TO `b`, RENAME KEY `c` TO `d`')
+        expect(getParsedSql('ALTER TABLE t ADD COLUMN (a int, b int NOT NULL), ADD (c int)', opt)).to.equal('ALTER TABLE `t` ADD COLUMN `a` INT, ADD COLUMN `b` INT NOT NULL, ADD `c` INT')
+        expect(getParsedSql('ALTER TABLE t CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci', opt)).to.equal('ALTER TABLE `t` CONVERT TO CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`')
+        expect(getParsedSql('ALTER TABLE t DROP CHECK `chk`, DROP CONSTRAINT c2', opt)).to.equal('ALTER TABLE `t` DROP CHECK `chk`, DROP CONSTRAINT `c2`')
+      })
+    })
+  })
 })
