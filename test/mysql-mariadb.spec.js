@@ -1736,4 +1736,10 @@ describe('mysql', () => {
       expect(getParsedSql('SELECT 1e3x, 12abc FROM t', opt)).to.equal('SELECT `1e3x`, `12abc` FROM `t`')
     })
   })
+
+  it('should support drop database with a quoted name', () => {
+    ;[undefined, mariadb].forEach(opt => {
+      expect(getParsedSql('DROP DATABASE IF EXISTS `my-db`', opt)).to.equal('DROP DATABASE IF EXISTS `my-db`')
+    })
+  })
 })

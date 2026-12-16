@@ -1045,7 +1045,7 @@ drop_stmt
   / a:KW_DROP __
     r:(KW_DATABASE / KW_SCHEMA) __
     ife:if_exists? __
-    t:ident_name {
+    t:ident_without_kw {
       return {
         tableList: Array.from(tableList),
         columnList: columnListTableAlias(columnList),
