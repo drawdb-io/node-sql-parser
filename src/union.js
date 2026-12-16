@@ -38,6 +38,8 @@ import { hasVal, toUpper } from './util'
 const typeToSQLFn = {
   alter       : alterToSQL,
   analyze     : analyzeToSQL,
+  vacuum      : analyzeToSQL,
+  reindex     : analyzeToSQL,
   attach      : attachToSQL,
   detach      : attachToSQL,
   pragma      : pragmaToSQL,

@@ -113,6 +113,7 @@ cmd_stmt
   = analyze_stmt
   / attach_stmt
   / detach_stmt
+  / maintenance_stmt
   / drop_stmt
   / create_stmt
   / truncate_stmt
@@ -204,6 +205,30 @@ transaction_stmt
           value: m ? `begin ${m}` : 'begin'
         },
         keyword: k,
+      }
+    }
+  }
+  / 'ROLLBACK'i !ident_start __ ('TRANSACTION'i __)? 'TO'i !ident_start __ ('SAVEPOINT'i !ident_start __)? n:ident_name {
+    return {
+      type: 'transaction',
+      expr: {
+        action: {
+          type: 'origin',
+          value: 'rollback to savepoint'
+        },
+        modes: [{ type: 'default', value: n }],
+      }
+    }
+  }
+  / a:('SAVEPOINT'i / 'RELEASE'i __ 'SAVEPOINT'i { return 'release savepoint' } / 'RELEASE'i) !ident_start __ n:ident_name {
+    return {
+      type: 'transaction',
+      expr: {
+        action: {
+          type: 'origin',
+          value: a
+        },
+        modes: [{ type: 'default', value: n }],
       }
     }
   }
@@ -718,6 +743,18 @@ analyze_stmt
         }
       };
     }
+maintenance_stmt
+  = a:('VACUUM'i / 'REINDEX'i) !ident_start __ t:table_name? {
+      return {
+        tableList: Array.from(tableList),
+        columnList: columnListTableAlias(columnList),
+        ast: {
+          type: a.toLowerCase(),
+          table: t,
+        }
+      };
+    }
+
 detach_stmt
   = a:'DETACH'i __ db:(KW_DATABASE __)? schema:ident __ {
       return {

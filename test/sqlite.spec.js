@@ -495,4 +495,12 @@ describe('sqlite', () => {
     expect(getParsedSql("detach x")).to.equal("DETACH \"x\"")
     expect(getParsedSql("ANALYZE")).to.equal("ANALYZE")
   })
+
+  it("should support savepoints, vacuum and reindex", () => {
+    expect(getParsedSql("SAVEPOINT s")).to.equal("SAVEPOINT s")
+    expect(getParsedSql("RELEASE SAVEPOINT s")).to.equal("RELEASE SAVEPOINT s")
+    expect(getParsedSql("ROLLBACK TRANSACTION TO s")).to.equal("ROLLBACK TO SAVEPOINT s")
+    expect(getParsedSql("VACUUM")).to.equal("VACUUM")
+    expect(getParsedSql("REINDEX t")).to.equal("REINDEX \"t\"")
+  })
 })
