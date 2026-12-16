@@ -1565,4 +1565,16 @@ describe('mysql', () => {
     expect(getParsedSql('CREATE TABLE IF NOT EXISTS `t` (\n\n);')).to.equal('CREATE TABLE IF NOT EXISTS `t` ()')
     expect(getParsedSql('CREATE OR REPLACE TABLE `t` (\n\n);', mariadb)).to.equal('CREATE OR REPLACE TABLE `t` ()')
   })
+
+  describe('set names', () => {
+    it('should support SET NAMES and SET CHARACTER SET', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        expect(getParsedSql('SET NAMES utf8mb4', opt)).to.equal('SET NAMES utf8mb4')
+        expect(getParsedSql('SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci', opt)).to.equal('SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci')
+        expect(getParsedSql("SET NAMES 'utf8'", opt)).to.equal("SET NAMES 'utf8'")
+        expect(getParsedSql('SET CHARACTER SET latin1', opt)).to.equal('SET CHARACTER SET latin1')
+        expect(getParsedSql('SET CHARSET DEFAULT', opt)).to.equal('SET CHARSET DEFAULT')
+      })
+    })
+  })
 })

@@ -1680,7 +1680,20 @@ rename_stmt
     }
 
 set_stmt
-  = KW_SET __
+  = KW_SET __ k:('NAMES'i !ident_start / KW_CHARACTER __ KW_SET / 'CHARSET'i !ident_start) __ v:(literal_string / d:KW_DEFAULT { return 'DEFAULT' } / ident_name) __ c:collate_expr? {
+    const value = typeof v === 'string' ? { type: 'default', value: v } : v
+    if (c) value.suffix = { collate: c }
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: 'set',
+        keyword: k[0] === 'CHARACTER' ? 'character set' : k[0].toLowerCase(),
+        expr: [value]
+      }
+    }
+  }
+  / KW_SET __
   kw: (KW_GLOBAL / KW_SESSION / KW_LOCAL / KW_PERSIST / KW_PERSIST_ONLY)? __
   a: assign_stmt_list {
     a.keyword = kw
