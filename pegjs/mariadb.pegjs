@@ -4009,8 +4009,13 @@ cast_expr
     };
   }
 
+charset_introducer
+  = '_' ('binary'i / 'utf8mb4'i / 'utf8mb3'i / 'utf8'i / 'latin1'i / 'latin2'i / 'ascii'i / 'ucs2'i / 'utf16le'i / 'utf16'i / 'utf32'i / 'cp1250'i / 'cp1251'i / 'cp1256'i / 'cp1257'i / 'cp850'i / 'cp932'i / 'gbk'i / 'gb2312'i / 'gb18030'i / 'big5'i / 'sjis'i / 'ujis'i / 'eucjpms'i / 'euckr'i / 'koi8r'i / 'koi8u'i / 'greek'i / 'hebrew'i / 'latin5'i / 'latin7'i / 'tis620'i) !ident_part {
+    return text()
+  }
+
 literal_basic
-  = b:('binary'i / '_binary'i)? __ s:literal_string ca:(__ collate_expr)? {
+  = b:('binary'i / charset_introducer)? __ s:literal_string ca:(__ collate_expr)? {
     if (b) s.prefix = b.toLowerCase()
     if (ca) s.suffix = { collate: ca[1] }
     return s

@@ -1774,4 +1774,11 @@ describe('mysql', () => {
     expect(getParsedSql('CREATE SEQUENCE `s1` start with 1 minvalue 1 maxvalue 9223372036854775806 increment by 1 cache 1000 nocycle ENGINE=InnoDB', mariadb)).to.equal('CREATE SEQUENCE `s1` START WITH 1 MINVALUE 1 MAXVALUE 9223372036854775806 INCREMENT BY 1 CACHE 1000 NOCYCLE ENGINE = INNODB')
     expect(getParsedSql('CREATE TEMPORARY SEQUENCE IF NOT EXISTS db.s INCREMENT = -1 NO MINVALUE NOMAXVALUE NOCACHE CYCLE', mariadb)).to.equal('CREATE TEMPORARY SEQUENCE IF NOT EXISTS `db`.`s` INCREMENT BY -1 NO MINVALUE NOMAXVALUE NOCACHE CYCLE')
   })
+
+  it('should support character set introducers on string literals', () => {
+    ;[undefined, mariadb].forEach(opt => {
+      expect(getParsedSql("CREATE TABLE t (a varchar(10) DEFAULT (_utf8mb4'abc'), b varchar(10) DEFAULT _latin1'x' COLLATE latin1_bin, n varchar(10) GENERATED ALWAYS AS (json_unquote(json_extract(doc,_utf8mb4'$.n'))) VIRTUAL)", opt)).to.equal("CREATE TABLE `t` (`a` VARCHAR(10) DEFAULT (_UTF8MB4 'abc'), `b` VARCHAR(10) DEFAULT _LATIN1 'x' COLLATE latin1_bin, `n` VARCHAR(10) GENERATED ALWAYS AS (json_unquote(json_extract(`doc`, _UTF8MB4 '$.n'))) VIRTUAL)")
+      expect(getParsedSql('SELECT _utf8x, _foo', opt)).to.equal('SELECT `_utf8x`, `_foo`')
+    })
+  })
 })
