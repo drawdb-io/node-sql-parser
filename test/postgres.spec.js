@@ -2756,4 +2756,8 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE TABLE m (a int) USING heap WITHOUT OIDS', opt)).to.equal('CREATE TABLE "m" (a INT) USING heap WITHOUT OIDS')
     expect(getParsedSql('CREATE TEMP TABLE m (a int) ON COMMIT DELETE ROWS', opt)).to.equal('CREATE TEMP TABLE "m" (a INT) ON COMMIT DELETE ROWS')
   })
+
+  it('should support an empty enum type', () => {
+    expect(getParsedSql('CREATE TYPE "role_t" AS ENUM ()', opt)).to.equal('CREATE TYPE "role_t" AS ENUM ()')
+  })
 })

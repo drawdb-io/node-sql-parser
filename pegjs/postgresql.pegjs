@@ -680,11 +680,12 @@ create_function_stmt
 create_type_stmt_option
   = KW_AS __ r:(KW_ENUM / 'RANGE'i) __ LPAREN __ e:expr_list? __ RPAREN {
     // => { as: 'as'; resource: string; create_definitions: expr_list | create_column_definition_list; }
-    e.parentheses = true
+    const definitions = e || { type: 'expr_list', value: [] }
+    definitions.parentheses = true
     return {
       as: 'as',
       resource: r.toLowerCase(),
-      create_definitions: e,
+      create_definitions: definitions,
     }
   }
   / KW_AS __ LPAREN __ e:create_column_definition_list? __ RPAREN {
