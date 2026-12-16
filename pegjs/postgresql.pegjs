@@ -2313,6 +2313,44 @@ create_constraint_definition
   / create_constraint_unique
   / create_constraint_foreign
   / create_constraint_check
+  / create_constraint_exclude
+
+exclude_element
+  = e:expr __ KW_WITH __ op:$([<>=!~&|@#%^*+\-/?]+) {
+    // => binary_expr
+    return {
+      type: 'binary_expr',
+      operator: 'WITH',
+      left: e,
+      right: { type: 'origin', value: op },
+    }
+  }
+
+create_constraint_exclude
+  = kc:constraint_name? __
+  p:'EXCLUDE'i __
+  t:index_type? __
+  LPAREN __ head:exclude_element tail:(__ COMMA __ exclude_element)* __ RPAREN __
+  df:constraint_deferrable? {
+    /* => {
+      constraint?: constraint_name['constraint'];
+      definition: exclude_element[];
+      constraint_type: 'exclude';
+      keyword?: constraint_name['keyword'];
+      index_type?: index_type;
+      resource: 'constraint';
+      deferrable?: constraint_deferrable;
+    }*/
+    return {
+        constraint: kc && kc.constraint,
+        definition: createList(head, tail),
+        constraint_type: 'exclude',
+        keyword: kc && kc.keyword,
+        index_type: t,
+        resource: 'constraint',
+        ...(df ? { deferrable: df } : {}),
+      }
+  }
 
 constraint_deferrable
   = d:(n:(KW_NOT __)? 'DEFERRABLE'i { return n ? 'not deferrable' : 'deferrable' }) __ i:('INITIALLY'i __ v:('DEFERRED'i / 'IMMEDIATE'i) { return `initially ${v.toLowerCase()}` })? {
@@ -3778,8 +3816,8 @@ table_to_item
     }
 
 index_type
-  = KW_USING __ t:("BTREE"i / "HASH"i / "GIST"i / "GIN"i) {
-    // => { keyword: 'using'; type: 'btree' | 'hash' | 'gist' | 'gin' }
+  = KW_USING __ t:("BTREE"i / "HASH"i / "GIST"i / "GIN"i / "SPGIST"i / "BRIN"i) !ident_part {
+    // => { keyword: 'using'; type: 'btree' | 'hash' | 'gist' | 'gin' | 'spgist' | 'brin' }
     return {
       keyword: 'using',
       type: t.toLowerCase(),

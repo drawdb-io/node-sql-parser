@@ -660,7 +660,21 @@ export type create_fulltext_spatial_index_definition = {
           resource: 'index';
         };
 
-export type create_constraint_definition = create_constraint_primary | create_constraint_unique | create_constraint_foreign | create_constraint_check;
+export type create_constraint_definition = create_constraint_primary | create_constraint_unique | create_constraint_foreign | create_constraint_check | create_constraint_exclude;
+
+export type exclude_element = binary_expr;
+
+
+
+export type create_constraint_exclude = {
+      constraint?: constraint_name['constraint'];
+      definition: exclude_element[];
+      constraint_type: 'exclude';
+      keyword?: constraint_name['keyword'];
+      index_type?: index_type;
+      resource: 'constraint';
+      deferrable?: constraint_deferrable;
+    };
 
 export type constraint_deferrable = string;
 
@@ -1063,7 +1077,7 @@ export type table_to_list = table_to_item[];
 
 export type table_to_item = table_name[];
 
-export type index_type = { keyword: 'using'; type: 'btree' | 'hash' | 'gist' | 'gin' };
+export type index_type = { keyword: 'using'; type: 'btree' | 'hash' | 'gist' | 'gin' | 'spgist' | 'brin' };
 
 export type index_options_list = index_option[];
 

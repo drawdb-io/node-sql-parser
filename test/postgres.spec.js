@@ -2765,4 +2765,9 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE VIEW public.v AS\n SELECT a.id\n   FROM (a\n     JOIN b ON ((a.id = b.id)))\nUNION\n SELECT c.id\n   FROM (c\n     JOIN d ON ((c.id = d.id)))', opt)).to.equal('CREATE VIEW "public"."v" AS SELECT "a".id FROM ("a" INNER JOIN "b" ON ("a".id = "b".id)) UNION SELECT "c".id FROM ("c" INNER JOIN "d" ON ("c".id = "d".id))')
     expect(getParsedSql('CREATE MATERIALIZED VIEW mv AS SELECT 1 EXCEPT SELECT 2 WITH NO DATA', opt)).to.equal('CREATE MATERIALIZED VIEW "mv" AS SELECT 1 EXCEPT SELECT 2 WITH NO DATA')
   })
+
+  it('should support EXCLUDE constraints', () => {
+    expect(getParsedSql('CREATE TABLE booking (room int, during tsrange, EXCLUDE USING gist (room WITH =, during WITH &&))', opt)).to.equal('CREATE TABLE "booking" (room INT, during tsrange, EXCLUDE USING GIST (room WITH =, during WITH &&))')
+    expect(getParsedSql('ALTER TABLE ONLY public.r ADD CONSTRAINT r_excl EXCLUDE USING gist (room WITH =, tsrange(starts, ends) WITH &&) DEFERRABLE', opt)).to.equal('ALTER TABLE ONLY "public"."r" ADD CONSTRAINT "r_excl" EXCLUDE USING GIST (room WITH =, tsrange(starts, ends) WITH &&) DEFERRABLE')
+  })
 })
