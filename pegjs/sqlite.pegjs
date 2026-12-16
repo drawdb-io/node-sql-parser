@@ -1103,22 +1103,35 @@ check_constraint_definition
 reference_definition
   = kc:KW_REFERENCES __
   t:table_name __
-  de:cte_column_definition __
-  m:('MATCH FULL'i / 'MATCH PARTIAL'i / 'MATCH SIMPLE'i)? __
-  od:on_reference? __
-  ou:on_reference? {
+  de:cte_column_definition? __
+  acts:(reference_clause_item __)*
+  df:deferrable_clause? {
+    const items = acts.map(a => a[0])
+    const m = items.find(v => v.match)
     return {
         definition: de,
         table: [t],
         keyword: kc.toLowerCase(),
-        match: m && m.toLowerCase(),
-        on_action: [od, ou].filter(v => v)
+        match: m && m.match,
+        on_action: items.filter(v => !v.match),
+        deferrable: df,
       }
   }
   / oa:on_reference {
     return {
       on_action: [oa]
     }
+  }
+
+reference_clause_item
+  = on_reference
+  / 'MATCH'i __ n:ident_name {
+    return { match: `match ${n.toLowerCase()}` }
+  }
+
+deferrable_clause
+  = n:(KW_NOT __)? 'DEFERRABLE'i i:(__ 'INITIALLY'i __ ('DEFERRED'i / 'IMMEDIATE'i))? {
+    return [n && 'not', 'deferrable', i && `initially ${i[3].toLowerCase()}`].filter(v => v).join(' ')
   }
 
 on_reference

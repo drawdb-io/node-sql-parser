@@ -453,4 +453,8 @@ describe('sqlite', () => {
     expect(getParsedSql("CREATE TABLE [b] ([id] INTEGER PRIMARY KEY, `x` TEXT, [b col] INT REFERENCES [o]([id]))")).to.equal("CREATE TABLE \"b\" (\"id\" INTEGER PRIMARY KEY, \"x\" TEXT, \"b col\" INT REFERENCES \"o\" (\"id\"))")
     expect(getParsedSql("select [a b], t.[c] from [main].[t]")).to.equal("SELECT \"a b\", \"t\".\"c\" FROM \"main\".\"t\"")
   })
+
+  it("should support deferrable foreign keys and references without columns", () => {
+    expect(getParsedSql("CREATE TABLE f (a INTEGER REFERENCES p(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED, b INT REFERENCES q NOT DEFERRABLE, c INT, FOREIGN KEY (c) REFERENCES r (id) MATCH SIMPLE ON UPDATE SET NULL ON DELETE RESTRICT DEFERRABLE)")).to.equal("CREATE TABLE \"f\" (\"a\" INTEGER REFERENCES \"p\" (\"id\") ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED, \"b\" INT REFERENCES \"q\" NOT DEFERRABLE, \"c\" INT, FOREIGN KEY (\"c\") REFERENCES \"r\" (\"id\") MATCH SIMPLE ON UPDATE SET NULL ON DELETE RESTRICT DEFERRABLE)")
+  })
 })

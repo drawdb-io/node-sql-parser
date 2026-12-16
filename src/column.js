@@ -97,12 +97,14 @@ function columnReferenceDefinitionToSQL(referenceDefinition) {
     match,
     table,
     on_action: onAction,
+    deferrable,
   } = referenceDefinition
   reference.push(toUpper(keyword))
   reference.push(tablesToSQL(table))
   reference.push(definition && `(${definition.map(col => exprToSQL(col)).join(', ')})`)
   reference.push(toUpper(match))
   onAction.map(onRef => reference.push(toUpper(onRef.type), exprToSQL(onRef.value)))
+  reference.push(toUpper(deferrable))
   return reference.filter(hasVal)
 }
 
