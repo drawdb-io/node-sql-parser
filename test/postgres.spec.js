@@ -2675,4 +2675,14 @@ describe('Postgres', () => {
     const ast = parser.astify(sql, opt)
     expect(ast).to.be.an('object')
   })
+
+  it('should support foreign, extension and schema-qualified data types with optional precision', () => {
+    const sql = 'CREATE TABLE t (a NVARCHAR(24) NOT NULL UNIQUE, b DATETIME2(3), c UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID(), d public.email, e REAL(10,2), f DOUBLE PRECISION(10,2), g MONEY(10,2), h citext)'
+    expect(getParsedSql(sql, opt)).to.equal('CREATE TABLE "t" (a NVARCHAR(24) NOT NULL UNIQUE, b DATETIME2(3), c UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID(), d public.email, e REAL(10, 2), f DOUBLE PRECISION(10, 2), g MONEY(10, 2), h citext)')
+  })
+
+  it('should keep named function arguments and RETURNS identifiers alongside generic data types', () => {
+    const sql = 'CREATE FUNCTION f(uname text, n integer DEFAULT 1) RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$'
+    expect(getParsedSql(sql, opt)).to.equal('CREATE FUNCTION f(uname TEXT, n INTEGER DEFAULT 1) RETURNS "trigger" LANGUAGE plpgsql AS $$ BEGIN RETURN NEW END $$')
+  })
 })

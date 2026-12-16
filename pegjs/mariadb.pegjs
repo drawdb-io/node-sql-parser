@@ -3753,7 +3753,7 @@ mem_chain
     return s;
   }
 
-data_type
+data_type_core
   = character_string_type
   / numeric_type
   / datetime_type
@@ -3765,6 +3765,9 @@ data_type
   / binary_type
   / blob_type
   / geometry_type
+  / generic_data_type
+
+@import 'common/datatype/generic.pegjs'
 
 
 

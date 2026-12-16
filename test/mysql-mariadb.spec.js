@@ -1537,4 +1537,15 @@ describe('mysql', () => {
     })
   })
 
+  describe('generic data types', () => {
+    it('should support data type names from other dialects', () => {
+      const sql = 'CREATE TABLE t (a NVARCHAR NOT NULL, b DATETIME2, c UUID, d INET, e BYTEA NOT NULL, f DATETIMEOFFSET)'
+      expect(getParsedSql(sql)).to.equal('CREATE TABLE `t` (`a` NVARCHAR NOT NULL, `b` DATETIME2, `c` UUID, `d` INET, `e` BYTEA NOT NULL, `f` DATETIMEOFFSET)')
+      expect(getParsedSql('CREATE TABLE t (a NVARCHAR NOT NULL, b DATETIME2, c INET)', mariadb)).to.equal('CREATE TABLE `t` (`a` NVARCHAR NOT NULL, `b` DATETIME2, `c` INET)')
+    })
+
+    it('should still parse index definitions with an index method', () => {
+      expect(getParsedSql('create table t (id int, index idx using btree (id))')).to.equal('CREATE TABLE `t` (`id` INT, INDEX idx USING BTREE (`id`))')
+    })
+  })
 })

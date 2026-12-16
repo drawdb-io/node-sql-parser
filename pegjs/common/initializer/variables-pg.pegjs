@@ -7,6 +7,7 @@
   // Global tracking sets
   const tableList = new Set();
   const columnList = new Set();
+  const genericDataTypes = new WeakSet();
   const customTypes = new Set();
   const tableAlias = {};
 

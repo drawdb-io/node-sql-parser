@@ -122,6 +122,14 @@ describe('transactsql', () => {
     expect(getParsedSql(sql)).to.equal('SELECT 1 GO SELECT 2')
   })
 
+  it('should support alias, user-defined and foreign data type names', () => {
+    const sql = 'CREATE TABLE t ([a] BOOLEAN NOT NULL DEFAULT 0, b TIMESTAMPTZ, c dbo.Phone, d [dbo].[Phone] NULL, e NUMBER(10,2), f VARCHAR2(40), g [int] IDENTITY(1,1) NOT NULL, h DATETIME2(3))'
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [t] ([a] BOOLEAN NOT NULL DEFAULT 0, [b] TIMESTAMPTZ, [c] dbo.Phone, [d] dbo.Phone NULL, [e] NUMBER(10, 2), [f] VARCHAR2(40), [g] INT NOT NULL IDENTITY(1, 1), [h] DATETIME2(3))')
+    expect(getParsedSql('CREATE TABLE t (a BIT(10,2), b MONEY(10,2), c SMALLMONEY(10,2), d FLOAT(10,2), e DATETIMEOFFSET(10,2))')).to.equal('CREATE TABLE [t] ([a] BIT(10, 2), [b] MONEY(10, 2), [c] SMALLMONEY(10, 2), [d] FLOAT(10, 2), [e] DATETIMEOFFSET(10, 2))')
+    const ast = parser.astify('CREATE TABLE t (c [dbo].[Phone])', tsqlOpt)
+    expect(ast.create_definitions[0].definition).to.eql({ dataType: 'Phone', schema: 'dbo' })
+  })
+
   it('should support execute stmt without parameters', () => {
     const sql = `EXECUTE sys.sp_who`
     expect(getParsedSql(sql)).to.equal("EXECUTE [sys].[sp_who]")

@@ -3015,13 +3015,27 @@ mem_chain
     return s;
   }
 
-data_type
+data_type_core
   = character_binary_type
   / numeric_type
   / datetime_type
   / json_type
   / text_type
   / uniqueidentifier_type
+  / generic_data_type_tsql
+
+generic_data_type_name
+  = generic_data_type_word
+  / n:brackets_quoted_ident { return n.value }
+
+generic_data_type_tsql
+  = s:(generic_data_type_name __ DOT __)? n:generic_data_type_name !(__ LPAREN !(__ [0-9])) {
+    const result = s ? { schema: s[0], dataType: n } : { dataType: n }
+    genericDataTypes.add(result)
+    return result
+  }
+
+@import 'common/datatype/generic.pegjs'
 
 @import 'common/datatype/dialects/transactsql.pegjs'
 @import 'common/datatype/uniqueidentifier.pegjs'

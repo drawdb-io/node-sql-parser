@@ -182,166 +182,166 @@ KW_SAFE_CAST = "SAFE_CAST"i !ident_start { return 'SAFE_CAST'; }
 // ============================================================================
 // Boolean Data Types
 // ============================================================================
-KW_BOOL     = "BOOL"i       !ident_start { return 'BOOL'; }
-KW_BOOLEAN  = "BOOLEAN"i    !ident_start { return 'BOOLEAN'; }
+KW_BOOL     = "BOOL"i       !(ident_start / [0-9]) { return 'BOOL'; }
+KW_BOOLEAN  = "BOOLEAN"i    !(ident_start / [0-9]) { return 'BOOLEAN'; }
 
 // ============================================================================
 // Character/String Data Types
 // ============================================================================
-KW_CHAR     = "CHAR"i       !ident_start { return 'CHAR'; }
-KW_CHARACTER = "CHARACTER"i !ident_start { return 'CHARACTER'; }
-KW_VARCHAR  = "VARCHAR"i    !ident_start { return 'VARCHAR'; }
-KW_NCHAR    = "NCHAR"i      !ident_start { return 'NCHAR'; }
-KW_NVARCHAR = "NVARCHAR"i   !ident_start { return 'NVARCHAR'; }
-KW_STRING   = "STRING"i     !ident_start { return 'STRING'; }
-KW_TEXT     = "TEXT"i       !ident_start { return 'TEXT'; }
-KW_NTEXT    = "NTEXT"i      !ident_start { return 'NTEXT'; }
-KW_TINYTEXT = "TINYTEXT"i   !ident_start { return 'TINYTEXT'; }
-KW_MEDIUMTEXT = "MEDIUMTEXT"i !ident_start { return 'MEDIUMTEXT'; }
-KW_LONGTEXT = "LONGTEXT"i   !ident_start { return 'LONGTEXT'; }
-KW_BYTES    = "BYTES"i      !ident_start { return 'BYTES'; }
-KW_BYTEA    = "BYTEA"i      !ident_start { return 'BYTEA'; }
+KW_CHAR     = "CHAR"i       !(ident_start / [0-9]) { return 'CHAR'; }
+KW_CHARACTER = "CHARACTER"i !(ident_start / [0-9]) { return 'CHARACTER'; }
+KW_VARCHAR  = "VARCHAR"i    !(ident_start / [0-9]) { return 'VARCHAR'; }
+KW_NCHAR    = "NCHAR"i      !(ident_start / [0-9]) { return 'NCHAR'; }
+KW_NVARCHAR = "NVARCHAR"i   !(ident_start / [0-9]) { return 'NVARCHAR'; }
+KW_STRING   = "STRING"i     !(ident_start / [0-9]) { return 'STRING'; }
+KW_TEXT     = "TEXT"i       !(ident_start / [0-9]) { return 'TEXT'; }
+KW_NTEXT    = "NTEXT"i      !(ident_start / [0-9]) { return 'NTEXT'; }
+KW_TINYTEXT = "TINYTEXT"i   !(ident_start / [0-9]) { return 'TINYTEXT'; }
+KW_MEDIUMTEXT = "MEDIUMTEXT"i !(ident_start / [0-9]) { return 'MEDIUMTEXT'; }
+KW_LONGTEXT = "LONGTEXT"i   !(ident_start / [0-9]) { return 'LONGTEXT'; }
+KW_BYTES    = "BYTES"i      !(ident_start / [0-9]) { return 'BYTES'; }
+KW_BYTEA    = "BYTEA"i      !(ident_start / [0-9]) { return 'BYTEA'; }
 
 // ============================================================================
 // Numeric Data Types
 // ============================================================================
-KW_NUMERIC  = "NUMERIC"i    !ident_start { return 'NUMERIC'; }
-KW_DECIMAL  = "DECIMAL"i    !ident_start { return 'DECIMAL'; }
-KW_NUMBER   = "NUMBER"i     !ident_start { return 'NUMBER'; }
-KW_SIGNED   = "SIGNED"i     !ident_start { return 'SIGNED'; }
-KW_UNSIGNED = "UNSIGNED"i   !ident_start { return 'UNSIGNED'; }
-KW_INT      = "INT"i        !ident_start { return 'INT'; }
-KW_INT_64   = "INT64"i      !ident_start { return 'INT64'; }
-KW_INTEGER  = "INTEGER"i    !ident_start { return 'INTEGER'; }
-KW_SMALLINT = "SMALLINT"i   !ident_start { return 'SMALLINT'; }
-KW_MEDIUMINT = "MEDIUMINT"i !ident_start { return 'MEDIUMINT'; }
-KW_TINYINT  = "TINYINT"i    !ident_start { return 'TINYINT'; }
-KW_BYTEINT  = "BYTEINT"i    !ident_start { return 'BYTEINT'; }
-KW_BIGINT   = "BIGINT"i     !ident_start { return 'BIGINT'; }
-KW_FLOAT    = "FLOAT"i      !ident_start { return 'FLOAT'; }
-KW_FLOAT4   = "FLOAT4"i     !ident_start { return 'FLOAT4'; }
-KW_FLOAT8   = "FLOAT8"i     !ident_start { return 'FLOAT8'; }
-KW_FLOAT_64 = "FLOAT64"i    !ident_start { return 'FLOAT64'; }
-KW_DOUBLE   = "DOUBLE"i     !ident_start { return 'DOUBLE'; }
-KW_REAL     = "REAL"i       !ident_start { return 'REAL'; }
-KW_PRECISION = "PRECISION"i !ident_start { return 'PRECISION'; }
-KW_ZEROFILL = "ZEROFILL"i   !ident_start { return 'ZEROFILL'; }
+KW_NUMERIC  = "NUMERIC"i    !(ident_start / [0-9]) { return 'NUMERIC'; }
+KW_DECIMAL  = "DECIMAL"i    !(ident_start / [0-9]) { return 'DECIMAL'; }
+KW_NUMBER   = "NUMBER"i     !(ident_start / [0-9]) { return 'NUMBER'; }
+KW_SIGNED   = "SIGNED"i     !(ident_start / [0-9]) { return 'SIGNED'; }
+KW_UNSIGNED = "UNSIGNED"i   !(ident_start / [0-9]) { return 'UNSIGNED'; }
+KW_INT      = "INT"i        !(ident_start / [0-9]) { return 'INT'; }
+KW_INT_64   = "INT64"i      !(ident_start / [0-9]) { return 'INT64'; }
+KW_INTEGER  = "INTEGER"i    !(ident_start / [0-9]) { return 'INTEGER'; }
+KW_SMALLINT = "SMALLINT"i   !(ident_start / [0-9]) { return 'SMALLINT'; }
+KW_MEDIUMINT = "MEDIUMINT"i !(ident_start / [0-9]) { return 'MEDIUMINT'; }
+KW_TINYINT  = "TINYINT"i    !(ident_start / [0-9]) { return 'TINYINT'; }
+KW_BYTEINT  = "BYTEINT"i    !(ident_start / [0-9]) { return 'BYTEINT'; }
+KW_BIGINT   = "BIGINT"i     !(ident_start / [0-9]) { return 'BIGINT'; }
+KW_FLOAT    = "FLOAT"i      !(ident_start / [0-9]) { return 'FLOAT'; }
+KW_FLOAT4   = "FLOAT4"i     !(ident_start / [0-9]) { return 'FLOAT4'; }
+KW_FLOAT8   = "FLOAT8"i     !(ident_start / [0-9]) { return 'FLOAT8'; }
+KW_FLOAT_64 = "FLOAT64"i    !(ident_start / [0-9]) { return 'FLOAT64'; }
+KW_DOUBLE   = "DOUBLE"i     !(ident_start / [0-9]) { return 'DOUBLE'; }
+KW_REAL     = "REAL"i       !(ident_start / [0-9]) { return 'REAL'; }
+KW_PRECISION = "PRECISION"i !(ident_start / [0-9]) { return 'PRECISION'; }
+KW_ZEROFILL = "ZEROFILL"i   !(ident_start / [0-9]) { return 'ZEROFILL'; }
 
 // ============================================================================
 // Serial Types
 // ============================================================================
-KW_SERIAL   = "SERIAL"i     !ident_start { return 'SERIAL'; }
-KW_SMALLSERIAL = "SMALLSERIAL"i !ident_start { return 'SMALLSERIAL'; }
-KW_BIGSERIAL = "BIGSERIAL"i !ident_start { return 'BIGSERIAL'; }
+KW_SERIAL   = "SERIAL"i     !(ident_start / [0-9]) { return 'SERIAL'; }
+KW_SMALLSERIAL = "SMALLSERIAL"i !(ident_start / [0-9]) { return 'SMALLSERIAL'; }
+KW_BIGSERIAL = "BIGSERIAL"i !(ident_start / [0-9]) { return 'BIGSERIAL'; }
 
 // ============================================================================
 // Binary Data Types
 // ============================================================================
-KW_BINARY   = "BINARY"i     !ident_start { return 'BINARY'; }
-KW_VARBINARY = "VARBINARY"i !ident_start { return 'VARBINARY'; }
-KW_BIT      = "BIT"i        !ident_start { return 'BIT'; }
+KW_BINARY   = "BINARY"i     !(ident_start / [0-9]) { return 'BINARY'; }
+KW_VARBINARY = "VARBINARY"i !(ident_start / [0-9]) { return 'VARBINARY'; }
+KW_BIT      = "BIT"i        !(ident_start / [0-9]) { return 'BIT'; }
 
 // ============================================================================
 // JSON Data Types
 // ============================================================================
-KW_JSON     = "JSON"i       !ident_start { return 'JSON'; }
-KW_JSONB    = "JSONB"i      !ident_start { return 'JSONB'; }
+KW_JSON     = "JSON"i       !(ident_start / [0-9]) { return 'JSON'; }
+KW_JSONB    = "JSONB"i      !(ident_start / [0-9]) { return 'JSONB'; }
 
 // ============================================================================
 // Enum Type
 // ============================================================================
-KW_ENUM     = "ENUM"i       !ident_start { return 'ENUM'; }
+KW_ENUM     = "ENUM"i       !(ident_start / [0-9]) { return 'ENUM'; }
 
 // ============================================================================
 // Struct/Row Types
 // ============================================================================
-KW_STRUCT   = "STRUCT"i     !ident_start { return 'STRUCT'; }
-KW_ROW      = "ROW"i        !ident_start { return 'ROW'; }
-KW_ROWS     = "ROWS"i       !ident_start { return 'ROWS'; }
-KW_MAP      = "MAP"i        !ident_start { return 'MAP'; }
-KW_MULTISET = "MULTISET"i   !ident_start { return 'MULTISET'; }
+KW_STRUCT   = "STRUCT"i     !(ident_start / [0-9]) { return 'STRUCT'; }
+KW_ROW      = "ROW"i        !(ident_start / [0-9]) { return 'ROW'; }
+KW_ROWS     = "ROWS"i       !(ident_start / [0-9]) { return 'ROWS'; }
+KW_MAP      = "MAP"i        !(ident_start / [0-9]) { return 'MAP'; }
+KW_MULTISET = "MULTISET"i   !(ident_start / [0-9]) { return 'MULTISET'; }
 
 // ============================================================================
 // Date/Time Data Types
 // ============================================================================
-KW_DATE     = "DATE"i       !ident_start { return 'DATE'; }
-KW_DATETIME = "DATETIME"i   !ident_start { return 'DATETIME'; }
-KW_DATETIME2 = "DATETIME2"i !ident_start { return 'DATETIME2'; }
-KW_DATETIMEOFFSET = "DATETIMEOFFSET"i !ident_start { return 'DATETIMEOFFSET'; }
-KW_SMALLDATETIME = "SMALLDATETIME"i !ident_start { return 'SMALLDATETIME'; }
-KW_TIME     = "TIME"i       !ident_start { return 'TIME'; }
-KW_TIMESTAMP = "TIMESTAMP"i !ident_start { return 'TIMESTAMP'; }
-KW_TIMESTAMPTZ = "TIMESTAMPTZ"i !ident_start { return 'TIMESTAMPTZ'; }
-KW_TIMESTAMP_TZ = "TIMESTAMP_TZ"i !ident_start { return 'TIMESTAMP_TZ'; }
-KW_TIMESTAMP_NTZ = "TIMESTAMP_NTZ"i !ident_start { return 'TIMESTAMP_NTZ'; }
-KW_TIMESTAMP_LTZ = "TIMESTAMP_LTZ"i !ident_start { return 'TIMESTAMP_LTZ'; }
-KW_YEAR     = "YEAR"i       !ident_start { return 'YEAR'; }
+KW_DATE     = "DATE"i       !(ident_start / [0-9]) { return 'DATE'; }
+KW_DATETIME = "DATETIME"i   !(ident_start / [0-9]) { return 'DATETIME'; }
+KW_DATETIME2 = "DATETIME2"i !(ident_start / [0-9]) { return 'DATETIME2'; }
+KW_DATETIMEOFFSET = "DATETIMEOFFSET"i !(ident_start / [0-9]) { return 'DATETIMEOFFSET'; }
+KW_SMALLDATETIME = "SMALLDATETIME"i !(ident_start / [0-9]) { return 'SMALLDATETIME'; }
+KW_TIME     = "TIME"i       !(ident_start / [0-9]) { return 'TIME'; }
+KW_TIMESTAMP = "TIMESTAMP"i !(ident_start / [0-9]) { return 'TIMESTAMP'; }
+KW_TIMESTAMPTZ = "TIMESTAMPTZ"i !(ident_start / [0-9]) { return 'TIMESTAMPTZ'; }
+KW_TIMESTAMP_TZ = "TIMESTAMP_TZ"i !(ident_start / [0-9]) { return 'TIMESTAMP_TZ'; }
+KW_TIMESTAMP_NTZ = "TIMESTAMP_NTZ"i !(ident_start / [0-9]) { return 'TIMESTAMP_NTZ'; }
+KW_TIMESTAMP_LTZ = "TIMESTAMP_LTZ"i !(ident_start / [0-9]) { return 'TIMESTAMP_LTZ'; }
+KW_YEAR     = "YEAR"i       !(ident_start / [0-9]) { return 'YEAR'; }
 
 // ============================================================================
 // Geometry/Geography Types
 // ============================================================================
-KW_GEOMETRY = "GEOMETRY"i   !ident_start { return 'GEOMETRY'; }
-KW_GEOGRAPHY = "GEOGRAPHY"i !ident_start { return 'GEOGRAPHY'; }
-KW_POINT    = "POINT"i      !ident_start { return 'POINT'; }
-KW_LINESTRING = "LINESTRING"i !ident_start { return 'LINESTRING'; }
-KW_POLYGON  = "POLYGON"i    !ident_start { return 'POLYGON'; }
-KW_MULTIPOINT = "MULTIPOINT"i !ident_start { return 'MULTIPOINT'; }
-KW_MULTILINESTRING = "MULTILINESTRING"i !ident_start { return 'MULTILINESTRING'; }
-KW_MULTIPOLYGON = "MULTIPOLYGON"i !ident_start { return 'MULTIPOLYGON'; }
-KW_GEOMETRYCOLLECTION = "GEOMETRYCOLLECTION"i !ident_start { return 'GEOMETRYCOLLECTION'; }
+KW_GEOMETRY = "GEOMETRY"i   !(ident_start / [0-9]) { return 'GEOMETRY'; }
+KW_GEOGRAPHY = "GEOGRAPHY"i !(ident_start / [0-9]) { return 'GEOGRAPHY'; }
+KW_POINT    = "POINT"i      !(ident_start / [0-9]) { return 'POINT'; }
+KW_LINESTRING = "LINESTRING"i !(ident_start / [0-9]) { return 'LINESTRING'; }
+KW_POLYGON  = "POLYGON"i    !(ident_start / [0-9]) { return 'POLYGON'; }
+KW_MULTIPOINT = "MULTIPOINT"i !(ident_start / [0-9]) { return 'MULTIPOINT'; }
+KW_MULTILINESTRING = "MULTILINESTRING"i !(ident_start / [0-9]) { return 'MULTILINESTRING'; }
+KW_MULTIPOLYGON = "MULTIPOLYGON"i !(ident_start / [0-9]) { return 'MULTIPOLYGON'; }
+KW_GEOMETRYCOLLECTION = "GEOMETRYCOLLECTION"i !(ident_start / [0-9]) { return 'GEOMETRYCOLLECTION'; }
 
 // ============================================================================
 // UUID Type
 // ============================================================================
-KW_UUID     = "UUID"i       !ident_start { return 'UUID'; }
-KW_UNIQUEIDENTIFIER = "UNIQUEIDENTIFIER"i !ident_start { return 'UNIQUEIDENTIFIER'; }
+KW_UUID     = "UUID"i       !(ident_start / [0-9]) { return 'UUID'; }
+KW_UNIQUEIDENTIFIER = "UNIQUEIDENTIFIER"i !(ident_start / [0-9]) { return 'UNIQUEIDENTIFIER'; }
 
 // ============================================================================
 // PostgreSQL OID Types
 // ============================================================================
-KW_OID      = "OID"i        !ident_start { return 'OID'; }
-KW_REGCLASS = "REGCLASS"i   !ident_start { return 'REGCLASS'; }
-KW_REGCOLLATION = "REGCOLLATION"i !ident_start { return 'REGCOLLATION'; }
-KW_REGCONFIG = "REGCONFIG"i !ident_start { return 'REGCONFIG'; }
-KW_REGDICTIONARY = "REGDICTIONARY"i !ident_start { return 'REGDICTIONARY'; }
-KW_REGNAMESPACE = "REGNAMESPACE"i !ident_start { return 'REGNAMESPACE'; }
-KW_REGOPER  = "REGOPER"i    !ident_start { return 'REGOPER'; }
-KW_REGOPERATOR = "REGOPERATOR"i !ident_start { return 'REGOPERATOR'; }
-KW_REGPROC  = "REGPROC"i    !ident_start { return 'REGPROC'; }
-KW_REGPROCEDURE = "REGPROCEDURE"i !ident_start { return 'REGPROCEDURE'; }
-KW_REGROLE  = "REGROLE"i    !ident_start { return 'REGROLE'; }
-KW_REGTYPE  = "REGTYPE"i    !ident_start { return 'REGTYPE'; }
+KW_OID      = "OID"i        !(ident_start / [0-9]) { return 'OID'; }
+KW_REGCLASS = "REGCLASS"i   !(ident_start / [0-9]) { return 'REGCLASS'; }
+KW_REGCOLLATION = "REGCOLLATION"i !(ident_start / [0-9]) { return 'REGCOLLATION'; }
+KW_REGCONFIG = "REGCONFIG"i !(ident_start / [0-9]) { return 'REGCONFIG'; }
+KW_REGDICTIONARY = "REGDICTIONARY"i !(ident_start / [0-9]) { return 'REGDICTIONARY'; }
+KW_REGNAMESPACE = "REGNAMESPACE"i !(ident_start / [0-9]) { return 'REGNAMESPACE'; }
+KW_REGOPER  = "REGOPER"i    !(ident_start / [0-9]) { return 'REGOPER'; }
+KW_REGOPERATOR = "REGOPERATOR"i !(ident_start / [0-9]) { return 'REGOPERATOR'; }
+KW_REGPROC  = "REGPROC"i    !(ident_start / [0-9]) { return 'REGPROC'; }
+KW_REGPROCEDURE = "REGPROCEDURE"i !(ident_start / [0-9]) { return 'REGPROCEDURE'; }
+KW_REGROLE  = "REGROLE"i    !(ident_start / [0-9]) { return 'REGROLE'; }
+KW_REGTYPE  = "REGTYPE"i    !(ident_start / [0-9]) { return 'REGTYPE'; }
 
 // ============================================================================
 // PostgreSQL Text Search Types
 // ============================================================================
-KW_TSVECTOR = "TSVECTOR"i   !ident_start { return 'TSVECTOR'; }
-KW_TSQUERY  = "TSQUERY"i    !ident_start { return 'TSQUERY'; }
+KW_TSVECTOR = "TSVECTOR"i   !(ident_start / [0-9]) { return 'TSVECTOR'; }
+KW_TSQUERY  = "TSQUERY"i    !(ident_start / [0-9]) { return 'TSQUERY'; }
 
 // ============================================================================
 // PostgreSQL Network Types
 // ============================================================================
-KW_CIDR     = "CIDR"i       !ident_start { return 'CIDR'; }
-KW_INET     = "INET"i       !ident_start { return 'INET'; }
-KW_MACADDR  = "MACADDR"i    !ident_start { return 'MACADDR'; }
-KW_MACADDR8 = "MACADDR8"i   !ident_start { return 'MACADDR8'; }
+KW_CIDR     = "CIDR"i       !(ident_start / [0-9]) { return 'CIDR'; }
+KW_INET     = "INET"i       !(ident_start / [0-9]) { return 'INET'; }
+KW_MACADDR  = "MACADDR"i    !(ident_start / [0-9]) { return 'MACADDR'; }
+KW_MACADDR8 = "MACADDR8"i   !(ident_start / [0-9]) { return 'MACADDR8'; }
 
 // ============================================================================
 // Money Type
 // ============================================================================
-KW_MONEY    = "MONEY"i      !ident_start { return 'MONEY'; }
-KW_SMALLMONEY = "SMALLMONEY"i !ident_start { return 'SMALLMONEY'; }
+KW_MONEY    = "MONEY"i      !(ident_start / [0-9]) { return 'MONEY'; }
+KW_SMALLMONEY = "SMALLMONEY"i !(ident_start / [0-9]) { return 'SMALLMONEY'; }
 
 // ============================================================================
 // Vector Type
 // ============================================================================
-KW_VECTOR   = "VECTOR"i     !ident_start { return 'VECTOR'; }
+KW_VECTOR   = "VECTOR"i     !(ident_start / [0-9]) { return 'VECTOR'; }
 
 // ============================================================================
 // Misc Types
 // ============================================================================
-KW_TRUNCATE = "TRUNCATE"i   !ident_start { return 'TRUNCATE'; }
-KW_USER     = "USER"i       !ident_start { return 'USER'; }
+KW_TRUNCATE = "TRUNCATE"i   !(ident_start / [0-9]) { return 'TRUNCATE'; }
+KW_USER     = "USER"i       !(ident_start / [0-9]) { return 'USER'; }
 
 // ============================================================================
 // Date/Time Functions

@@ -2592,7 +2592,7 @@ mem_chain
 // Basic data type rules are imported from common/datatype/basic-real.pegjs
 // SQLite-specific extensions below
 
-data_type
+data_type_core
   = character_string_type
   / numeric_type
   / datetime_type
@@ -2601,6 +2601,9 @@ data_type
   / enum_type
   / boolean_type
   / blob_type
+  / generic_data_type
+
+@import 'common/datatype/generic.pegjs'
 
 @import 'common/keyword/signedness.pegjs'
 @import 'common/datatype/boolean.pegjs'

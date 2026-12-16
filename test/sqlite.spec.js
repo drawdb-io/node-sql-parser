@@ -416,4 +416,9 @@ describe('sqlite', () => {
       `WITH "cte1"("col1", "col2") AS (VALUES ('Name1','type1')), "cte2" AS (SELECT 'Name2' AS "col1", 'type1' AS "col2" UNION ALL SELECT 'Name3', 'type1') SELECT "v"."col1" FROM "cte1" AS "v" UNION ALL SELECT "u"."col1" FROM "cte2" AS "u"`
     );
   });
+
+  it('should support any data type name', () => {
+    const sql = 'CREATE TABLE t (a NVARCHAR NOT NULL UNIQUE, b DATETIME2, c UUID, d UNIQUEIDENTIFIER NOT NULL DEFAULT 1, e BINARY, f VARBINARY(16))'
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE "t" ("a" NVARCHAR NOT NULL UNIQUE, "b" DATETIME2, "c" UUID, "d" UNIQUEIDENTIFIER NOT NULL DEFAULT 1, "e" BINARY, "f" VARBINARY(16))')
+  })
 })

@@ -29,7 +29,9 @@ numeric_type
 
 datetime_type
   = lb:LBRAKE? __ t:(KW_DATETIME2 / KW_DATETIMEOFFSET / KW_TIME) __ rb:RBRAKE? !{ return (lb && !rb) || (!lb && rb) } LPAREN __ l:[0-9]+ __ r:(COMMA __ [0-9]+)? __ RPAREN {
-    return  {dataType: t, length: parseInt(l.join(''), 10), parentheses: true }
+    const result = { dataType: t, length: parseInt(l.join(''), 10), parentheses: true }
+    if (r) result.scale = parseInt(r[2].join(''), 10)
+    return result
   }
   / lb:LBRAKE? __ t:(KW_DATE / KW_SMALLDATETIME / KW_DATETIME2 / KW_DATETIME / KW_DATETIMEOFFSET / KW_TIME / KW_TIMESTAMP) __ rb:RBRAKE? !{ return (lb && !rb) || (!lb && rb) } {
     return { dataType: t };

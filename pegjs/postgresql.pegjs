@@ -443,7 +443,7 @@ column_data_type_list
       return createList(head, tail)
     }
 func_returns
-  = 'RETURNS'i __ k:'SETOF'i? __ t:(data_type / table_name) {
+  = 'RETURNS'i __ k:'SETOF'i? __ t:(d:data_type !{ return genericDataTypes.has(d) } { return d } / table_name) {
     // => { type: "returns"; keyword?: "setof"; expr: data_type; }
     return {
       type: 'returns',
@@ -1590,7 +1590,7 @@ alter_func_argmode
   }
 
 alter_func_arg_item
-  = m:alter_func_argmode? __ ad:data_type __ de:default_arg_expr?  {
+  = m:alter_func_argmode? __ ad:data_type &(__ (COMMA / RPAREN / KW_DEFAULT / KW_ASSIGIN_EQUAL / 'ORDER'i)) __ de:default_arg_expr?  {
     // => { mode?: string; name?: string; type: data_type;  default: default_arg_expr; }
     return {
       mode: m,
@@ -5718,7 +5718,7 @@ mem_chain
     return s;
   }
 
-data_type
+data_type_core
   = array_type
   / character_string_type
   / numeric_type
@@ -5739,6 +5739,9 @@ data_type
   / byte_type
   / money_type
   / custom_types
+  / generic_data_type
+
+@import 'common/datatype/generic.pegjs'
 
 
 array_type
