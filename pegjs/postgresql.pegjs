@@ -3209,6 +3209,14 @@ reference_option
       args: l
     }
   }
+  / KW_SET __ k:('NULL'i / 'DEFAULT'i) __ LPAREN __ l:column_ref_list __ RPAREN {
+    // => { type: 'origin'; value: string; columns: column_ref[]; }
+    return {
+      type: 'origin',
+      value: `set ${k.toLowerCase()}`,
+      columns: l,
+    }
+  }
   / kc:('RESTRICT'i / 'CASCADE'i / 'SET NULL'i / 'NO ACTION'i / 'SET DEFAULT'i / KW_CURRENT_TIMESTAMP) {
     // => 'restrict' | 'cascade' | 'set null' | 'no action' | 'set default' | 'current_timestamp'
     return {

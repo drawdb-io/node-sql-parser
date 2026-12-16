@@ -2925,4 +2925,8 @@ describe('Postgres', () => {
     expect(getParsedSql('REFRESH MATERIALIZED VIEW mv', opt)).to.equal('REFRESH MATERIALIZED VIEW "mv"')
     expect(getParsedSql('REFRESH MATERIALIZED VIEW CONCURRENTLY public.mv WITH NO DATA', opt)).to.equal('REFRESH MATERIALIZED VIEW CONCURRENTLY "public"."mv" WITH NO DATA')
   })
+
+  it('should support SET NULL and SET DEFAULT with a column list on foreign keys', () => {
+    expect(getParsedSql('CREATE TABLE t (a int, b int, FOREIGN KEY (a, b) REFERENCES u (a, b) ON DELETE SET NULL (b))', opt)).to.equal('CREATE TABLE "t" (a INT, b INT, FOREIGN KEY (a, b) REFERENCES "u" (a, b) ON DELETE SET NULL (b))')
+  })
 })

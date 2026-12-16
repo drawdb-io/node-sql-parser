@@ -103,7 +103,7 @@ function columnReferenceDefinitionToSQL(referenceDefinition) {
   reference.push(tablesToSQL(table))
   reference.push(definition && `(${definition.map(col => exprToSQL(col)).join(', ')})`)
   reference.push(toUpper(match))
-  onAction.map(onRef => reference.push(toUpper(onRef.type), exprToSQL(onRef.value)))
+  onAction.map(onRef => reference.push(toUpper(onRef.type), [exprToSQL(onRef.value), onRef.value.columns && `(${onRef.value.columns.map(columnRefToSQL).join(', ')})`].filter(hasVal).join(' ')))
   reference.push(toUpper(deferrable))
   return reference.filter(hasVal)
 }

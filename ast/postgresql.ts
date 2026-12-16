@@ -959,7 +959,7 @@ export type on_reference = { type: 'on delete' | 'on update'; value: reference_o
 
 export type view_options = 'restrict' | 'cascade';;
 
-export type reference_option = { type: 'function'; name: string; args: expr_list; } | 'restrict' | 'cascade' | 'set null' | 'no action' | 'set default' | 'current_timestamp';
+export type reference_option = { type: 'function'; name: string; args: expr_list; } | { type: 'origin'; value: string; columns: column_ref[]; } | 'restrict' | 'cascade' | 'set null' | 'no action' | 'set default' | 'current_timestamp';
 
 
 
