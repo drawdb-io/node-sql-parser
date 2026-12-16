@@ -99,7 +99,7 @@ describe('sqlite', () => {
 
   it('should support create with autoincrement, boolean type and definition could be empty', () => {
     let sql = 'CREATE TABLE `foobar1` (`id` integer not null primary key autoincrement, `name` varchar(255), `batch` boolean, `migration_time` datetime)'
-    expect(getParsedSql(sql)).to.be.equal('CREATE TABLE "foobar1" ("id" INTEGER NOT NULL AUTOINCREMENT PRIMARY KEY, "name" VARCHAR(255), "batch" BOOLEAN, "migration_time" DATETIME)')
+    expect(getParsedSql(sql)).to.be.equal('CREATE TABLE "foobar1" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "name" VARCHAR(255), "batch" BOOLEAN, "migration_time" DATETIME)')
     sql = 'CREATE TABLE sqlite_stat4(tbl,idx,neq,nlt,ndlt,sample)'
     expect(getParsedSql(sql)).to.be.equal('CREATE TABLE "sqlite_stat4" ("tbl", "idx", "neq", "nlt", "ndlt", "sample")')
   })
@@ -456,5 +456,9 @@ describe('sqlite', () => {
 
   it("should support deferrable foreign keys and references without columns", () => {
     expect(getParsedSql("CREATE TABLE f (a INTEGER REFERENCES p(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED, b INT REFERENCES q NOT DEFERRABLE, c INT, FOREIGN KEY (c) REFERENCES r (id) MATCH SIMPLE ON UPDATE SET NULL ON DELETE RESTRICT DEFERRABLE)")).to.equal("CREATE TABLE \"f\" (\"a\" INTEGER REFERENCES \"p\" (\"id\") ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED, \"b\" INT REFERENCES \"q\" NOT DEFERRABLE, \"c\" INT, FOREIGN KEY (\"c\") REFERENCES \"r\" (\"id\") MATCH SIMPLE ON UPDATE SET NULL ON DELETE RESTRICT DEFERRABLE)")
+  })
+
+  it("should support on conflict clauses on constraints", () => {
+    expect(getParsedSql("CREATE TABLE u (a TEXT NOT NULL ON CONFLICT REPLACE, b TEXT UNIQUE ON CONFLICT FAIL, id INTEGER PRIMARY KEY DESC ON CONFLICT ABORT AUTOINCREMENT, UNIQUE (a, b) ON CONFLICT IGNORE, PRIMARY KEY (a) ON CONFLICT ROLLBACK, CHECK (a <> b) ON CONFLICT FAIL)")).to.equal("CREATE TABLE \"u\" (\"a\" TEXT NOT NULL ON CONFLICT REPLACE, \"b\" TEXT UNIQUE ON CONFLICT FAIL, \"id\" INTEGER PRIMARY KEY DESC ON CONFLICT ABORT AUTOINCREMENT, UNIQUE (\"a\", \"b\") ON CONFLICT IGNORE, PRIMARY KEY (\"a\") ON CONFLICT ROLLBACK, CHECK (\"a\" <> \"b\") ON CONFLICT FAIL)")
   })
 })

@@ -529,8 +529,9 @@ create_definition
   / create_fulltext_spatial_index_definition
 
 column_definition_opt
-  = n:(literal_not_null / literal_null) {
+  = n:(literal_not_null / literal_null) oc:(__ on_conflict_clause)? {
     if (n && !n.value) n.value = 'null'
+    if (oc) n.on_conflict = oc[1]
     return { nullable: n }
   }
   / d:default_expr {
@@ -539,16 +540,21 @@ column_definition_opt
   / a:('AUTO_INCREMENT'i / 'AUTOINCREMENT'i) {
     return { auto_increment: a.toLowerCase() }
   }
-  / 'UNIQUE'i __ k:('KEY'i)? {
+  / 'UNIQUE'i __ k:('KEY'i)? oc:(__ on_conflict_clause)? {
     const sql = ['unique']
     if (k) sql.push(k)
-    return { unique: sql.join(' ').toLowerCase('') }
+    const result = { unique: sql.join(' ').toLowerCase('') }
+    if (oc) result.unique_on_conflict = oc[1]
+    return result
   }
-  / p:('PRIMARY'i)? __ 'KEY'i {
+  / p:('PRIMARY'i)? __ 'KEY'i o:(__ ('ASC'i / 'DESC'i) !ident_part)? oc:(__ on_conflict_clause)? {
     const sql = []
     if (p) sql.push('primary')
     sql.push('key')
-    return { primary_key: sql.join(' ').toLowerCase('') }
+    const result = { primary_key: sql.join(' ').toLowerCase('') }
+    if (o) result.primary_key_order = o[1].toLowerCase()
+    if (oc) result.primary_key_on_conflict = oc[1]
+    return result
   }
   / co:keyword_comment {
     return { comment: co }
@@ -576,6 +582,11 @@ column_definition_opt
   }
   / g:generated {
     return { generated: g }
+  }
+
+on_conflict_clause
+  = KW_ON __ 'CONFLICT'i __ a:('ROLLBACK'i / 'ABORT'i / 'FAIL'i / 'IGNORE'i / 'REPLACE'i) {
+    return `on conflict ${a.toLowerCase()}`
   }
 
 column_definition_opt_list
@@ -1025,7 +1036,8 @@ create_constraint_primary
   p:('PRIMARY'i __ 'KEY'i) __
   t:index_type? __
   de:cte_column_definition __
-  id:index_options? {
+  id:index_options? __
+  oc:on_conflict_clause? {
     return {
         constraint: kc && kc.constraint,
         definition: de,
@@ -1034,6 +1046,7 @@ create_constraint_primary
         index_type: t,
         resource: 'constraint',
         index_options: id,
+        on_conflict: oc,
       }
   }
 
@@ -1044,7 +1057,8 @@ create_constraint_unique
   i:column? __
   t:index_type? __
   de:cte_column_definition __
-  id:index_options? {
+  id:index_options? __
+  oc:on_conflict_clause? {
     return {
         constraint: kc && kc.constraint,
         definition: de,
@@ -1053,12 +1067,13 @@ create_constraint_unique
         index_type: t,
         index: i,
         resource: 'constraint',
-        index_options: id
+        index_options: id,
+        on_conflict: oc,
       }
   }
 
 create_constraint_check
-  = kc:constraint_name? __ u:'CHECK'i __ nfr:('NOT'i __ 'FOR'i __ 'REPLICATION'i __)? LPAREN __ c:or_and_expr __ RPAREN {
+  = kc:constraint_name? __ u:'CHECK'i __ nfr:('NOT'i __ 'FOR'i __ 'REPLICATION'i __)? LPAREN __ c:or_and_expr __ RPAREN oc:(__ on_conflict_clause)? {
     return {
         constraint_type: u.toLowerCase(),
         keyword: kc && kc.keyword,
@@ -1066,6 +1081,7 @@ create_constraint_check
         index_type: nfr && { keyword: 'not for replication' },
         definition: [c],
         resource: 'constraint',
+        on_conflict: oc && oc[1],
       }
   }
 

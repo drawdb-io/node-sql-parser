@@ -141,8 +141,11 @@ function columnOption(definition) {
     inline_index: inlineIndex,
     masked,
     rowguidcol, sparse, filestream, persisted,
+    primary_key_order: primaryKeyOrder,
+    primary_key_on_conflict: primaryKeyOnConflict,
+    unique_on_conflict: uniqueOnConflict,
   } = definition
-  const nullSQL = [toUpper(nullable && nullable.action), toUpper(nullable && nullable.value)].filter(hasVal).join(' ')
+  const nullSQL = [toUpper(nullable && nullable.action), toUpper(nullable && nullable.value), toUpper(nullable && nullable.on_conflict)].filter(hasVal).join(' ')
   columnOpt.push(toUpper(persisted), toUpper(filestream), toUpper(rowguidcol), toUpper(sparse))
   if (masked) columnOpt.push(`MASKED WITH (FUNCTION = ${literalToSQL(masked.function)})`)
   if (!generated) columnOpt.push(nullSQL)
@@ -155,7 +158,9 @@ function columnOption(definition) {
   columnOpt.push(constraintDefinitionToSQL(check))
   columnOpt.push(generatedExpressionToSQL(generated))
   if (generated) columnOpt.push(nullSQL)
-  columnOpt.push(autoIncrementToSQL(autoIncrement), toUpper(notForReplication), keyToSQL(primaryKey, primaryKeyOptions), keyToSQL(uniqueKey, uniqueOptions), inlineIndex && indexDefinitionToSQL(inlineIndex), literalToSQL(generateByDefault), commentToSQL(comment))
+  if (database.toLowerCase() === 'sqlite') columnOpt.push(toUpper(primaryKey), toUpper(primaryKeyOrder), toUpper(primaryKeyOnConflict), autoIncrementToSQL(autoIncrement), toUpper(uniqueKey), toUpper(uniqueOnConflict))
+  else columnOpt.push(autoIncrementToSQL(autoIncrement), toUpper(notForReplication), keyToSQL(primaryKey, primaryKeyOptions), keyToSQL(uniqueKey, uniqueOptions), inlineIndex && indexDefinitionToSQL(inlineIndex))
+  columnOpt.push(literalToSQL(generateByDefault), commentToSQL(comment))
   columnOpt.push(...commonTypeValue(characterSet))
   if (database.toLowerCase() !== 'sqlite') columnOpt.push(exprToSQL(collate))
   columnOpt.push(...commonTypeValue(columnFormat))
