@@ -2294,9 +2294,9 @@ type generic_data_type = never;
 
 
 
-
-
 export type array_type = data_type;
+
+export type array_element_type = character_string_type | bit_type | numeric_type | datetime_type | json_type | geometry_type | text_type | uuid_type | boolean_type | serial_type | interval_type | binary_type | oid_type | network_address_type | byte_type | money_type | custom_types | generic_data_type;
 
 export type geometry_type_args = { length: string, scale?: number | null };
 

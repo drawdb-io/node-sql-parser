@@ -2734,4 +2734,9 @@ describe('Postgres', () => {
   it('should support bit varying', () => {
     expect(getParsedSql('CREATE TABLE d (b bit varying(8), c bit(3), e varbit(4), f bit, g bit varying)', opt)).to.equal('CREATE TABLE "d" (b BIT VARYING(8), c BIT(3), e varbit(4), f BIT, g BIT VARYING)')
   })
+
+  it('should support array types of any element type', () => {
+    expect(getParsedSql('CREATE TABLE d (a uuid[], b jsonb[], c timestamp[] , d mood[], e public.mood[], f int[][], g varchar(20)[], h text ARRAY, i integer[3], j bit(3)[], k character varying[], l text[], m timestamp(6) without time zone[])', opt)).to.equal('CREATE TABLE "d" (a UUID[], b JSONB[], c TIMESTAMP[], d mood[], e public.mood[], f INT[][], g VARCHAR(20)[], h TEXT ARRAY, i INTEGER[3], j BIT(3)[], k CHARACTER VARYING[], l TEXT[], m TIMESTAMP(6) WITHOUT TIME ZONE[])')
+    expect(getParsedSql("SELECT '{a}'::text[], x::uuid[]", opt)).to.equal("SELECT '{a}'::TEXT[], x::UUID[]")
+  })
 })

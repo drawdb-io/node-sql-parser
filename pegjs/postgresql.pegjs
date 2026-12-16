@@ -5858,18 +5858,34 @@ data_type_core
 
 
 array_type
-  = t:(numeric_type / character_string_type / text_type) __ LBRAKE __ RBRAKE __ LBRAKE __ RBRAKE {
+  = t:array_element_type a:(__ LBRAKE __ l:literal_numeric? __ RBRAKE { return l })+ {
     /* => data_type */
-    return { ...t, array: { dimension: 2 } }
+    return { ...t, array: { dimension: a.length, length: a } }
   }
-  / t:(numeric_type / character_string_type / text_type) __ LBRAKE __ l:literal_numeric? __ RBRAKE {
-    /* => data_type */
-    return { ...t, array: { dimension: 1,  length: [l] } }
-  }
-  / t:(numeric_type / character_string_type / text_type) __ KW_ARRAY {
+  / t:array_element_type __ KW_ARRAY a:(__ LBRAKE __ l:literal_numeric? __ RBRAKE { return l })? {
     /* => data_type */
     return { ...t, array: { keyword: 'array' } }
   }
+
+array_element_type
+  = character_string_type
+  / bit_type
+  / numeric_type
+  / datetime_type
+  / json_type
+  / geometry_type
+  / text_type
+  / uuid_type
+  / boolean_type
+  / serial_type
+  / interval_type
+  / binary_type
+  / oid_type
+  / network_address_type
+  / byte_type
+  / money_type
+  / custom_types
+  / generic_data_type
 
 
 geometry_type_args
