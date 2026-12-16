@@ -7,7 +7,31 @@
 
 export type start = multiple_stmt | create_function_stmt;
 
-export type cmd_stmt = drop_object_stmt | drop_stmt | create_stmt | do_stmt | declare_stmt | truncate_stmt | rename_stmt | call_stmt | use_stmt | alter_stmt | set_stmt | lock_stmt | show_stmt | deallocate_stmt | grant_revoke_stmt | if_else_stmt | raise_stmt | execute_stmt | for_loop_stmt | transaction_stmt | comment_on_stmt | refresh_stmt;
+export type cmd_stmt = drop_object_stmt | drop_stmt | create_stmt | do_stmt | declare_stmt | truncate_stmt | rename_stmt | call_stmt | use_stmt | alter_stmt | set_stmt | lock_stmt | show_stmt | deallocate_stmt | grant_revoke_stmt | if_else_stmt | raise_stmt | execute_stmt | for_loop_stmt | transaction_stmt | comment_on_stmt | refresh_stmt | copy_stmt;
+
+export type copy_separator = string;
+
+export type copy_data_row = string;
+
+export type copy_data = string;
+
+export type copy_option_list = { parentheses: true; value: copy_option[]; } | { parentheses: false; value: copy_option[]; };
+
+export type copy_option = { keyword: string; value?: any; };
+
+export type copy_legacy_option = { keyword: string; value?: any; };
+
+export interface copy_stmt_node {
+      type: 'copy';
+      table: table_name;
+      columns?: column_ref_list;
+      direction: 'from' | 'to';
+      source: { type: string; value: any; };
+      options?: copy_option_list;
+      data?: string;
+    }
+
+export type copy_stmt = AstStatement<copy_stmt_node>;
 
 export interface refresh_stmt_node {
       type: 'refresh';

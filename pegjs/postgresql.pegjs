@@ -103,6 +103,8 @@
     'PERSIST_ONLY': true,
   };
 
+  let copyDataEnd = -1
+
   // Import common initializer functions (PostgreSQL variant with location and array-aware createList) and variables
   @import 'common/initializer/functions-pg.pegjs'
   @import 'common/initializer/variables-pg.pegjs'
@@ -139,6 +141,84 @@ cmd_stmt
   / transaction_stmt
   / comment_on_stmt
   / refresh_stmt
+  / copy_stmt
+
+copy_separator
+  = &{ return copyDataEnd === offset() } w:$([ \t\r\n]+) {
+    // => string
+    return w
+  }
+
+copy_data_row
+  = !'\\.' [^\n]* '\n' {
+    // => string
+    return text()
+  }
+
+copy_data
+  = SEMICOLON [ \t]* '\r'? '\n' raw:$(copy_data_row*) '\\.' {
+    // => string
+    copyDataEnd = offset() + text().length
+    return raw
+  }
+
+copy_option_list
+  = KW_WITH? __ LPAREN __ head:copy_option tail:(__ COMMA __ o:copy_option { return o })* __ RPAREN {
+    // => { parentheses: true; value: copy_option[]; }
+    return { parentheses: true, value: [head, ...tail] }
+  }
+  / KW_WITH? __ head:copy_legacy_option tail:(__ o:copy_legacy_option { return o })* {
+    // => { parentheses: false; value: copy_option[]; }
+    return { parentheses: false, value: [head, ...tail] }
+  }
+
+copy_option
+  = k:ident_name __ v:(literal_string / literal_numeric / literal_bool / ident_name / LPAREN __ l:column_ref_list __ RPAREN { return { type: 'columns', value: l } })? {
+    // => { keyword: string; value?: any; }
+    return { keyword: k, value: v }
+  }
+
+copy_legacy_option
+  = k:('BINARY'i / 'CSV'i / 'HEADER'i / 'FREEZE'i) !ident_part {
+    // => { keyword: string; value?: any; }
+    return { keyword: k }
+  }
+  / k:('DELIMITER'i / 'NULL'i / 'QUOTE'i / 'ESCAPE'i / 'ENCODING'i) __ KW_AS? __ v:literal_string {
+    // => { keyword: string; value?: any; }
+    return { keyword: k, value: v }
+  }
+
+copy_stmt
+  = 'COPY'i __ t:table_name __ c:(LPAREN __ l:column_ref_list __ RPAREN { return l })? __ d:(KW_FROM / KW_TO) __
+    s:('STDIN'i !ident_part { return { type: 'origin', value: 'stdin' } } / 'STDOUT'i !ident_part { return { type: 'origin', value: 'stdout' } } / 'PROGRAM'i __ p:literal_string { return { type: 'program', value: p } } / literal_string) __
+    o:copy_option_list? __ dt:(&{ return d[0].toLowerCase() === 'from' && s.value === 'stdin' } cd:copy_data { return cd })? {
+    /*
+    export interface copy_stmt_node {
+      type: 'copy';
+      table: table_name;
+      columns?: column_ref_list;
+      direction: 'from' | 'to';
+      source: { type: string; value: any; };
+      options?: copy_option_list;
+      data?: string;
+    }
+    => AstStatement<copy_stmt_node>
+    */
+    tableList.add(`${d[0].toLowerCase() === 'from' ? 'insert' : 'select'}::${[t.db, t.schema].filter(Boolean).join('.') || null}::${t.table}`)
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: 'copy',
+        table: t,
+        ...(c ? { columns: c } : {}),
+        direction: d[0].toLowerCase(),
+        source: s,
+        ...(o ? { options: o } : {}),
+        ...(typeof dt === 'string' ? { data: dt } : {}),
+      }
+    }
+  }
 
 refresh_stmt
   = 'REFRESH'i __ 'MATERIALIZED'i __ KW_VIEW __ c:'CONCURRENTLY'i? __ t:table_name __ wd:(KW_WITH __ n:('NO'i __)? 'DATA'i !ident_part { return n ? 'with no data' : 'with data' })? {
@@ -202,7 +282,7 @@ crud_stmt
   / proc_stmts
 
 multiple_stmt
-  = head:crud_stmt tail:(__ SEMICOLON __ crud_stmt)* {
+  = head:crud_stmt tail:(__ SEMICOLON __ crud_stmt / s:copy_separator w:__ c:crud_stmt { return [null, s, w, c] })* {
       /*
       // is in reality: { tableList: any[]; columnList: any[]; ast: T; }
       export type AstStatement<T> = T;

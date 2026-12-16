@@ -2944,4 +2944,10 @@ describe('Postgres', () => {
     expect(getParsedSql('INSERT INTO t VALUES (1) ON CONFLICT DO NOTHING', opt)).to.equal('INSERT INTO "t" VALUES (1) ON CONFLICT DO NOTHING')
     expect(getParsedSql('INSERT INTO t (a) VALUES (1) ON CONFLICT ON CONSTRAINT t_pkey DO NOTHING', opt)).to.equal('INSERT INTO "t" (a) VALUES (1) ON CONFLICT ON CONSTRAINT "t_pkey" DO NOTHING')
   })
+
+  it('should support COPY with inline stdin data', () => {
+    expect(getParsedSql(`COPY t FROM '/tmp/x.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',')`, opt)).to.equal(`COPY "t" FROM '/tmp/x.csv' WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',')`)
+    expect(getParsedSql('COPY public.users (id, email) FROM stdin;\n1\ta@b.c\n2\tx;y\n\\.\n\nALTER TABLE ONLY public.users ADD CONSTRAINT users_pkey PRIMARY KEY (id);', opt)).to.equal('COPY "public"."users" (id, email) FROM STDIN;\n1\ta@b.c\n2\tx;y\n\\. ; ALTER TABLE ONLY "public"."users" ADD CONSTRAINT "users_pkey" PRIMARY KEY (id)')
+    expect(getParsedSql('COPY t (a) FROM stdin;\n\\.\n', opt)).to.equal('COPY "t" (a) FROM STDIN;\n\\.')
+  })
 })

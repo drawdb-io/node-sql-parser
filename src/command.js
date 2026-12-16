@@ -266,6 +266,27 @@ function ifToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 
+function copyToSQL(stmt) {
+  const { type, table, columns, direction, source, options, data: rows } = stmt
+  const sql = [toUpper(type), tableToSQL(table)]
+  if (columns) sql.push(`(${columns.map(columnRefToSQL).join(', ')})`)
+  sql.push(toUpper(direction))
+  if (source.type === 'origin') sql.push(toUpper(source.value))
+  else if (source.type === 'program') sql.push('PROGRAM', literalToSQL(source.value))
+  else sql.push(literalToSQL(source))
+  if (options) {
+    const optionsSQL = options.value.map(option => {
+      const { keyword, value } = option
+      if (!value) return toUpper(keyword)
+      if (value.type === 'columns') return `${toUpper(keyword)} (${value.value.map(columnRefToSQL).join(', ')})`
+      return [toUpper(keyword), typeof value === 'string' ? toUpper(value) : literalToSQL(value)].join(' ')
+    })
+    sql.push(options.parentheses ? `WITH (${optionsSQL.join(', ')})` : optionsSQL.join(' '))
+  }
+  const result = sql.filter(hasVal).join(' ')
+  return typeof rows === 'string' ? `${result};\n${rows}\\.` : result
+}
+
 function refreshToSQL(stmt) {
   const { type, keyword, concurrently, table, with_data: withData } = stmt
   return [toUpper(type), toUpper(keyword), toUpper(concurrently), tableToSQL(table), toUpper(withData)].filter(hasVal).join(' ')
@@ -315,6 +336,7 @@ function grantAndRevokeToSQL(stmt) {
 export {
   blockToSQL,
   utilityToSQL,
+  copyToSQL,
   refreshToSQL,
   callToSQL,
   commonCmdToSQL,
