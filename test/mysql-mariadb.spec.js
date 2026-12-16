@@ -1682,4 +1682,16 @@ describe('mysql', () => {
       })
     })
   })
+
+  describe('trigger bodies', () => {
+    it('should support compound and single statement trigger bodies', () => {
+      ;[undefined, mariadb].forEach(opt => {
+        const body = "BEGIN\n  DECLARE x INT DEFAULT 0;\n  IF NEW.a IS NULL THEN SET NEW.a = CASE WHEN NEW.b THEN 1 ELSE 2 END; END IF;\n  INSERT INTO log VALUES (NEW.id, 'END;', t.end);\n  lbl: LOOP LEAVE lbl; END LOOP lbl;\n  BEGIN SELECT 1; END;\nEND"
+        expect(getParsedSql(`CREATE DEFINER=\`root\`@\`localhost\` TRIGGER \`trg\` AFTER UPDATE ON \`t\` FOR EACH ROW ${body}`, opt)).to.equal(`CREATE DEFINER = \`root\` @ \`localhost\` TRIGGER \`trg\` AFTER UPDATE ON \`t\` FOR EACH ROW ${body}`)
+        expect(getParsedSql('CREATE TRIGGER trg AFTER INSERT ON t FOR EACH ROW INSERT INTO log (id) VALUES (NEW.id)', opt)).to.equal('CREATE TRIGGER `trg` AFTER INSERT ON `t` FOR EACH ROW INSERT INTO `log` (id) VALUES (`NEW`.`id`)')
+        expect(getParsedSql('CREATE TRIGGER trg AFTER DELETE ON t FOR EACH ROW UPDATE x SET a = a + 1 WHERE id = OLD.id', opt)).to.equal('CREATE TRIGGER `trg` AFTER DELETE ON `t` FOR EACH ROW UPDATE `x` SET `a` = `a` + 1 WHERE `id` = `OLD`.`id`')
+        expect(getParsedSql('DELIMITER $$\nCREATE TRIGGER trg BEFORE INSERT ON t FOR EACH ROW BEGIN SET NEW.a = 1; END$$\nDELIMITER ;\nSELECT 1;', opt)).to.equal('CREATE TRIGGER `trg` BEFORE INSERT ON `t` FOR EACH ROW BEGIN SET NEW.a = 1; END ; SELECT 1')
+      })
+    })
+  })
 })

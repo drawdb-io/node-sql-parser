@@ -216,6 +216,40 @@ stmt_separator
   / SEMICOLON
   / delimiter_directive
 
+raw_word_end
+  = !ident_part
+  / &custom_delimiter
+
+raw_string
+  = "'" ("\\" . / "''" / [^'\\])* "'"
+  / '"' ("\\" . / '""' / [^"\\])* '"'
+  / '`' ('``' / [^`])* '`'
+
+compound_block
+  = 'BEGIN'i raw_word_end compound_inner 'END'i raw_word_end
+
+compound_inner
+  = (!('END'i raw_word_end !([ \t\r\n]+ ('IF'i / 'LOOP'i / 'WHILE'i / 'REPEAT'i / 'CASE'i) raw_word_end)) compound_token)*
+
+compound_token
+  = raw_string
+  / comment
+  / compound_block
+  / 'CASE'i raw_word_end compound_inner 'END'i raw_word_end ([ \t\r\n]+ 'CASE'i raw_word_end)?
+  / 'END'i [ \t\r\n]+ ('IF'i / 'LOOP'i / 'WHILE'i / 'REPEAT'i / 'CASE'i) raw_word_end
+  / '.' ident_part*
+  / ident_part+
+  / .
+
+compound_statement
+  = l:(ident_name __ ':' __)? b:$compound_block e:(__ !(KW_TO / KW_AS) ident_name)? {
+    return {
+      type: 'compound',
+      value: `${l ? `${l[0]}: ` : ''}${b}${e ? ` ${e[2]}` : ''}`,
+    }
+  }
+
+
 
 set_op
   = KW_UNION __ s:(KW_ALL / KW_DISTINCT)? {
@@ -702,7 +736,7 @@ trigger_definer
   =  'DEFINER'i __ KW_ASSIGIN_EQUAL __ u:(backticks_quoted_ident / literal_string) __ '@' __ h:(backticks_quoted_ident / literal_string) {
     const left = { type: 'origin', value: 'definer' }
     const operator = '='
-    const right = createBinaryExpr(u, '@', h)
+    const right = createBinaryExpr('@', u, h)
     return createBinaryExpr(operator, left, right)
   }
   / 'DEFINER'i __ KW_ASSIGIN_EQUAL __ KW_CURRENT_USER __ LPAREN __ RPAREN {
@@ -754,6 +788,14 @@ trigger_body
       expr: s
     }
   }
+  / compound_statement
+  / s:(update_stmt / replace_insert_stmt / insert_no_columns_stmt / insert_into_set / delete_stmt / call_stmt) {
+    return {
+      type: 'multiple',
+      expr: { ast: [s.ast] },
+    }
+  }
+
 
 create_trigger_stmt
   = a:KW_CREATE __

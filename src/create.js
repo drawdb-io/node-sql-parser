@@ -142,6 +142,9 @@ function createTriggerToSQL(stmt) {
       sql.push(multipleToSQL(triggerBody.expr.ast))
       if (getParserOpt().database.toLowerCase() === 'sqlite') sql.push(';')
       break
+    case 'compound':
+      sql.push(triggerBody.value)
+      break
   }
   sql.push(toUpper(triggerBody.suffix))
   return sql.filter(hasVal).join(' ')
