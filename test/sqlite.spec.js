@@ -517,4 +517,8 @@ describe('sqlite', () => {
     expect(getParsedSql("CREATE VIEW v AS SELECT a FROM t UNION ALL SELECT 1 UNION SELECT 2")).to.equal("CREATE VIEW \"v\" AS SELECT \"a\" FROM \"t\" UNION ALL SELECT 1 UNION SELECT 2")
     expect(getParsedSql("CREATE VIEW v AS (SELECT 1)")).to.equal("CREATE VIEW \"v\" AS (SELECT 1)")
   })
+
+  it("should support autoincrement inside a table primary key", () => {
+    expect(getParsedSql("CREATE TABLE \"x\" ( \"id\" INTEGER, \"n\" TEXT NOT NULL UNIQUE, PRIMARY KEY(\"id\" AUTOINCREMENT) )")).to.equal("CREATE TABLE \"x\" (\"id\" INTEGER, \"n\" TEXT NOT NULL UNIQUE, PRIMARY KEY (\"id\" AUTOINCREMENT))")
+  })
 })

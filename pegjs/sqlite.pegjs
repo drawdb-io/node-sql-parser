@@ -1160,7 +1160,7 @@ create_constraint_primary
   = kc:constraint_name? __
   p:('PRIMARY'i __ 'KEY'i) __
   t:index_type? __
-  de:cte_column_definition __
+  de:primary_key_column_definition __
   id:index_options? __
   oc:on_conflict_clause? {
     return {
@@ -1172,6 +1172,7 @@ create_constraint_primary
         resource: 'constraint',
         index_options: id,
         on_conflict: oc,
+        auto_increment: de.auto_increment,
       }
   }
 
@@ -1564,6 +1565,15 @@ cte_definition
     if (name.table) name = { type: 'default', value: name.table }
     return { name, stmt, columns };
   }
+
+primary_key_column_definition
+  = LPAREN __ l:column_ref_index __ a:('AUTOINCREMENT'i !ident_part)? __ RPAREN {
+      if (a) {
+        l[l.length - 1].suffix = 'autoincrement'
+        l.auto_increment = 'autoincrement'
+      }
+      return l
+    }
 
 cte_column_definition
   = LPAREN __ l:column_ref_index __ RPAREN {
