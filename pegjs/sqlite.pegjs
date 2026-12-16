@@ -28,6 +28,7 @@
 
     'ELSE': true,
     'END': true,
+    'EXCEPT': true,
     'EXISTS': true,
     'EXPLAIN': true,
 
@@ -43,6 +44,7 @@
     'IN': true,
     'INNER': true,
     'INSERT': true,
+    'INTERSECT': true,
     'INTO': true,
     'IS': true,
 
@@ -169,6 +171,12 @@ multiple_stmt
 set_op
   = KW_UNION __ s:(KW_ALL / KW_DISTINCT)? {
     return s ? `union ${s.toLowerCase()}` : 'union'
+  }
+  / KW_INTERSECT {
+    return 'intersect'
+  }
+  / KW_EXCEPT {
+    return 'except'
   }
 
 union_stmt
@@ -1860,8 +1868,9 @@ column_ref_list
     }
 
 order_by_element
-  = e:expr __ d:(KW_DESC / KW_ASC)? {
+  = e:expr __ d:(KW_DESC / KW_ASC)? __ nl:('NULLS'i __ ('FIRST'i / 'LAST'i))? {
     const obj = { expr: e, type: d };
+    if (nl) obj.nulls = `nulls ${nl[2].toLowerCase()}`
     return obj;
   }
 

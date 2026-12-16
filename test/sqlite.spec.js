@@ -529,4 +529,9 @@ describe('sqlite', () => {
   it("should support collation and order in table constraint columns", () => {
     expect(getParsedSql("CREATE TABLE ic (a TEXT, b INT, UNIQUE (a COLLATE NOCASE, b DESC), PRIMARY KEY (b ASC))")).to.equal("CREATE TABLE \"ic\" (\"a\" TEXT, \"b\" INT, UNIQUE (\"a\" COLLATE NOCASE, \"b\" DESC), PRIMARY KEY (\"b\" ASC))")
   })
+
+  it("should support intersect, except and nulls ordering", () => {
+    expect(getParsedSql("CREATE VIEW ie AS SELECT DISTINCT a FROM t INTERSECT SELECT a FROM u EXCEPT SELECT a FROM w")).to.equal("CREATE VIEW \"ie\" AS SELECT DISTINCT \"a\" FROM \"t\" INTERSECT SELECT \"a\" FROM \"u\" EXCEPT SELECT \"a\" FROM \"w\"")
+    expect(getParsedSql("SELECT a FROM t ORDER BY a DESC NULLS LAST, b NULLS FIRST")).to.equal("SELECT \"a\" FROM \"t\" ORDER BY \"a\" DESC NULLS LAST, \"b\" ASC NULLS FIRST")
+  })
 })
