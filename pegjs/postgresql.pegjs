@@ -5498,6 +5498,14 @@ func_call
     }
     return result
   }
+  / f:(KW_CURRENT_USER / KW_SESSION_USER / KW_SYSTEM_USER) !(__ LPAREN) {
+    // => { type: 'function'; name: proc_func_name; }
+    return {
+        type: 'function',
+        name: { name: [{ type: 'origin', value: f }] },
+        ...getLocationObject(),
+    }
+  }
   / name:proc_func_name __ LPAREN __ l:or_and_where_expr? __ RPAREN {
       // => { type: 'function'; name: proc_func_name; args: expr_list; }
       if (l && l.type !== 'expr_list') l = { type: 'expr_list', value: [l] }

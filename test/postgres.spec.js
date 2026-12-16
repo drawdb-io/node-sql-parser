@@ -2784,4 +2784,9 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE POLICY "Users can update own profile" ON public.profiles AS PERMISSIVE FOR UPDATE TO authenticated, "admin" USING ((auth.uid() = id)) WITH CHECK ((auth.uid() = id))', opt)).to.equal('CREATE POLICY "Users can update own profile" ON "public"."profiles" AS PERMISSIVE FOR UPDATE TO authenticated, "admin" USING ((auth.uid() = id)) WITH CHECK ((auth.uid() = id))')
     expect(getParsedSql("CREATE POLICY p3 ON t AS RESTRICTIVE TO CURRENT_USER USING (tenant_id = current_setting('app.tenant')::uuid)", opt)).to.equal("CREATE POLICY \"p3\" ON \"t\" AS RESTRICTIVE TO CURRENT_USER USING (tenant_id = current_setting('app.tenant')::UUID)")
   })
+
+  it('should support CURRENT_USER and SESSION_USER as expressions', () => {
+    expect(getParsedSql('CREATE TABLE t (owner text DEFAULT current_user, s text DEFAULT session_user)', opt)).to.equal('CREATE TABLE "t" (owner TEXT DEFAULT CURRENT_USER, s TEXT DEFAULT SESSION_USER)')
+    expect(getParsedSql('CREATE POLICY p2 ON t FOR INSERT WITH CHECK (owner = current_user)', opt)).to.equal('CREATE POLICY "p2" ON "t" FOR INSERT WITH CHECK (owner = CURRENT_USER)')
+  })
 })
