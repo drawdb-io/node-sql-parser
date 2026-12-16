@@ -710,4 +710,16 @@ describe('transactsql', () => {
     expect(ast.map(stmt => stmt.type)).to.eql(['create', 'create', 'alter'])
     expect(getParsedSql(sql)).to.equal('CREATE TABLE [a] ([id] INT PRIMARY KEY) ; CREATE TABLE [b] ([id] INT, [a_id] INT) ; ALTER TABLE [b] ADD CONSTRAINT [fk_b_a] FOREIGN KEY ([a_id]) REFERENCES [a] ([id])')
   })
+
+  it('should support positional exec arguments and exec of a string', () => {
+    let sql = "EXEC sp_rename N'[Blogs].[Url]', N'Link', N'COLUMN';"
+    const ast = parser.astify(sql, tsqlOpt)
+    expect(ast.type).to.equal('exec')
+    expect(ast.parameters.map(param => param.value.value)).to.eql(['[Blogs].[Url]', 'Link', 'COLUMN'])
+    expect(getParsedSql(sql)).to.equal("EXEC [sp_rename] N'[Blogs].[Url]', N'Link', N'COLUMN'")
+    sql = 'EXEC dbo.p 1, @x OUTPUT, @n = 2'
+    expect(getParsedSql(sql)).to.equal('EXEC [dbo].[p] 1, @x OUTPUT, @n = 2')
+    expect(getParsedSql("EXEC('SELECT 1')")).to.equal("EXEC ('SELECT 1')")
+    expect(getParsedSql('EXECUTE (@sql)')).to.equal('EXECUTE (@sql)')
+  })
 })

@@ -719,7 +719,18 @@ declare_stmt
   }
 
 exec_stmt
-  = kw:('EXECUTE'i / 'EXEC'i) __ t:table_name __ v:exec_varibale_list? {
+  = kw:('EXECUTE'i / 'EXEC'i) __ LPAREN __ e:(v:var_decl __ &RPAREN { return v } / expr) __ RPAREN {
+    return {
+      tableList: Array.from(tableList),
+      columnList: columnListTableAlias(columnList),
+      ast: {
+        type: 'exec',
+        keyword: kw,
+        expr: e,
+      }
+    }
+  }
+  / kw:('EXECUTE'i / 'EXEC'i) __ t:table_name __ v:exec_varibale_list? {
     return {
       tableList: Array.from(tableList),
       columnList: columnListTableAlias(columnList),
@@ -738,12 +749,25 @@ exec_varibale_list
   }
 
 exec_variable
-  = '@'n:ident __ KW_ASSIGIN_EQUAL __ e:expr {
+  = '@'n:ident __ KW_ASSIGIN_EQUAL __ e:expr __ o:exec_output? {
     return {
       type: 'variable',
       name: n,
       value: e,
+      output: o,
     }
+  }
+  / e:(v:var_decl !(__ (additive_operator / multiplicative_operator)) { return v } / expr) __ o:exec_output? {
+    return {
+      type: 'variable',
+      value: e,
+      output: o,
+    }
+  }
+
+exec_output
+  = k:('OUTPUT'i / 'OUT'i) !ident_part {
+    return k.toLowerCase()
   }
 
 if_else_stmt
