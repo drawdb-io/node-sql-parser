@@ -113,6 +113,15 @@ describe('transactsql', () => {
     expect(getParsedSql(sql)).to.equal("EXEC [msdb].[dbo].[sp_delete_database_backuphistory] @database_name = N'Test' GO")
   })
 
+  it('should support GO after a statement terminated by a semicolon', () => {
+    let sql = 'CREATE TABLE a (id int);\nGO\nCREATE TABLE b (id int);\nGO\n'
+    expect(getParsedSql(sql)).to.equal('CREATE TABLE [a] ([id] INT) GO CREATE TABLE [b] ([id] INT) GO')
+    sql = "CREATE TABLE a (id int);\nGO\n\nEXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'x';\nGO"
+    expect(getParsedSql(sql)).to.equal("CREATE TABLE [a] ([id] INT) GO EXEC [sys].[sp_addextendedproperty] @name = N'MS_Description', @value = N'x' GO")
+    sql = 'SELECT 1\nGO\nSELECT 2'
+    expect(getParsedSql(sql)).to.equal('SELECT 1 GO SELECT 2')
+  })
+
   it('should support execute stmt without parameters', () => {
     const sql = `EXECUTE sys.sp_who`
     expect(getParsedSql(sql)).to.equal("EXECUTE [sys].[sp_who]")

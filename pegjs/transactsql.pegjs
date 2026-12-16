@@ -35,6 +35,7 @@
     'FULL': true,
     'FOR': true,
 
+    'GO': true,
     'GROUP': true,
 
     'HAVING': true,
@@ -2868,7 +2869,7 @@ proc_stmts
   = proc_stmt+
 
 proc_stmt
-  = &{ varList = []; return true; } __ s:(assign_stmt / return_stmt) {
+  = &{ varList = []; return true; } __ !KW_GO s:(assign_stmt / return_stmt) {
       return { stmt: s, vars: varList };
     }
 
