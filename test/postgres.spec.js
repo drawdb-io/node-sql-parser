@@ -2770,4 +2770,12 @@ describe('Postgres', () => {
     expect(getParsedSql('CREATE TABLE booking (room int, during tsrange, EXCLUDE USING gist (room WITH =, during WITH &&))', opt)).to.equal('CREATE TABLE "booking" (room INT, during tsrange, EXCLUDE USING GIST (room WITH =, during WITH &&))')
     expect(getParsedSql('ALTER TABLE ONLY public.r ADD CONSTRAINT r_excl EXCLUDE USING gist (room WITH =, tsrange(starts, ends) WITH &&) DEFERRABLE', opt)).to.equal('ALTER TABLE ONLY "public"."r" ADD CONSTRAINT "r_excl" EXCLUDE USING GIST (room WITH =, tsrange(starts, ends) WITH &&) DEFERRABLE')
   })
+
+  it('should keep dollar-quoted and string routine bodies that are not parsed as statements', () => {
+    expect(getParsedSql("CREATE FUNCTION f() RETURNS int LANGUAGE sql AS 'SELECT ''a'''", opt)).to.equal("CREATE FUNCTION f() RETURNS INT LANGUAGE sql AS 'SELECT ''a'''")
+    expect(getParsedSql('CREATE FUNCTION f() RETURNS void LANGUAGE plpgsql AS $$ BEGIN PERFORM 1; EXCEPTION WHEN others THEN NULL; END $$', opt)).to.equal('CREATE FUNCTION f() RETURNS "void" LANGUAGE plpgsql AS $$ BEGIN PERFORM 1; EXCEPTION WHEN others THEN NULL; END $$')
+    expect(getParsedSql('CREATE FUNCTION f() RETURNS int LANGUAGE sql AS $_$SELECT $1 + 1$_$', opt)).to.equal('CREATE FUNCTION f() RETURNS INT LANGUAGE sql AS $_$SELECT $1 + 1$_$')
+    expect(getParsedSql('DO $$ BEGIN\n ALTER TABLE "a" ADD CONSTRAINT "fk" FOREIGN KEY ("b") REFERENCES "c"("id");\nEXCEPTION\n WHEN duplicate_object THEN null;\nEND $$;\n', opt)).to.equal('DO $$ BEGIN\n ALTER TABLE "a" ADD CONSTRAINT "fk" FOREIGN KEY ("b") REFERENCES "c"("id");\nEXCEPTION\n WHEN duplicate_object THEN null;\nEND $$')
+    expect(getParsedSql('DO LANGUAGE plpgsql $body$ BEGIN RAISE NOTICE $$x$$; END $body$', opt)).to.equal('DO $body$ BEGIN RAISE NOTICE $$x$$; END $body$ LANGUAGE plpgsql')
+  })
 })

@@ -505,7 +505,7 @@ declare_stmt
   }
 
 do_stmt
-  = 'DO'i __ lang:do_language_clause? __ body:do_body __ lang2:do_language_clause? __ SEMICOLON? {
+  = 'DO'i __ lang:do_language_clause? __ body:do_body __ lang2:do_language_clause? {
     /*
       export type do_stmt_t = {
         type: 'do';
@@ -542,6 +542,26 @@ do_body
       end: e && e[0],
       symbol: c.join(''),
     }
+  }
+  / r:raw_routine_body {
+    // => { type: 'as'; symbol: string; raw: string; }
+    return { type: 'as', ...r }
+  }
+
+dollar_quote_tag
+  = t:$('$' [A-Za-z_0-9]* '$') {
+    // => string
+    return t
+  }
+
+raw_routine_body
+  = open:dollar_quote_tag raw:$((!(t:dollar_quote_tag &{ return t === open }) .)*) close:dollar_quote_tag &{ return close === open } {
+    // => { symbol: string; raw: string; }
+    return { symbol: open, raw }
+  }
+  / "'" raw:$(("''" / [^'])*) "'" {
+    // => { symbol: string; raw: string; }
+    return { symbol: "'", raw }
   }
 
 create_func_opt
@@ -598,11 +618,9 @@ create_func_opt
       value: ['PARALLEL', i].join(' ')
     }
   }
-  / KW_AS __ c:[^ \s\t\n\r]+ __ de:declare_stmt? __ b:('BEGIN'i)? __ s:multiple_stmt __ e:KW_END? &{ return (b && e) || (!b && !e) } __ SEMICOLON? __ l:[^ \s\t\n\r;]+ __ {
+  / KW_AS __ c:[^ \s\t\n\r]+ __ de:declare_stmt? __ b:('BEGIN'i)? __ s:multiple_stmt __ e:KW_END? &{ return (b && e) || (!b && !e) } __ SEMICOLON? __ l:[^ \s\t\n\r;]+ &{ return c.join('') === l.join('') } __ {
     // => { type: 'as'; begin?: string; declare?: declare_stmt; expr: multiple_stmt; end?: string; symbol: string; }
     const start = c.join('')
-    const end = l.join('')
-    if (start !== end) throw new Error(`start symbol '${start}'is not same with end symbol '${end}'`)
     return {
       type: 'as',
       declare: de && de.ast,
@@ -611,6 +629,10 @@ create_func_opt
       end: e && e[0],
       symbol: start,
     }
+  }
+  / KW_AS __ r:raw_routine_body __ {
+    // => { type: 'as'; symbol: string; raw: string; }
+    return { type: 'as', ...r }
   }
   / p:('COST'i / 'ROWS'i) __ n:literal_numeric __ {
     // => literal_numeric

@@ -201,7 +201,7 @@ function doToSQL(stmt) {
   const result = [toUpper(type)]
 
   // Build body: symbol + DECLARE? + BEGIN? + statements + END? + symbol
-  const bodyParts = [
+  const bodyParts = typeof body.raw === 'string' ? [`${body.symbol}${body.raw}${body.symbol}`] : [
     body.symbol,
     body.declare && declareToSQL(body.declare),
     toUpper(body.begin),
