@@ -1,6 +1,6 @@
 {
   "name": "@drawdb/node-sql-parser",
-  "version": "5.4.1",
+  "version": "5.5.0",
   "description": "SQL parser with wider DDL coverage, maintained by drawDB (fork of node-sql-parser)",
   "main": "index.js",
   "types": "types.d.ts",
